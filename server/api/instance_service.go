@@ -193,8 +193,6 @@ func (s *APIService) UpdateInstanceSetting(ctx context.Context, request *apipb.U
 	if _, err := ExtractInstanceSettingKeyFromName(request.InstanceSetting.Name); err != nil {
 		return nil, status.Errorf(codes.InvalidArgument, "invalid instance setting name: %v", err)
 	}
-	// TODO: Apply update_mask if specified
-	_ = request.UpdateMask
 
 	updateSetting := instancesetting.ToStore(request.InstanceSetting)
 	if updateSetting.Key == storepb.InstanceSettingKey_USAGE_LIMITS {
@@ -203,6 +201,17 @@ func (s *APIService) UpdateInstanceSetting(ctx context.Context, request *apipb.U
 			return nil, err
 		}
 		updateSetting.Value = &storepb.InstanceSetting_UsageLimitsSetting{UsageLimitsSetting: usageLimits}
+	}
+
+	// A non-empty update_mask applies a partial update; an absent or empty mask
+	// replaces the whole setting, as before. Masked updates are supported for the
+	// notification setting, whose nested SMTP fields are edited independently.
+	var notificationMask []string
+	if request.UpdateMask != nil && len(request.UpdateMask.Paths) > 0 && updateSetting.Key == storepb.InstanceSettingKey_NOTIFICATION {
+		if err := instancesetting.ValidateNotificationUpdateMask(request.UpdateMask.Paths); err != nil {
+			return nil, status.Errorf(codes.InvalidArgument, "%v", err)
+		}
+		notificationMask = request.UpdateMask.Paths
 	}
 
 	// Preserve write-only credential fields when the caller sends an empty value.
@@ -214,13 +223,37 @@ func (s *APIService) UpdateInstanceSetting(ctx context.Context, request *apipb.U
 			return nil, status.Errorf(codes.InvalidArgument, "invalid instance setting: %v", err)
 		}
 	case storepb.InstanceSettingKey_NOTIFICATION:
-		if notif := updateSetting.GetNotificationSetting(); notif != nil && notif.Email != nil && notif.Email.SmtpPassword == "" {
-			existing, err := s.Store.GetInstanceNotificationSetting(ctx)
-			if err == nil && existing != nil && existing.Email != nil {
-				if existing.Email.SmtpPassword != "" && !sameSMTPConnectionIdentity(notif.Email, existing.Email) {
+		incomingNotification := updateSetting.GetNotificationSetting()
+		if len(notificationMask) > 0 {
+			if incomingNotification == nil {
+				return nil, status.Errorf(codes.InvalidArgument, "notification setting is required")
+			}
+			existingNotification, loadErr := s.Store.GetInstanceNotificationSetting(ctx)
+			if loadErr != nil {
+				return nil, status.Errorf(codes.Internal, "failed to get notification setting: %v", loadErr)
+			}
+			mergedNotification := instancesetting.ApplyNotificationUpdateMask(existingNotification, incomingNotification, notificationMask)
+			updateSetting.Value = &storepb.InstanceSetting_NotificationSetting{NotificationSetting: mergedNotification}
+
+			// The merge may have carried the stored password into the value that
+			// is written. Decide on the credential from what the request itself
+			// supplied, so changing the connection identity under a mask cannot
+			// silently reuse the old secret: such an update needs a fresh password.
+			if mergedNotification.GetEmail() != nil && existingNotification.GetEmail() != nil &&
+				existingNotification.Email.SmtpPassword != "" &&
+				!instancesetting.NotificationMaskSuppliesPassword(incomingNotification, notificationMask) &&
+				!sameSMTPConnectionIdentity(mergedNotification.Email, existingNotification.Email) {
+				return nil, status.Errorf(codes.InvalidArgument, "smtp password is required when changing SMTP host, port, username, or encryption settings")
+			}
+		} else if email := incomingNotification.GetEmail(); email != nil && email.SmtpPassword == "" {
+			// Whole-setting replacement: an empty password means "no change", not
+			// "clear the credential" — unless the connection identity changed.
+			existingNotification, loadErr := s.Store.GetInstanceNotificationSetting(ctx)
+			if loadErr == nil && existingNotification != nil && existingNotification.Email != nil {
+				if existingNotification.Email.SmtpPassword != "" && !sameSMTPConnectionIdentity(email, existingNotification.Email) {
 					return nil, status.Errorf(codes.InvalidArgument, "smtp password is required when changing SMTP host, port, username, or encryption settings")
 				}
-				notif.Email.SmtpPassword = existing.Email.SmtpPassword
+				email.SmtpPassword = existingNotification.Email.SmtpPassword
 			}
 		}
 	case storepb.InstanceSettingKey_STORAGE:

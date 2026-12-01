@@ -829,7 +829,9 @@ type UpdateInstanceSettingRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The instance setting, which replaces the stored setting.
 	InstanceSetting *InstanceSetting `protobuf:"bytes,1,opt,name=instance_setting,json=instanceSetting,proto3" json:"instance_setting,omitempty"`
-	// Optional. The list of fields to update. Currently ignored; the whole setting is replaced.
+	// Optional. The list of fields to update. An absent or empty mask replaces the whole setting. For the
+	// notification setting, nested paths such as "notification_setting.email.from_name" patch only the named
+	// fields and leave every other field at its stored value; an invalid path is rejected.
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

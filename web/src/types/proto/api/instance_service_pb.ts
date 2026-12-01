@@ -1338,7 +1338,9 @@ export type UpdateInstanceSettingRequest = Message<"memos.api.UpdateInstanceSett
   instanceSetting?: InstanceSetting | undefined;
 
   /**
-   * Optional. The list of fields to update. Currently ignored; the whole setting is replaced.
+   * Optional. The list of fields to update. An absent or empty mask replaces the whole setting. For the
+   * notification setting, nested paths such as "notification_setting.email.from_name" patch only the named
+   * fields and leave every other field at its stored value; an invalid path is rejected.
    *
    * @generated from field: google.protobuf.FieldMask update_mask = 2;
    */

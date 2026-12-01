@@ -570,7 +570,9 @@ message UpdateInstanceSettingRequest {
   // Required. The instance setting, which replaces the stored setting.
   InstanceSetting instance_setting = 1 [(google.api.field_behavior) = REQUIRED];
 
-  // Optional. The list of fields to update. Currently ignored; the whole setting is replaced.
+  // Optional. The list of fields to update. An absent or empty mask replaces the whole setting. For the
+  // notification setting, nested paths such as "notification_setting.email.from_name" patch only the named
+  // fields and leave every other field at its stored value; an invalid path is rejected.
   google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
 }
 

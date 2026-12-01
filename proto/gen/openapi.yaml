@@ -740,7 +740,10 @@ paths:
                     type: string
                 - name: updateMask
                   in: query
-                  description: Optional. The list of fields to update. Currently ignored; the whole setting is replaced.
+                  description: |-
+                    Optional. The list of fields to update. An absent or empty mask replaces the whole setting. For the
+                     notification setting, nested paths such as "notification_setting.email.from_name" patch only the named
+                     fields and leave every other field at its stored value; an invalid path is rejected.
                   schema:
                     type: string
                     format: field-mask

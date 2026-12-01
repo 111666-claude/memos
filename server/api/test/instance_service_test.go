@@ -852,6 +852,434 @@ func TestUpdateInstanceSetting(t *testing.T) {
 		require.Contains(t, err.Error(), "smtp password is required")
 	})
 
+	t.Run("UpdateInstanceSetting - masked update changes only listed nested fields", func(t *testing.T) {
+		ts := NewTestService(t)
+		defer ts.Cleanup()
+
+		hostUser, err := ts.CreateHostUser(ctx, "mask-admin")
+		require.NoError(t, err)
+		adminCtx := ts.CreateUserContext(ctx, hostUser.ID)
+
+		_, err = ts.Store.UpsertInstanceSetting(ctx, &storepb.InstanceSetting{
+			Key: storepb.InstanceSettingKey_NOTIFICATION,
+			Value: &storepb.InstanceSetting_NotificationSetting{
+				NotificationSetting: &storepb.InstanceNotificationSetting{
+					Email: &storepb.InstanceNotificationSetting_EmailSetting{
+						Enabled:      true,
+						SmtpHost:     "smtp.example.com",
+						SmtpPort:     587,
+						SmtpUsername: "bot@example.com",
+						SmtpPassword: "stored-password",
+						FromEmail:    "bot@example.com",
+						FromName:     "Old Bot",
+						ReplyTo:      "support@example.com",
+						UseTls:       true,
+					},
+				},
+			},
+		})
+		require.NoError(t, err)
+
+		// The request carries only the leaf being edited, like a form that patches
+		// one field. Everything else must survive in the store.
+		resp, err := ts.Service.UpdateInstanceSetting(adminCtx, &apipb.UpdateInstanceSettingRequest{
+			InstanceSetting: &apipb.InstanceSetting{
+				Name: "instance/settings/NOTIFICATION",
+				Value: &apipb.InstanceSetting_NotificationSetting_{
+					NotificationSetting: &apipb.InstanceSetting_NotificationSetting{
+						Email: &apipb.InstanceSetting_NotificationSetting_EmailSetting{
+							FromName: "New Bot",
+						},
+					},
+				},
+			},
+			UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"notification_setting.email.from_name"}},
+		})
+		require.NoError(t, err)
+		require.Equal(t, "New Bot", resp.GetNotificationSetting().GetEmail().GetFromName())
+		require.Empty(t, resp.GetNotificationSetting().GetEmail().GetSmtpPassword(),
+			"SmtpPassword must never be returned in responses")
+
+		stored, err := ts.Store.GetInstanceNotificationSetting(ctx)
+		require.NoError(t, err)
+		email := stored.GetEmail()
+		require.Equal(t, "New Bot", email.GetFromName())
+		// Unlisted fields keep their stored values, including the nested SMTP ones.
+		require.Equal(t, "smtp.example.com", email.GetSmtpHost())
+		require.Equal(t, int32(587), email.GetSmtpPort())
+		require.Equal(t, "bot@example.com", email.GetSmtpUsername())
+		require.Equal(t, "stored-password", email.GetSmtpPassword())
+		require.Equal(t, "bot@example.com", email.GetFromEmail())
+		require.Equal(t, "support@example.com", email.GetReplyTo())
+		require.True(t, email.GetEnabled())
+		require.True(t, email.GetUseTls())
+		require.False(t, email.GetUseSsl())
+
+		// A multi-leaf mask edits exactly those leaves; the non-identity bool and
+		// string leaves do not require the credential.
+		_, err = ts.Service.UpdateInstanceSetting(adminCtx, &apipb.UpdateInstanceSettingRequest{
+			InstanceSetting: &apipb.InstanceSetting{
+				Name: "instance/settings/NOTIFICATION",
+				Value: &apipb.InstanceSetting_NotificationSetting_{
+					NotificationSetting: &apipb.InstanceSetting_NotificationSetting{
+						Email: &apipb.InstanceSetting_NotificationSetting_EmailSetting{
+							Enabled:  false,
+							FromName: "Renamed Again",
+						},
+					},
+				},
+			},
+			UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{
+				"notification_setting.email.enabled",
+				"notification_setting.email.from_name",
+			}},
+		})
+		require.NoError(t, err)
+		stored, err = ts.Store.GetInstanceNotificationSetting(ctx)
+		require.NoError(t, err)
+		email = stored.GetEmail()
+		require.False(t, email.GetEnabled())
+		require.Equal(t, "Renamed Again", email.GetFromName())
+		require.True(t, email.GetUseTls(), "unlisted leaf must stay")
+		require.False(t, email.GetUseSsl())
+		require.Equal(t, "stored-password", email.GetSmtpPassword())
+
+		// Switching the encryption is a connection-identity change and needs a
+		// fresh password, even when masked.
+		_, err = ts.Service.UpdateInstanceSetting(adminCtx, &apipb.UpdateInstanceSettingRequest{
+			InstanceSetting: &apipb.InstanceSetting{
+				Name: "instance/settings/NOTIFICATION",
+				Value: &apipb.InstanceSetting_NotificationSetting_{
+					NotificationSetting: &apipb.InstanceSetting_NotificationSetting{
+						Email: &apipb.InstanceSetting_NotificationSetting_EmailSetting{
+							UseTls: false,
+							UseSsl: true,
+						},
+					},
+				},
+			},
+			UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{
+				"notification_setting.email.use_tls",
+				"notification_setting.email.use_ssl",
+			}},
+		})
+		require.Equal(t, codes.InvalidArgument, status.Code(err))
+		require.Contains(t, err.Error(), "smtp password is required")
+	})
+
+	t.Run("UpdateInstanceSetting - masked empty password keeps stored credential on unchanged identity", func(t *testing.T) {
+		ts := NewTestService(t)
+		defer ts.Cleanup()
+
+		hostUser, err := ts.CreateHostUser(ctx, "mask-cred-admin")
+		require.NoError(t, err)
+		adminCtx := ts.CreateUserContext(ctx, hostUser.ID)
+
+		_, err = ts.Store.UpsertInstanceSetting(ctx, &storepb.InstanceSetting{
+			Key: storepb.InstanceSettingKey_NOTIFICATION,
+			Value: &storepb.InstanceSetting_NotificationSetting{
+				NotificationSetting: &storepb.InstanceNotificationSetting{
+					Email: &storepb.InstanceNotificationSetting_EmailSetting{
+						Enabled:      true,
+						SmtpHost:     "smtp.example.com",
+						SmtpPort:     587,
+						SmtpUsername: "bot@example.com",
+						SmtpPassword: "stored-password",
+						FromEmail:    "bot@example.com",
+						UseTls:       true,
+					},
+				},
+			},
+		})
+		require.NoError(t, err)
+
+		// Mask the host together with an empty password: the credential rule must
+		// refuse reusing the old secret against a new connection identity.
+		_, err = ts.Service.UpdateInstanceSetting(adminCtx, &apipb.UpdateInstanceSettingRequest{
+			InstanceSetting: &apipb.InstanceSetting{
+				Name: "instance/settings/NOTIFICATION",
+				Value: &apipb.InstanceSetting_NotificationSetting_{
+					NotificationSetting: &apipb.InstanceSetting_NotificationSetting{
+						Email: &apipb.InstanceSetting_NotificationSetting_EmailSetting{
+							SmtpHost:     "smtp2.example.com",
+							SmtpPort:     587,
+							SmtpUsername: "bot@example.com",
+							UseTls:       true,
+						},
+					},
+				},
+			},
+			UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"notification_setting.email.smtp_host"}},
+		})
+		require.Equal(t, codes.InvalidArgument, status.Code(err))
+		require.Contains(t, err.Error(), "smtp password is required")
+
+		stored, err := ts.Store.GetInstanceNotificationSetting(ctx)
+		require.NoError(t, err)
+		require.Equal(t, "smtp.example.com", stored.GetEmail().GetSmtpHost(), "a rejected masked update must not be stored")
+		require.Equal(t, "stored-password", stored.GetEmail().GetSmtpPassword())
+
+		// Supplying the new password with the new identity succeeds, and the
+		// unlisted fields still come from the stored setting.
+		_, err = ts.Service.UpdateInstanceSetting(adminCtx, &apipb.UpdateInstanceSettingRequest{
+			InstanceSetting: &apipb.InstanceSetting{
+				Name: "instance/settings/NOTIFICATION",
+				Value: &apipb.InstanceSetting_NotificationSetting_{
+					NotificationSetting: &apipb.InstanceSetting_NotificationSetting{
+						Email: &apipb.InstanceSetting_NotificationSetting_EmailSetting{
+							SmtpHost:     "smtp2.example.com",
+							SmtpPort:     587,
+							SmtpUsername: "bot@example.com",
+							SmtpPassword: "rotated-password",
+							UseTls:       true,
+						},
+					},
+				},
+			},
+			UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{
+				"notification_setting.email.smtp_host",
+				"notification_setting.email.smtp_password",
+			}},
+		})
+		require.NoError(t, err)
+		stored, err = ts.Store.GetInstanceNotificationSetting(ctx)
+		require.NoError(t, err)
+		require.Equal(t, "smtp2.example.com", stored.GetEmail().GetSmtpHost())
+		require.Equal(t, "rotated-password", stored.GetEmail().GetSmtpPassword())
+		require.Equal(t, "bot@example.com", stored.GetEmail().GetFromEmail(), "unlisted leaf must stay")
+
+		// Editing a non-identity leaf without a password keeps the stored secret.
+		_, err = ts.Service.UpdateInstanceSetting(adminCtx, &apipb.UpdateInstanceSettingRequest{
+			InstanceSetting: &apipb.InstanceSetting{
+				Name: "instance/settings/NOTIFICATION",
+				Value: &apipb.InstanceSetting_NotificationSetting_{
+					NotificationSetting: &apipb.InstanceSetting_NotificationSetting{
+						Email: &apipb.InstanceSetting_NotificationSetting_EmailSetting{ReplyTo: "reply@example.com"},
+					},
+				},
+			},
+			UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"notification_setting.email.reply_to"}},
+		})
+		require.NoError(t, err)
+		stored, err = ts.Store.GetInstanceNotificationSetting(ctx)
+		require.NoError(t, err)
+		require.Equal(t, "rotated-password", stored.GetEmail().GetSmtpPassword())
+		require.Equal(t, "reply@example.com", stored.GetEmail().GetReplyTo())
+	})
+
+	t.Run("UpdateInstanceSetting - masked whole email replaces the email message", func(t *testing.T) {
+		ts := NewTestService(t)
+		defer ts.Cleanup()
+
+		hostUser, err := ts.CreateHostUser(ctx, "mask-email-admin")
+		require.NoError(t, err)
+		adminCtx := ts.CreateUserContext(ctx, hostUser.ID)
+
+		_, err = ts.Store.UpsertInstanceSetting(ctx, &storepb.InstanceSetting{
+			Key: storepb.InstanceSettingKey_NOTIFICATION,
+			Value: &storepb.InstanceSetting_NotificationSetting{
+				NotificationSetting: &storepb.InstanceNotificationSetting{
+					Email: fullStoreEmailSetting(),
+				},
+			},
+		})
+		require.NoError(t, err)
+
+		// A new connection identity cannot ride in on a whole-email replacement
+		// without a fresh password; the stored secret must not be reused.
+		noPassword := &apipb.InstanceSetting_NotificationSetting_EmailSetting{
+			Enabled:   false,
+			SmtpHost:  "smtp.backup.example.com",
+			SmtpPort:  2525,
+			FromEmail: "backup@example.com",
+		}
+		_, err = ts.Service.UpdateInstanceSetting(adminCtx, &apipb.UpdateInstanceSettingRequest{
+			InstanceSetting: &apipb.InstanceSetting{
+				Name: "instance/settings/NOTIFICATION",
+				Value: &apipb.InstanceSetting_NotificationSetting_{
+					NotificationSetting: &apipb.InstanceSetting_NotificationSetting{Email: noPassword},
+				},
+			},
+			UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"notification_setting.email"}},
+		})
+		require.Equal(t, codes.InvalidArgument, status.Code(err))
+		require.Contains(t, err.Error(), "smtp password is required")
+
+		// With the new password, the whole email message is replaced and the old
+		// leaves do not survive.
+		incoming := &apipb.InstanceSetting_NotificationSetting_EmailSetting{
+			Enabled:      false,
+			SmtpHost:     "smtp.backup.example.com",
+			SmtpPort:     2525,
+			SmtpUsername: "backup@example.com",
+			SmtpPassword: "backup-password",
+			FromEmail:    "backup@example.com",
+			UseSsl:       true,
+		}
+		_, err = ts.Service.UpdateInstanceSetting(adminCtx, &apipb.UpdateInstanceSettingRequest{
+			InstanceSetting: &apipb.InstanceSetting{
+				Name: "instance/settings/NOTIFICATION",
+				Value: &apipb.InstanceSetting_NotificationSetting_{
+					NotificationSetting: &apipb.InstanceSetting_NotificationSetting{Email: incoming},
+				},
+			},
+			UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"notification_setting.email"}},
+		})
+		require.NoError(t, err)
+
+		stored, err := ts.Store.GetInstanceNotificationSetting(ctx)
+		require.NoError(t, err)
+		require.Equal(t, "smtp.backup.example.com", stored.GetEmail().GetSmtpHost())
+		require.Equal(t, int32(2525), stored.GetEmail().GetSmtpPort())
+		require.Equal(t, "backup@example.com", stored.GetEmail().GetFromEmail())
+		require.Equal(t, "backup-password", stored.GetEmail().GetSmtpPassword())
+		require.Empty(t, stored.GetEmail().GetFromName(), "whole-email replacement clears unlisted leaves")
+		require.Empty(t, stored.GetEmail().GetReplyTo())
+		require.False(t, stored.GetEmail().GetEnabled())
+		require.True(t, stored.GetEmail().GetUseSsl())
+		require.False(t, stored.GetEmail().GetUseTls())
+
+		// Read back through the API: the secret stays write-only.
+		resp, err := ts.Service.GetInstanceSetting(adminCtx, &apipb.GetInstanceSettingRequest{
+			Name: "instance/settings/NOTIFICATION",
+		})
+		require.NoError(t, err)
+		require.Empty(t, resp.GetNotificationSetting().GetEmail().GetSmtpPassword())
+		require.Equal(t, "smtp.backup.example.com", resp.GetNotificationSetting().GetEmail().GetSmtpHost())
+	})
+
+	t.Run("UpdateInstanceSetting - invalid mask paths are rejected and not stored", func(t *testing.T) {
+		ts := NewTestService(t)
+		defer ts.Cleanup()
+
+		hostUser, err := ts.CreateHostUser(ctx, "mask-invalid-admin")
+		require.NoError(t, err)
+		adminCtx := ts.CreateUserContext(ctx, hostUser.ID)
+
+		_, err = ts.Store.UpsertInstanceSetting(ctx, &storepb.InstanceSetting{
+			Key: storepb.InstanceSettingKey_NOTIFICATION,
+			Value: &storepb.InstanceSetting_NotificationSetting{
+				NotificationSetting: &storepb.InstanceNotificationSetting{Email: fullStoreEmailSetting()},
+			},
+		})
+		require.NoError(t, err)
+
+		for _, paths := range [][]string{
+			{"notification_setting.email.host"},
+			{"notification_setting.emails.from_name"},
+			{"email.from_name"},
+			{"general_setting.week_start_day_offset"},
+			{"notification_setting.email.from_name", "notification_setting.email.bogus"},
+		} {
+			_, err = ts.Service.UpdateInstanceSetting(adminCtx, &apipb.UpdateInstanceSettingRequest{
+				InstanceSetting: &apipb.InstanceSetting{
+					Name: "instance/settings/NOTIFICATION",
+					Value: &apipb.InstanceSetting_NotificationSetting_{
+						NotificationSetting: &apipb.InstanceSetting_NotificationSetting{
+							Email: &apipb.InstanceSetting_NotificationSetting_EmailSetting{FromName: "Should Not Stick"},
+						},
+					},
+				},
+				UpdateMask: &fieldmaskpb.FieldMask{Paths: paths},
+			})
+			require.Equal(t, codes.InvalidArgument, status.Code(err), "paths %v", paths)
+			require.Contains(t, err.Error(), "invalid update_mask path")
+		}
+
+		// Nothing was written: the stored name is still the fixture's.
+		stored, err := ts.Store.GetInstanceNotificationSetting(ctx)
+		require.NoError(t, err)
+		require.Equal(t, "Memos Bot", stored.GetEmail().GetFromName())
+		require.Equal(t, "stored-password", stored.GetEmail().GetSmtpPassword())
+	})
+
+	t.Run("UpdateInstanceSetting - masked notification update is admin only", func(t *testing.T) {
+		ts := NewTestService(t)
+		defer ts.Cleanup()
+
+		_, err := ts.Store.UpsertInstanceSetting(ctx, &storepb.InstanceSetting{
+			Key: storepb.InstanceSettingKey_NOTIFICATION,
+			Value: &storepb.InstanceSetting_NotificationSetting{
+				NotificationSetting: &storepb.InstanceNotificationSetting{Email: fullStoreEmailSetting()},
+			},
+		})
+		require.NoError(t, err)
+
+		request := &apipb.UpdateInstanceSettingRequest{
+			InstanceSetting: &apipb.InstanceSetting{
+				Name: "instance/settings/NOTIFICATION",
+				Value: &apipb.InstanceSetting_NotificationSetting_{
+					NotificationSetting: &apipb.InstanceSetting_NotificationSetting{
+						Email: &apipb.InstanceSetting_NotificationSetting_EmailSetting{FromName: "Sneaky Bot"},
+					},
+				},
+			},
+			UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"notification_setting.email.from_name"}},
+		}
+
+		// Unauthenticated.
+		_, err = ts.Service.UpdateInstanceSetting(ctx, request)
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "not authenticated")
+
+		// Non-admin.
+		regularUser, err := ts.CreateRegularUser(ctx, "mask-user")
+		require.NoError(t, err)
+		_, err = ts.Service.UpdateInstanceSetting(ts.CreateUserContext(ctx, regularUser.ID), request)
+		require.Equal(t, codes.PermissionDenied, status.Code(err))
+
+		stored, err := ts.Store.GetInstanceNotificationSetting(ctx)
+		require.NoError(t, err)
+		require.Equal(t, "Memos Bot", stored.GetEmail().GetFromName(), "a denied request must not be stored")
+	})
+
+	t.Run("UpdateInstanceSetting - absent mask still replaces the whole notification setting", func(t *testing.T) {
+		ts := NewTestService(t)
+		defer ts.Cleanup()
+
+		hostUser, err := ts.CreateHostUser(ctx, "mask-replace-admin")
+		require.NoError(t, err)
+		adminCtx := ts.CreateUserContext(ctx, hostUser.ID)
+
+		_, err = ts.Store.UpsertInstanceSetting(ctx, &storepb.InstanceSetting{
+			Key: storepb.InstanceSettingKey_NOTIFICATION,
+			Value: &storepb.InstanceSetting_NotificationSetting{
+				NotificationSetting: &storepb.InstanceNotificationSetting{Email: fullStoreEmailSetting()},
+			},
+		})
+		require.NoError(t, err)
+
+		// No update_mask: the whole setting is replaced, so unlisted leaves reset.
+		// The replacement points at a new identity, so it carries its own password.
+		_, err = ts.Service.UpdateInstanceSetting(adminCtx, &apipb.UpdateInstanceSettingRequest{
+			InstanceSetting: &apipb.InstanceSetting{
+				Name: "instance/settings/NOTIFICATION",
+				Value: &apipb.InstanceSetting_NotificationSetting_{
+					NotificationSetting: &apipb.InstanceSetting_NotificationSetting{
+						Email: &apipb.InstanceSetting_NotificationSetting_EmailSetting{
+							Enabled:      false,
+							SmtpHost:     "smtp.fresh.example.com",
+							SmtpPort:     25,
+							SmtpUsername: "fresh@example.com",
+							SmtpPassword: "fresh-password",
+							FromEmail:    "fresh@example.com",
+							FromName:     "Replacement Only",
+						},
+					},
+				},
+			},
+		})
+		require.NoError(t, err)
+
+		stored, err := ts.Store.GetInstanceNotificationSetting(ctx)
+		require.NoError(t, err)
+		require.Equal(t, "Replacement Only", stored.GetEmail().GetFromName())
+		require.Equal(t, "smtp.fresh.example.com", stored.GetEmail().GetSmtpHost())
+		require.Equal(t, "fresh-password", stored.GetEmail().GetSmtpPassword())
+		require.Empty(t, stored.GetEmail().GetReplyTo(), "whole replacement drops leaves the request omits")
+		require.False(t, stored.GetEmail().GetUseTls())
+	})
+
 	t.Run("UpdateInstanceSetting - S3 secret is write-only and preserved on empty", func(t *testing.T) {
 		ts := NewTestService(t)
 		defer ts.Cleanup()
@@ -1353,4 +1781,20 @@ func newAIModelsServer(t *testing.T) string {
 	}))
 	t.Cleanup(server.Close)
 	return server.URL
+}
+
+// fullStoreEmailSetting is a complete, enabled SMTP configuration for
+// notification setting fixtures.
+func fullStoreEmailSetting() *storepb.InstanceNotificationSetting_EmailSetting {
+	return &storepb.InstanceNotificationSetting_EmailSetting{
+		Enabled:      true,
+		SmtpHost:     "smtp.example.com",
+		SmtpPort:     587,
+		SmtpUsername: "bot@example.com",
+		SmtpPassword: "stored-password",
+		FromEmail:    "bot@example.com",
+		FromName:     "Memos Bot",
+		ReplyTo:      "support@example.com",
+		UseTls:       true,
+	}
 }

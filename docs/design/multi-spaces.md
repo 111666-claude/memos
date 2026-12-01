@@ -273,3 +273,19 @@ and the account are now two things in two places:
 - **The account is the sidebar's last row.** One row with the user's avatar and name opens the account menu (Inbox, Archived, Settings,
   theme and language, About, Sign out). The row shows an Inbox mark with the unread count only while something is unread, so an
   invitation to a Space is visible without opening a menu. Guests get a sign-in row whose menu holds the preferences and About.
+
+### 2026-12-02 (Unreleased) — the Inbox lists a page at a time
+
+`ListUserNotifications` used to load and convert every inbox row for the caller regardless of its `page_size`, `page_token` and `filter`.
+It now pages the caller's own inbox, and the body's read-time fail-closed rule is applied per row rather than in one pass:
+
+- **Rows are ordered by `created_ts` then id, both descending.** The id tiebreaker gives equal timestamps a total order, so a page
+  boundary inside one second cannot repeat or skip a row.
+- **Only readable notifications fill a page.** A row whose sender is gone, whose memo is deleted or unreadable, or whose Space
+  invitation was revoked is skipped without consuming a page slot. The next-page cursor is the last row scanned, not a count, so a
+  skipped row can neither be returned twice nor hide a later notification.
+- **`filter` narrows before pagination.** It is CEL over `status`, `type`, `sender_id` and `created_ts`; an expression the schema
+  cannot compile is a parameter error. A page token is bound to the receiver and filter it was issued under, so replaying it under
+  another receiver or filter, or as a damaged value, is a parameter error.
+- **A call with neither `page_size` nor `page_token` still returns every readable notification.** This preserves the pre-pagination
+  behavior for existing clients.

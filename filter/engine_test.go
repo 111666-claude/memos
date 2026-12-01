@@ -1032,3 +1032,29 @@ func TestCompileRejectsOversizedExpression(t *testing.T) {
 	_, err = engine.Compile(context.Background(), `content.contains("a") || content.contains("b")`)
 	require.NoError(t, err)
 }
+
+func TestRenderNotificationFilters(t *testing.T) {
+	t.Parallel()
+
+	engine, err := NewEngine(NewNotificationSchema())
+	require.NoError(t, err)
+	for _, dialect := range []DialectName{DialectSQLite, DialectMySQL, DialectPostgres} {
+		statement, err := engine.CompileToStatement(context.Background(),
+			`status == "UNREAD" && type == "MEMO_COMMENT"`, RenderOptions{Dialect: dialect})
+		require.NoError(t, err, dialect)
+		require.Contains(t, statement.SQL, "status", dialect)
+		require.Contains(t, statement.SQL, "type", dialect)
+		require.Equal(t, []any{"UNREAD", "MEMO_COMMENT"}, statement.Args, dialect)
+	}
+}
+
+func TestNotificationSchemaRejectsUnknownFields(t *testing.T) {
+	t.Parallel()
+
+	engine, err := NewEngine(NewNotificationSchema())
+	require.NoError(t, err)
+	for _, filter := range []string{`receiver_id == 1`, `sender_id == 1`, `status.contains("S")`, `status != null`} {
+		_, err := engine.Compile(context.Background(), filter)
+		require.Error(t, err, filter)
+	}
+}

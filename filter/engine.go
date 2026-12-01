@@ -105,12 +105,15 @@ func (p *Program) Render(opts RenderOptions) (Statement, error) {
 }
 
 var (
-	defaultOnce           sync.Once
-	defaultInst           *Engine
-	defaultErr            error
-	defaultAttachmentOnce sync.Once
-	defaultAttachmentInst *Engine
-	defaultAttachmentErr  error
+	defaultOnce             sync.Once
+	defaultInst             *Engine
+	defaultErr              error
+	defaultAttachmentOnce   sync.Once
+	defaultAttachmentInst   *Engine
+	defaultAttachmentErr    error
+	defaultNotificationOnce sync.Once
+	defaultNotificationInst *Engine
+	defaultNotificationErr  error
 )
 
 // DefaultEngine returns the process-wide memo filter engine.
@@ -127,4 +130,12 @@ func DefaultAttachmentEngine() (*Engine, error) {
 		defaultAttachmentInst, defaultAttachmentErr = NewEngine(NewAttachmentSchema())
 	})
 	return defaultAttachmentInst, defaultAttachmentErr
+}
+
+// DefaultNotificationEngine returns the process-wide notification filter engine.
+func DefaultNotificationEngine() (*Engine, error) {
+	defaultNotificationOnce.Do(func() {
+		defaultNotificationInst, defaultNotificationErr = NewEngine(NewNotificationSchema())
+	})
+	return defaultNotificationInst, defaultNotificationErr
 }

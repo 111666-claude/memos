@@ -30,4 +30,19 @@ message PageToken {
 
   // The number of items to skip before the next page.
   int32 offset = 2;
+
+  // The parent resource the token was issued for, when the listing uses a
+  // keyset cursor. A token presented under another parent is rejected.
+  int32 parent_id = 3;
+
+  // The created_ts of the last row returned, when the listing uses a keyset
+  // cursor.
+  int64 cursor_created_ts = 4;
+
+  // The ID of the last row returned, when the listing uses a keyset cursor.
+  int32 cursor_id = 5;
+
+  // The filter expression the token was issued under, when the listing uses a
+  // keyset cursor. A token presented with a different filter is rejected.
+  string filter = 6;
 }

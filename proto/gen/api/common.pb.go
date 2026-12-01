@@ -132,7 +132,18 @@ type PageToken struct {
 	// The page size used for the next page.
 	Limit int32 `protobuf:"varint,1,opt,name=limit,proto3" json:"limit,omitempty"`
 	// The number of items to skip before the next page.
-	Offset        int32 `protobuf:"varint,2,opt,name=offset,proto3" json:"offset,omitempty"`
+	Offset int32 `protobuf:"varint,2,opt,name=offset,proto3" json:"offset,omitempty"`
+	// The parent resource the token was issued for, when the listing uses a
+	// keyset cursor. A token presented under another parent is rejected.
+	ParentId int32 `protobuf:"varint,3,opt,name=parent_id,json=parentId,proto3" json:"parent_id,omitempty"`
+	// The created_ts of the last row returned, when the listing uses a keyset
+	// cursor.
+	CursorCreatedTs int64 `protobuf:"varint,4,opt,name=cursor_created_ts,json=cursorCreatedTs,proto3" json:"cursor_created_ts,omitempty"`
+	// The ID of the last row returned, when the listing uses a keyset cursor.
+	CursorId int32 `protobuf:"varint,5,opt,name=cursor_id,json=cursorId,proto3" json:"cursor_id,omitempty"`
+	// The filter expression the token was issued under, when the listing uses a
+	// keyset cursor. A token presented with a different filter is rejected.
+	Filter        string `protobuf:"bytes,6,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -181,14 +192,46 @@ func (x *PageToken) GetOffset() int32 {
 	return 0
 }
 
+func (x *PageToken) GetParentId() int32 {
+	if x != nil {
+		return x.ParentId
+	}
+	return 0
+}
+
+func (x *PageToken) GetCursorCreatedTs() int64 {
+	if x != nil {
+		return x.CursorCreatedTs
+	}
+	return 0
+}
+
+func (x *PageToken) GetCursorId() int32 {
+	if x != nil {
+		return x.CursorId
+	}
+	return 0
+}
+
+func (x *PageToken) GetFilter() string {
+	if x != nil {
+		return x.Filter
+	}
+	return ""
+}
+
 var File_api_common_proto protoreflect.FileDescriptor
 
 const file_api_common_proto_rawDesc = "" +
 	"\n" +
-	"\x10api/common.proto\x12\tmemos.api\"9\n" +
+	"\x10api/common.proto\x12\tmemos.api\"\xb7\x01\n" +
 	"\tPageToken\x12\x14\n" +
 	"\x05limit\x18\x01 \x01(\x05R\x05limit\x12\x16\n" +
-	"\x06offset\x18\x02 \x01(\x05R\x06offset*8\n" +
+	"\x06offset\x18\x02 \x01(\x05R\x06offset\x12\x1b\n" +
+	"\tparent_id\x18\x03 \x01(\x05R\bparentId\x12*\n" +
+	"\x11cursor_created_ts\x18\x04 \x01(\x03R\x0fcursorCreatedTs\x12\x1b\n" +
+	"\tcursor_id\x18\x05 \x01(\x05R\bcursorId\x12\x16\n" +
+	"\x06filter\x18\x06 \x01(\tR\x06filter*8\n" +
 	"\x05State\x12\x15\n" +
 	"\x11STATE_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +

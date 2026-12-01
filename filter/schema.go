@@ -474,6 +474,55 @@ func NewAttachmentSchema() Schema {
 	}
 }
 
+// NewNotificationSchema constructs the notification filter schema and CEL
+// environment. Notifications are inbox rows; only the receiver's own rows are
+// ever queried, so the schema exposes the receiver-facing status and type.
+func NewNotificationSchema() Schema {
+	fields := map[string]Field{
+		"status": {
+			Name:             "status",
+			Kind:             FieldKindScalar,
+			Type:             FieldTypeString,
+			Column:           Column{Table: "inbox", Name: "status"},
+			SupportsContains: false,
+			Expressions:      map[DialectName]string{},
+			AllowedComparisonOps: map[ComparisonOperator]bool{
+				CompareEq:  true,
+				CompareNeq: true,
+			},
+		},
+		// The message type lives in the JSON envelope of the row, one of
+		// MEMO_COMMENT, MEMO_MENTION or SPACE_INVITATION. The envelope stores
+		// the enum name and the column is TEXT on every driver, so each dialect
+		// extracts the text value before comparing it.
+		"type": {
+			Name:   "type",
+			Kind:   FieldKindScalar,
+			Type:   FieldTypeString,
+			Column: Column{Table: "inbox", Name: "message"},
+			Expressions: map[DialectName]string{
+				DialectSQLite:   "JSON_EXTRACT(%[1]s, '$.type')",
+				DialectMySQL:    "JSON_UNQUOTE(JSON_EXTRACT(%[1]s, '$.type'))",
+				DialectPostgres: "(%[1]s::jsonb->>'type')",
+			},
+			AllowedComparisonOps: map[ComparisonOperator]bool{
+				CompareEq:  true,
+				CompareNeq: true,
+			},
+		},
+	}
+	envOptions := []cel.EnvOption{
+		cel.Variable("status", cel.StringType),
+		cel.Variable("type", cel.StringType),
+		cel.ASTValidators(cel.ValidateRegexLiterals()),
+	}
+	return Schema{
+		Name:       "notification",
+		Fields:     fields,
+		EnvOptions: envOptions,
+	}
+}
+
 // columnExpr returns the field expression for the given dialect, applying
 // any schema-specific overrides (e.g. UNIX timestamp conversions).
 func (f Field) columnExpr(d DialectName) string {

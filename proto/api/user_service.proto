@@ -1016,15 +1016,24 @@ message ListUserNotificationsRequest {
   ];
 
   // Optional. The maximum number of notifications to return. The service may
-  // return fewer. Currently ignored; all notifications are returned in one
-  // page.
+  // return fewer; notifications whose subject is no longer readable do not
+  // count toward the page. A request with no page_size and no page_token
+  // returns every notification. Defaults to 50. Values above 1000 are coerced
+  // to 1000.
   int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
 
   // Optional. A page token from a previous call. Provide it to retrieve the
-  // next page.
+  // next page. Reusing a token for another user or with a different filter is
+  // rejected.
   string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
 
-  // Optional. A filter on the notifications. Currently ignored.
+  // Optional. A CEL expression to filter notifications. Combine terms with &&
+  // and ||. Available fields:
+  //   status (string: UNREAD | ARCHIVED),
+  //   type (string: MEMO_COMMENT | MEMO_MENTION | SPACE_INVITATION).
+  // Examples:
+  //   status == "UNREAD"
+  //   type in ["MEMO_COMMENT", "MEMO_MENTION"] && status == "UNREAD"
   string filter = 4 [(google.api.field_behavior) = OPTIONAL];
 }
 

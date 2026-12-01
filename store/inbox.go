@@ -30,6 +30,15 @@ type Inbox struct {
 	Message    *storepb.InboxMessage // The notification message content
 }
 
+// InboxCursor is a keyset position in an inbox listing. Rows are ordered by
+// created_ts DESC, id DESC; a cursor names the last row of a page and the next
+// page starts strictly after it, so equal timestamps cannot repeat or skip a
+// row.
+type InboxCursor struct {
+	CreatedTs int64
+	ID        int32
+}
+
 // UpdateInbox contains fields that can be updated for an inbox item.
 type UpdateInbox struct {
 	ID     int32
@@ -43,10 +52,15 @@ type FindInbox struct {
 	ReceiverID  *int32
 	Status      *InboxStatus
 	MessageType *storepb.InboxMessage_Type
+	// Filters are CEL expressions compiled by the notification filter engine.
+	Filters []string
 
 	// Pagination
 	Limit  *int
 	Offset *int
+	// Before resumes a listing after a keyset cursor. It is applied before
+	// Limit and takes precedence over Offset.
+	Before *InboxCursor
 }
 
 // DeleteInbox specifies which inbox item to delete.

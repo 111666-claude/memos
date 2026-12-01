@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file api/common.proto.
  */
 export const file_api_common: GenFile = /*@__PURE__*/
-  fileDesc("ChBhcGkvY29tbW9uLnByb3RvEgltZW1vcy5hcGkiKgoJUGFnZVRva2VuEg0KBWxpbWl0GAEgASgFEg4KBm9mZnNldBgCIAEoBSo4CgVTdGF0ZRIVChFTVEFURV9VTlNQRUNJRklFRBAAEgoKBk5PUk1BTBABEgwKCEFSQ0hJVkVEEAIqOQoJRGlyZWN0aW9uEhkKFURJUkVDVElPTl9VTlNQRUNJRklFRBAAEgcKA0FTQxABEggKBERFU0MQAkKKAQoNY29tLm1lbW9zLmFwaUILQ29tbW9uUHJvdG9QAVonZ2l0aHViLmNvbS91c2VtZW1vcy9tZW1vcy9wcm90by9nZW4vYXBpogIDTUFYqgIJTWVtb3MuQXBpygIJTWVtb3NcQXBp4gIVTWVtb3NcQXBpXEdQQk1ldGFkYXRh6gIKTWVtb3M6OkFwaWIGcHJvdG8z");
+  fileDesc("ChBhcGkvY29tbW9uLnByb3RvEgltZW1vcy5hcGkiewoJUGFnZVRva2VuEg0KBWxpbWl0GAEgASgFEg4KBm9mZnNldBgCIAEoBRIRCglwYXJlbnRfaWQYAyABKAUSGQoRY3Vyc29yX2NyZWF0ZWRfdHMYBCABKAMSEQoJY3Vyc29yX2lkGAUgASgFEg4KBmZpbHRlchgGIAEoCSo4CgVTdGF0ZRIVChFTVEFURV9VTlNQRUNJRklFRBAAEgoKBk5PUk1BTBABEgwKCEFSQ0hJVkVEEAIqOQoJRGlyZWN0aW9uEhkKFURJUkVDVElPTl9VTlNQRUNJRklFRBAAEgcKA0FTQxABEggKBERFU0MQAkKKAQoNY29tLm1lbW9zLmFwaUILQ29tbW9uUHJvdG9QAVonZ2l0aHViLmNvbS91c2VtZW1vcy9tZW1vcy9wcm90by9nZW4vYXBpogIDTUFYqgIJTWVtb3MuQXBpygIJTWVtb3NcQXBp4gIVTWVtb3NcQXBpXEdQQk1ldGFkYXRh6gIKTWVtb3M6OkFwaWIGcHJvdG8z");
 
 /**
  * PageToken is the internal content of an opaque page token. The service
@@ -32,6 +32,37 @@ export type PageToken = Message<"memos.api.PageToken"> & {
    * @generated from field: int32 offset = 2;
    */
   offset: number;
+
+  /**
+   * The parent resource the token was issued for, when the listing uses a
+   * keyset cursor. A token presented under another parent is rejected.
+   *
+   * @generated from field: int32 parent_id = 3;
+   */
+  parentId: number;
+
+  /**
+   * The created_ts of the last row returned, when the listing uses a keyset
+   * cursor.
+   *
+   * @generated from field: int64 cursor_created_ts = 4;
+   */
+  cursorCreatedTs: bigint;
+
+  /**
+   * The ID of the last row returned, when the listing uses a keyset cursor.
+   *
+   * @generated from field: int32 cursor_id = 5;
+   */
+  cursorId: number;
+
+  /**
+   * The filter expression the token was issued under, when the listing uses a
+   * keyset cursor. A token presented with a different filter is rejected.
+   *
+   * @generated from field: string filter = 6;
+   */
+  filter: string;
 };
 
 /**

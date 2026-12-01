@@ -2415,13 +2415,25 @@ type ListUserNotificationsRequest struct {
 	// Format: users/{user}
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. The maximum number of notifications to return. The service may
-	// return fewer. Currently ignored; all notifications are returned in one
-	// page.
+	// return fewer; notifications whose subject is no longer readable do not
+	// count toward the page. A request with no page_size and no page_token
+	// returns every notification. Defaults to 50. Values above 1000 are coerced
+	// to 1000.
 	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	// Optional. A page token from a previous call. Provide it to retrieve the
-	// next page.
+	// next page. Reusing a token for another user or with a different filter is
+	// rejected.
 	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	// Optional. A filter on the notifications. Currently ignored.
+	// Optional. A CEL expression to filter notifications. Combine terms with &&
+	// and ||. Available fields:
+	//
+	//	status (string: UNREAD | ARCHIVED),
+	//	type (string: MEMO_COMMENT | MEMO_MENTION | SPACE_INVITATION).
+	//
+	// Examples:
+	//
+	//	status == "UNREAD"
+	//	type in ["MEMO_COMMENT", "MEMO_MENTION"] && status == "UNREAD"
 	Filter        string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

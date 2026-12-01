@@ -13,6 +13,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/usememos/memos/core/access"
+	filterpkg "github.com/usememos/memos/filter"
 	apipb "github.com/usememos/memos/proto/gen/api"
 	storepb "github.com/usememos/memos/proto/gen/store"
 	"github.com/usememos/memos/store"
@@ -37,15 +38,127 @@ func (s *APIService) ListUserNotifications(ctx context.Context, request *apipb.L
 		return nil, status.Errorf(codes.PermissionDenied, "permission denied")
 	}
 
-	// Fetch inbox items from storage.
-	inboxes, err := s.Store.ListInboxes(ctx, &store.FindInbox{
-		ReceiverID: &userID,
-	})
-	if err != nil {
-		return nil, status.Errorf(codes.Internal, "failed to list inboxes: %v", err)
+	if request.Filter != "" {
+		if err := s.validateNotificationFilter(ctx, request.Filter); err != nil {
+			return nil, err
+		}
+	}
+	if request.PageSize < 0 {
+		return nil, status.Errorf(codes.InvalidArgument, "page_size must not be negative")
 	}
 
-	// Convert storage layer inboxes to API notifications.
+	// limit == 0 means the caller asked for every notification: no page_size
+	// and no page_token. That preserves the original unbounded call.
+	var limit int
+	var cursor *store.InboxCursor
+	if request.PageToken != "" {
+		var pageToken apipb.PageToken
+		if err := unmarshalPageToken(request.PageToken, &pageToken); err != nil {
+			return nil, status.Errorf(codes.InvalidArgument, "invalid page token: %v", err)
+		}
+		// A token is only meaningful for the same receiver, filter, and a real
+		// keyset position. A token from another user or another listing is
+		// rejected rather than silently paging over a different result set.
+		if pageToken.ParentId != userID || pageToken.Filter != request.Filter || pageToken.CursorId <= 0 {
+			return nil, status.Errorf(codes.InvalidArgument, "invalid page token")
+		}
+		limit = normalizePageSize(pageToken.Limit)
+		cursor = &store.InboxCursor{CreatedTs: pageToken.CursorCreatedTs, ID: pageToken.CursorId}
+	} else if request.PageSize > 0 {
+		limit = normalizePageSize(request.PageSize)
+	}
+
+	notifications, nextPageToken, err := s.listNotificationPage(ctx, currentUser, request.Filter, limit, cursor)
+	if err != nil {
+		return nil, err
+	}
+	return &apipb.ListUserNotificationsResponse{
+		Notifications: notifications,
+		NextPageToken: nextPageToken,
+	}, nil
+}
+
+// listNotificationPage walks the receiver's inbox in (created_ts DESC, id DESC)
+// order and converts rows until it has a full page of convertible
+// notifications. Rows whose users, memos, or space are gone are skipped
+// without consuming a page slot, and the next page's cursor names the last row
+// scanned, so skipped rows can never repeat or hide a later one.
+func (s *APIService) listNotificationPage(ctx context.Context, viewer *store.User, filterText string, limit int, cursor *store.InboxCursor) ([]*apipb.UserNotification, string, error) {
+	unbounded := limit == 0
+	notifications := []*apipb.UserNotification{}
+	var lastScanned *store.Inbox
+	hasMore := false
+	for {
+		find := &store.FindInbox{
+			ReceiverID: &viewer.ID,
+			Before:     cursor,
+		}
+		if filterText != "" {
+			find.Filters = []string{filterText}
+		}
+		batchLimit := 0
+		if !unbounded {
+			// One extra row proves whether a next page exists.
+			batchLimit = limit + 1
+			find.Limit = &batchLimit
+		}
+		inboxes, err := s.Store.ListInboxes(ctx, find)
+		if err != nil {
+			return nil, "", status.Errorf(codes.Internal, "failed to list inboxes: %v", err)
+		}
+		if len(inboxes) == 0 {
+			break
+		}
+		batchNotifications, err := s.convertNotificationBatch(ctx, viewer, inboxes)
+		if err != nil {
+			return nil, "", err
+		}
+		exceeded := false
+		for i, inbox := range inboxes {
+			if !unbounded && len(notifications) >= limit && batchNotifications[i] != nil {
+				// A convertible notification remains after the page. The row
+				// before it is the last one scanned; the next page resumes
+				// there so nothing is returned twice or skipped.
+				hasMore = true
+				exceeded = true
+				break
+			}
+			lastScanned = inbox
+			if batchNotifications[i] != nil {
+				notifications = append(notifications, batchNotifications[i])
+			}
+		}
+		if exceeded {
+			break
+		}
+		if unbounded || len(inboxes) < batchLimit {
+			break
+		}
+		last := inboxes[len(inboxes)-1]
+		cursor = &store.InboxCursor{CreatedTs: last.CreatedTs, ID: last.ID}
+	}
+
+	nextPageToken := ""
+	if hasMore && lastScanned != nil {
+		token, err := marshalPageToken(&apipb.PageToken{
+			Limit:           int32(limit),
+			ParentId:        viewer.ID,
+			CursorCreatedTs: lastScanned.CreatedTs,
+			CursorId:        lastScanned.ID,
+			Filter:          filterText,
+		})
+		if err != nil {
+			return nil, "", status.Errorf(codes.Internal, "failed to create next page token: %v", err)
+		}
+		nextPageToken = token
+	}
+	return notifications, nextPageToken, nil
+}
+
+// convertNotificationBatch converts storage inboxes to API notifications in
+// order. An entry is nil when that row cannot be shown (missing sender, memo
+// no longer readable, or a type the API does not expose).
+func (s *APIService) convertNotificationBatch(ctx context.Context, viewer *store.User, inboxes []*store.Inbox) ([]*apipb.UserNotification, error) {
 	userIDs := make([]int32, 0, len(inboxes)*2)
 	for _, inbox := range inboxes {
 		userIDs = append(userIDs, inbox.ReceiverID, inbox.SenderID)
@@ -58,14 +171,14 @@ func (s *APIService) ListUserNotifications(ctx context.Context, request *apipb.L
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to list notification memos: %v", err)
 	}
-	spaceContext, err := s.loadSpaceInvitationNotificationContext(ctx, currentUser, inboxes)
+	spaceContext, err := s.loadSpaceInvitationNotificationContext(ctx, viewer, inboxes)
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to list notification spaces: %v", err)
 	}
 
-	notifications := []*apipb.UserNotification{}
-	for _, inbox := range inboxes {
-		notification, err := s.convertInboxToUserNotificationWithUsersAndMemos(ctx, inbox, currentUser, usersByID, memosByID, spaceContext)
+	notifications := make([]*apipb.UserNotification, len(inboxes))
+	for i, inbox := range inboxes {
+		notification, err := s.convertInboxToUserNotificationWithUsersAndMemos(ctx, inbox, viewer, usersByID, memosByID, spaceContext)
 		if err != nil {
 			if status.Code(err) == codes.NotFound {
 				slog.Warn("Skipping notification with missing user",
@@ -80,12 +193,22 @@ func (s *APIService) ListUserNotifications(ctx context.Context, request *apipb.L
 		if notification == nil || notification.Type == apipb.UserNotification_TYPE_UNSPECIFIED {
 			continue
 		}
-		notifications = append(notifications, notification)
+		notifications[i] = notification
 	}
+	return notifications, nil
+}
 
-	return &apipb.ListUserNotificationsResponse{
-		Notifications: notifications,
-	}, nil
+// validateNotificationFilter rejects a filter the notification schema cannot
+// compile, before any storage query runs.
+func (s *APIService) validateNotificationFilter(ctx context.Context, filterText string) error {
+	engine, err := filterpkg.DefaultNotificationEngine()
+	if err != nil {
+		return status.Errorf(codes.Internal, "failed to initialize filter: %v", err)
+	}
+	if _, err := engine.CompileToStatement(ctx, filterText, filterpkg.RenderOptions{Dialect: s.filterDialect()}); err != nil {
+		return status.Errorf(codes.InvalidArgument, "invalid filter: %v", err)
+	}
+	return nil
 }
 
 // UpdateUserNotification updates a notification's status (e.g., marking as read/archived).

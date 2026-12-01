@@ -611,3 +611,108 @@ func TestInboxMultipleReceivers(t *testing.T) {
 
 	ts.Close()
 }
+
+func TestInboxListKeysetCursor(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	ts := NewTestingStore(ctx, t)
+	user, err := createTestingHostUser(ctx, ts)
+	require.NoError(t, err)
+
+	// Two rows share a timestamp so the id tiebreaker decides their order.
+	pinned := []*store.Inbox{}
+	for _, createdTs := range []int64{300, 300, 200, 100} {
+		inbox, err := ts.CreateInbox(ctx, &store.Inbox{
+			SenderID:   0,
+			ReceiverID: user.ID,
+			Status:     store.UNREAD,
+			CreatedTs:  createdTs,
+			Message:    &storepb.InboxMessage{Type: storepb.InboxMessage_MEMO_COMMENT},
+		})
+		require.NoError(t, err)
+		require.Equal(t, createdTs, inbox.CreatedTs)
+		require.NotZero(t, inbox.ID)
+		pinned = append(pinned, inbox)
+	}
+
+	// created_ts DESC, id DESC: the later insert of the tied timestamp first.
+	ordered := []int32{pinned[1].ID, pinned[0].ID, pinned[2].ID, pinned[3].ID}
+	var got []int32
+	var cursor *store.InboxCursor
+	for {
+		limit := 2
+		inboxes, err := ts.ListInboxes(ctx, &store.FindInbox{
+			ReceiverID: &user.ID,
+			Limit:      &limit,
+			Before:     cursor,
+		})
+		require.NoError(t, err)
+		for _, inbox := range inboxes {
+			got = append(got, inbox.ID)
+		}
+		if len(inboxes) < limit {
+			break
+		}
+		last := inboxes[len(inboxes)-1]
+		cursor = &store.InboxCursor{CreatedTs: last.CreatedTs, ID: last.ID}
+	}
+	require.Equal(t, ordered, got)
+
+	// A cursor past the last row yields nothing.
+	afterLast := &store.InboxCursor{CreatedTs: pinned[3].CreatedTs, ID: pinned[3].ID}
+	inboxes, err := ts.ListInboxes(ctx, &store.FindInbox{ReceiverID: &user.ID, Before: afterLast})
+	require.NoError(t, err)
+	require.Empty(t, inboxes)
+
+	ts.Close()
+}
+
+func TestInboxListAppliesFiltersBeforePagination(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	ts := NewTestingStore(ctx, t)
+	user, err := createTestingHostUser(ctx, ts)
+	require.NoError(t, err)
+
+	for i := range 5 {
+		status := store.UNREAD
+		messageType := storepb.InboxMessage_MEMO_COMMENT
+		if i%2 == 1 {
+			status = store.ARCHIVED
+			messageType = storepb.InboxMessage_MEMO_MENTION
+		}
+		_, err := ts.CreateInbox(ctx, &store.Inbox{
+			SenderID:   0,
+			ReceiverID: user.ID,
+			Status:     status,
+			CreatedTs:  int64(100 + i),
+			Message:    &storepb.InboxMessage{Type: messageType},
+		})
+		require.NoError(t, err)
+	}
+
+	limit := 1
+	first, err := ts.ListInboxes(ctx, &store.FindInbox{
+		ReceiverID: &user.ID,
+		Limit:      &limit,
+		Filters:    []string{`status == "ARCHIVED" && type == "MEMO_MENTION"`},
+	})
+	require.NoError(t, err)
+	require.Len(t, first, 1)
+	require.Equal(t, store.ARCHIVED, first[0].Status)
+	require.Equal(t, storepb.InboxMessage_MEMO_MENTION, first[0].Message.Type)
+
+	cursor := &store.InboxCursor{CreatedTs: first[0].CreatedTs, ID: first[0].ID}
+	second, err := ts.ListInboxes(ctx, &store.FindInbox{
+		ReceiverID: &user.ID,
+		Limit:      &limit,
+		Before:     cursor,
+		Filters:    []string{`status == "ARCHIVED" && type == "MEMO_MENTION"`},
+	})
+	require.NoError(t, err)
+	require.Len(t, second, 1)
+	require.NotEqual(t, first[0].ID, second[0].ID)
+	require.Less(t, second[0].CreatedTs, first[0].CreatedTs)
+
+	ts.Close()
+}

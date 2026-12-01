@@ -1068,7 +1068,8 @@ paths:
                   in: query
                   description: |-
                     Optional. The maximum number of attachments to return. The service may
-                     return fewer. Currently ignored; all attachments are returned.
+                     return fewer. When unset, all attachments are returned and the response
+                     carries no page token.
                   schema:
                     type: integer
                     format: int32
@@ -1076,7 +1077,8 @@ paths:
                   in: query
                   description: |-
                     Optional. A page token from a previous call. Provide it to retrieve the
-                     next page. Currently ignored.
+                     next page. A token is bound to the memo it was issued for and is rejected
+                     for another memo.
                   schema:
                     type: string
             responses:

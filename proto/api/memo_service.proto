@@ -423,12 +423,33 @@ message ListMemoAttachmentsRequest {
   ];
 
   // Optional. The maximum number of attachments to return. The service may
-  // return fewer. Currently ignored; all attachments are returned.
+  // return fewer. When unset, all attachments are returned and the response
+  // carries no page token.
   int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
 
   // Optional. A page token from a previous call. Provide it to retrieve the
-  // next page. Currently ignored.
+  // next page. A token is bound to the memo it was issued for and is rejected
+  // for another memo.
   string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// MemoAttachmentPageToken is the internal content of an opaque page token for
+// MemoService.ListMemoAttachments. The service serializes it and encodes it as
+// base64url; clients must not parse it.
+message MemoAttachmentPageToken {
+  // The memo UID the token was issued for. A token presented with another
+  // parent is rejected.
+  string memo_uid = 1;
+
+  // The updated_ts of the last attachment on the previous page.
+  int64 updated_ts = 2;
+
+  // The id of the last attachment on the previous page, which breaks ties
+  // between attachments with the same updated_ts.
+  int32 attachment_id = 3;
+
+  // The page size used for the next page.
+  int32 page_size = 4;
 }
 
 // Response message for MemoService.ListMemoAttachments.

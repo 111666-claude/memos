@@ -44,6 +44,14 @@ type Attachment struct {
 	CreatorUsername *string
 }
 
+// AttachmentCursor is the last row of a previous page in the stable
+// updated_ts DESC, id DESC listing order. Drivers return only rows that sort
+// strictly after it, so insertions and ties cannot duplicate or skip rows.
+type AttachmentCursor struct {
+	UpdatedTs int64
+	ID        int32
+}
+
 type FindAttachment struct {
 	GetBlob        bool
 	ID             *int32
@@ -55,6 +63,9 @@ type FindAttachment struct {
 	MemoIDList     []int32
 	HasRelatedMemo bool
 	Filters        []string
+	// Cursor restricts the listing to rows after the cursor in the stable
+	// updated_ts DESC, id DESC order.
+	Cursor *AttachmentCursor
 	// Access applies memo-local authorization to linked attachments
 	// before pagination. Unlinked attachments are visible only to the active
 	// matching creator. Nil is reserved for trusted internal callers.

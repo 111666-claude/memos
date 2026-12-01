@@ -2,13 +2,16 @@ package api
 
 import (
 	"context"
+	"encoding/base64"
 	"net/url"
 	"slices"
 	"strings"
 	"time"
 
+	"github.com/pkg/errors"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/emptypb"
 
 	"github.com/usememos/memos/core/access"
@@ -499,22 +502,92 @@ func (s *APIService) ListMemoAttachments(ctx context.Context, request *apipb.Lis
 		return nil, status.Errorf(codes.NotFound, "memo not found")
 	}
 
+	// Recheck access on every call, including each page of an existing cursor:
+	// a revoked read grant must stop the listing immediately.
 	if err := s.checkMemoReadAccess(ctx, memo); err != nil {
 		return nil, err
 	}
 
-	attachments, err := s.Store.ListAttachments(ctx, &store.FindAttachment{
-		MemoID: &memo.ID,
-	})
-	if err != nil {
-		return nil, status.Errorf(codes.Internal, "failed to list attachments: %v", err)
+	find := &store.FindAttachment{MemoID: &memo.ID}
+	pageSize := 0
+	if request.PageToken != "" {
+		var pageToken apipb.MemoAttachmentPageToken
+		if err := unmarshalMemoAttachmentPageToken(request.PageToken, &pageToken); err != nil {
+			return nil, status.Errorf(codes.InvalidArgument, "invalid page token: %v", err)
+		}
+		if pageToken.MemoUid != memoUID {
+			return nil, status.Errorf(codes.InvalidArgument, "page token was issued for a different memo")
+		}
+		find.Cursor = &store.AttachmentCursor{
+			UpdatedTs: pageToken.UpdatedTs,
+			ID:        pageToken.AttachmentId,
+		}
+		// The page size travels in the token so later pages stay consistent
+		// with the first page even when page_size is omitted afterwards.
+		pageSize = normalizePageSize(pageToken.PageSize)
+	} else if request.PageSize != 0 {
+		pageSize = normalizePageSize(request.PageSize)
 	}
 
 	response := &apipb.ListMemoAttachmentsResponse{
 		Attachments: []*apipb.Attachment{},
 	}
+	// No page_size means the original unbounded listing: every attachment, in
+	// the stable order, with no cursor.
+	if pageSize == 0 {
+		attachments, err := s.Store.ListAttachments(ctx, find)
+		if err != nil {
+			return nil, status.Errorf(codes.Internal, "failed to list attachments: %v", err)
+		}
+		for _, attachment := range attachments {
+			response.Attachments = append(response.Attachments, convertAttachmentFromStore(attachment))
+		}
+		return response, nil
+	}
+
+	// Read one extra row to learn whether another page exists without
+	// advertising an empty page at the end.
+	limitPlusOne := pageSize + 1
+	find.Limit = &limitPlusOne
+	attachments, err := s.Store.ListAttachments(ctx, find)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "failed to list attachments: %v", err)
+	}
+	if len(attachments) == limitPlusOne {
+		attachments = attachments[:pageSize]
+		last := attachments[len(attachments)-1]
+		nextPageToken, err := marshalMemoAttachmentPageToken(&apipb.MemoAttachmentPageToken{
+			MemoUid:      memoUID,
+			UpdatedTs:    last.UpdatedTs,
+			AttachmentId: last.ID,
+			PageSize:     int32(pageSize),
+		})
+		if err != nil {
+			return nil, status.Errorf(codes.Internal, "failed to get next page token: %v", err)
+		}
+		response.NextPageToken = nextPageToken
+	}
 	for _, attachment := range attachments {
 		response.Attachments = append(response.Attachments, convertAttachmentFromStore(attachment))
 	}
 	return response, nil
+}
+
+func marshalMemoAttachmentPageToken(pageToken *apipb.MemoAttachmentPageToken) (string, error) {
+	b, err := proto.Marshal(pageToken)
+	if err != nil {
+		return "", errors.Wrapf(err, "failed to marshal page token")
+	}
+	return base64.RawURLEncoding.EncodeToString(b), nil
+}
+
+func unmarshalMemoAttachmentPageToken(s string, pageToken *apipb.MemoAttachmentPageToken) error {
+	b, err := base64.RawURLEncoding.DecodeString(s)
+	if err != nil {
+		return errors.Wrapf(err, "failed to decode page token")
+	}
+	if err := proto.Unmarshal(b, pageToken); err != nil {
+		return errors.Wrapf(err, "failed to unmarshal page token")
+	}
+	return nil
 }

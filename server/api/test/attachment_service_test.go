@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
+	"time"
 
 	"github.com/lithammer/shortuuid/v4"
 	"github.com/stretchr/testify/require"
@@ -288,6 +290,292 @@ func TestAttachmentMetadataFollowsMemoVisibility(t *testing.T) {
 	require.NoError(t, ts.Store.UpdateMemo(ctx, &store.UpdateMemo{ID: memoID, RowStatus: &archived}))
 	_, err = ts.Service.GetAttachment(ctx, &apipb.GetAttachmentRequest{Name: attachment.Name})
 	require.Equal(t, codes.NotFound, status.Code(err))
+}
+
+// listAllMemoAttachmentPages walks pages until the server stops returning a
+// token, checking the cursor never repeats a row.
+func listAllMemoAttachmentPages(ctx context.Context, t *testing.T, svc *TestService, parent string, pageSize int32) []*apipb.Attachment {
+	t.Helper()
+	var (
+		collected []*apipb.Attachment
+		token     string
+		seen      = map[string]bool{}
+		page      int
+	)
+	for {
+		response, err := svc.Service.ListMemoAttachments(ctx, &apipb.ListMemoAttachmentsRequest{
+			Parent:    parent,
+			PageSize:  pageSize,
+			PageToken: token,
+		})
+		require.NoError(t, err)
+		require.LessOrEqual(t, len(response.Attachments), int(pageSize), "a page must not exceed page_size")
+		for _, attachment := range response.Attachments {
+			require.False(t, seen[attachment.Name], "attachment %s listed twice", attachment.Name)
+			seen[attachment.Name] = true
+			collected = append(collected, attachment)
+		}
+		page++
+		if response.NextPageToken == "" {
+			break
+		}
+		token = response.NextPageToken
+		require.Less(t, page, 100, "pagination did not terminate")
+	}
+	return collected
+}
+
+func TestListMemoAttachmentsPagination(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("paginates many attachments in a stable order", func(t *testing.T) {
+		ts := NewTestService(t)
+		defer ts.Cleanup()
+		user, err := ts.CreateRegularUser(ctx, "attachment-pagination-owner")
+		require.NoError(t, err)
+		userCtx := ts.CreateUserContext(ctx, user.ID)
+
+		attachments := make([]*apipb.Attachment, 0, 7)
+		for i := range 7 {
+			attachment, err := ts.Service.CreateAttachment(userCtx, &apipb.CreateAttachmentRequest{Attachment: &apipb.Attachment{
+				Filename: fmt.Sprintf("page-%d.txt", i),
+				Type:     "text/plain",
+				Content:  []byte(fmt.Sprintf("page %d", i)),
+			}})
+			require.NoError(t, err)
+			attachments = append(attachments, attachment)
+		}
+		memo, err := ts.Service.CreateMemo(userCtx, &apipb.CreateMemoRequest{Memo: &apipb.Memo{
+			Content:     "pagination memo",
+			Visibility:  apipb.Visibility_PRIVATE,
+			Attachments: attachments,
+		}})
+		require.NoError(t, err)
+
+		// No page_size keeps the full listing with no cursor.
+		full, err := ts.Service.ListMemoAttachments(userCtx, &apipb.ListMemoAttachmentsRequest{Parent: memo.Name})
+		require.NoError(t, err)
+		require.Len(t, full.Attachments, 7)
+		require.Empty(t, full.NextPageToken)
+
+		paged := listAllMemoAttachmentPages(userCtx, t, ts, memo.Name, 3)
+		require.Len(t, paged, 7)
+		require.Equal(t, attachmentNames(full.Attachments), attachmentNames(paged), "paged listing must match the full listing")
+
+		// An exact multiple of page_size must not advertise an empty page.
+		exact := listAllMemoAttachmentPages(userCtx, t, ts, memo.Name, 7)
+		require.Len(t, exact, 7)
+	})
+
+	t.Run("breaks updated_ts ties without duplicates or gaps", func(t *testing.T) {
+		ts := NewTestService(t)
+		defer ts.Cleanup()
+		user, err := ts.CreateRegularUser(ctx, "attachment-tie-owner")
+		require.NoError(t, err)
+		userCtx := ts.CreateUserContext(ctx, user.ID)
+
+		attachments := make([]*apipb.Attachment, 0, 6)
+		for i := range 6 {
+			attachment, err := ts.Service.CreateAttachment(userCtx, &apipb.CreateAttachmentRequest{Attachment: &apipb.Attachment{
+				Filename: fmt.Sprintf("tie-%d.txt", i),
+				Type:     "text/plain",
+				Content:  []byte(fmt.Sprintf("tie %d", i)),
+			}})
+			require.NoError(t, err)
+			attachments = append(attachments, attachment)
+		}
+		memo, err := ts.Service.CreateMemo(userCtx, &apipb.CreateMemoRequest{Memo: &apipb.Memo{
+			Content:     "tie memo",
+			Visibility:  apipb.Visibility_PRIVATE,
+			Attachments: attachments,
+		}})
+		require.NoError(t, err)
+
+		// Force every attachment onto the same updated_ts so only the id
+		// tiebreak can order them.
+		sameTs := time.Now().Unix() - 60
+		for _, attachment := range attachments {
+			uid, err := api.ExtractAttachmentUIDFromName(attachment.Name)
+			require.NoError(t, err)
+			stored, err := ts.Store.GetAttachment(ctx, &store.FindAttachment{UID: &uid})
+			require.NoError(t, err)
+			require.NoError(t, ts.Store.UpdateAttachment(ctx, &store.UpdateAttachment{ID: stored.ID, UpdatedTs: &sameTs}))
+		}
+
+		paged := listAllMemoAttachmentPages(userCtx, t, ts, memo.Name, 2)
+		require.Len(t, paged, 6)
+	})
+
+	t.Run("insertions during pagination do not shift later pages", func(t *testing.T) {
+		ts := NewTestService(t)
+		defer ts.Cleanup()
+		user, err := ts.CreateRegularUser(ctx, "attachment-insert-owner")
+		require.NoError(t, err)
+		userCtx := ts.CreateUserContext(ctx, user.ID)
+
+		attachments := make([]*apipb.Attachment, 0, 6)
+		for i := range 6 {
+			attachment, err := ts.Service.CreateAttachment(userCtx, &apipb.CreateAttachmentRequest{Attachment: &apipb.Attachment{
+				Filename: fmt.Sprintf("insert-%d.txt", i),
+				Type:     "text/plain",
+				Content:  []byte(fmt.Sprintf("insert %d", i)),
+			}})
+			require.NoError(t, err)
+			attachments = append(attachments, attachment)
+		}
+		memo, err := ts.Service.CreateMemo(userCtx, &apipb.CreateMemoRequest{Memo: &apipb.Memo{
+			Content:     "insert memo",
+			Visibility:  apipb.Visibility_PRIVATE,
+			Attachments: attachments,
+		}})
+		require.NoError(t, err)
+
+		full := listAllMemoAttachmentPages(userCtx, t, ts, memo.Name, 100)
+		require.Len(t, full, 6)
+
+		firstPage, err := ts.Service.ListMemoAttachments(userCtx, &apipb.ListMemoAttachmentsRequest{Parent: memo.Name, PageSize: 3})
+		require.NoError(t, err)
+		require.Len(t, firstPage.Attachments, 3)
+		require.NotEmpty(t, firstPage.NextPageToken)
+
+		firstNames := attachmentNames(firstPage.Attachments)
+		expectedRemaining := make([]string, 0, 3)
+		for _, name := range attachmentNames(full) {
+			if !slices.Contains(firstNames, name) {
+				expectedRemaining = append(expectedRemaining, name)
+			}
+		}
+
+		// A new attachment bound to the memo after page one must not push the
+		// second page's rows behind the cursor. Its updated_ts sorts it before
+		// the cursor, so it belongs to no page later than the first.
+		late, err := ts.Service.CreateAttachment(userCtx, &apipb.CreateAttachmentRequest{
+			AttachmentId: "attachment-insertion-late",
+			Attachment: &apipb.Attachment{
+				Filename: "insert-late.txt",
+				Type:     "text/plain",
+				Content:  []byte("insert late"),
+				Memo:     &memo.Name,
+			},
+		})
+		require.NoError(t, err)
+		lateUID, err := api.ExtractAttachmentUIDFromName(late.Name)
+		require.NoError(t, err)
+		lateStored, err := ts.Store.GetAttachment(ctx, &store.FindAttachment{UID: &lateUID})
+		require.NoError(t, err)
+		newest := time.Now().Unix() + 3600
+		require.NoError(t, ts.Store.UpdateAttachment(ctx, &store.UpdateAttachment{ID: lateStored.ID, UpdatedTs: &newest}))
+
+		secondPage, err := ts.Service.ListMemoAttachments(userCtx, &apipb.ListMemoAttachmentsRequest{
+			Parent:    memo.Name,
+			PageToken: firstPage.NextPageToken,
+		})
+		require.NoError(t, err)
+		require.Equal(t, expectedRemaining, attachmentNames(secondPage.Attachments))
+		require.Empty(t, secondPage.NextPageToken)
+	})
+
+	t.Run("cursor is bound to its memo", func(t *testing.T) {
+		ts := NewTestService(t)
+		defer ts.Cleanup()
+		user, err := ts.CreateRegularUser(ctx, "attachment-cursor-owner")
+		require.NoError(t, err)
+		userCtx := ts.CreateUserContext(ctx, user.ID)
+
+		buildMemo := func(prefix string) string {
+			attachments := make([]*apipb.Attachment, 0, 3)
+			for i := range 3 {
+				attachment, err := ts.Service.CreateAttachment(userCtx, &apipb.CreateAttachmentRequest{Attachment: &apipb.Attachment{
+					Filename: fmt.Sprintf("%s-%d.txt", prefix, i),
+					Type:     "text/plain",
+					Content:  []byte(prefix),
+				}})
+				require.NoError(t, err)
+				attachments = append(attachments, attachment)
+			}
+			memo, err := ts.Service.CreateMemo(userCtx, &apipb.CreateMemoRequest{Memo: &apipb.Memo{
+				Content:     prefix + " memo",
+				Visibility:  apipb.Visibility_PRIVATE,
+				Attachments: attachments,
+			}})
+			require.NoError(t, err)
+			return memo.Name
+		}
+		firstMemoName := buildMemo("cursor-first")
+		secondMemoName := buildMemo("cursor-second")
+
+		page, err := ts.Service.ListMemoAttachments(userCtx, &apipb.ListMemoAttachmentsRequest{Parent: firstMemoName, PageSize: 2})
+		require.NoError(t, err)
+		require.NotEmpty(t, page.NextPageToken)
+
+		_, err = ts.Service.ListMemoAttachments(userCtx, &apipb.ListMemoAttachmentsRequest{Parent: secondMemoName, PageToken: page.NextPageToken})
+		require.Equal(t, codes.InvalidArgument, status.Code(err))
+
+		tampered := "not-a-valid-token"
+		_, err = ts.Service.ListMemoAttachments(userCtx, &apipb.ListMemoAttachmentsRequest{Parent: firstMemoName, PageToken: tampered})
+		require.Equal(t, codes.InvalidArgument, status.Code(err))
+	})
+
+	t.Run("revoked read access stops an in-flight cursor", func(t *testing.T) {
+		ts := NewTestService(t)
+		defer ts.Cleanup()
+		owner, err := ts.CreateRegularUser(ctx, "attachment-revoke-owner")
+		require.NoError(t, err)
+		ownerCtx := ts.CreateUserContext(ctx, owner.ID)
+		viewer, err := ts.CreateRegularUser(ctx, "attachment-revoke-viewer")
+		require.NoError(t, err)
+		viewerCtx := ts.CreateUserContext(ctx, viewer.ID)
+
+		attachments := make([]*apipb.Attachment, 0, 4)
+		for i := range 4 {
+			attachment, err := ts.Service.CreateAttachment(ownerCtx, &apipb.CreateAttachmentRequest{Attachment: &apipb.Attachment{
+				Filename: fmt.Sprintf("revoke-%d.txt", i),
+				Type:     "text/plain",
+				Content:  []byte("revoke"),
+			}})
+			require.NoError(t, err)
+			attachments = append(attachments, attachment)
+		}
+		memo, err := ts.Service.CreateMemo(ownerCtx, &apipb.CreateMemoRequest{Memo: &apipb.Memo{
+			Content:     "shared then private memo",
+			Visibility:  apipb.Visibility_PUBLIC,
+			Attachments: attachments,
+		}})
+		require.NoError(t, err)
+
+		page, err := ts.Service.ListMemoAttachments(viewerCtx, &apipb.ListMemoAttachmentsRequest{Parent: memo.Name, PageSize: 2})
+		require.NoError(t, err)
+		require.Len(t, page.Attachments, 2)
+		require.NotEmpty(t, page.NextPageToken)
+
+		// Narrowing visibility revokes the viewer's read grant before the
+		// cursor's next page is served.
+		private := store.Private
+		require.NoError(t, ts.Store.UpdateMemo(ctx, &store.UpdateMemo{
+			ID:         memoIDFromName(ctx, t, ts, memo.Name),
+			Visibility: &private,
+		}))
+		_, err = ts.Service.ListMemoAttachments(viewerCtx, &apipb.ListMemoAttachmentsRequest{
+			Parent:    memo.Name,
+			PageToken: page.NextPageToken,
+		})
+		require.Equal(t, codes.PermissionDenied, status.Code(err))
+
+		// An anonymous caller no longer passes the check either.
+		_, err = ts.Service.ListMemoAttachments(ctx, &apipb.ListMemoAttachmentsRequest{
+			Parent:    memo.Name,
+			PageToken: page.NextPageToken,
+		})
+		require.Equal(t, codes.Unauthenticated, status.Code(err))
+	})
+}
+
+func attachmentNames(attachments []*apipb.Attachment) []string {
+	names := make([]string, 0, len(attachments))
+	for _, attachment := range attachments {
+		names = append(names, attachment.Name)
+	}
+	return names
 }
 
 func TestCreateAttachmentMemoPermission(t *testing.T) {

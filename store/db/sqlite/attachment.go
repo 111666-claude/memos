@@ -117,6 +117,10 @@ func (d *DB) ListAttachments(ctx context.Context, find *store.FindAttachment) ([
 			where = append(where, "("+strings.Join(scopeClauses, " OR ")+")")
 		}
 	}
+	if cursor := find.Cursor; cursor != nil {
+		where = append(where, "(`attachment`.`updated_ts` < ? OR (`attachment`.`updated_ts` = ? AND `attachment`.`id` < ?))")
+		args = append(args, cursor.UpdatedTs, cursor.UpdatedTs, cursor.ID)
+	}
 
 	fields := []string{
 		"`attachment`.`id` AS `id`",
@@ -143,7 +147,7 @@ func (d *DB) ListAttachments(ctx context.Context, find *store.FindAttachment) ([
 		"LEFT JOIN `user` AS `attachment_creator` ON `attachment`.`creator_id` = `attachment_creator`.`id`" + " " +
 		"LEFT JOIN `space` AS `attachment_space` ON `memo`.`space_id` = `attachment_space`.`id`" + " " +
 		"WHERE " + strings.Join(where, " AND ") + " " +
-		"ORDER BY `attachment`.`updated_ts` DESC"
+		"ORDER BY `attachment`.`updated_ts` DESC, `attachment`.`id` DESC"
 	if find.Limit != nil {
 		query = fmt.Sprintf("%s LIMIT %d", query, *find.Limit)
 		if find.Offset != nil {

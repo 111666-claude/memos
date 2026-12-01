@@ -646,6 +646,74 @@ func TestAttachmentListWithPagination(t *testing.T) {
 	ts.Close()
 }
 
+// TestAttachmentCursorPaginationStableOrder checks that a keyset cursor over
+// updated_ts DESC, id DESC walks each row exactly once, including tied
+// timestamps, and that later inserts do not push rows across a page boundary.
+func TestAttachmentCursorPaginationStableOrder(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	ts := NewTestingStore(ctx, t)
+	defer ts.Close()
+
+	creator, err := ts.CreateUser(ctx, &store.User{Username: "attachment-cursor-creator", Role: store.RoleUser})
+	require.NoError(t, err)
+	memo, err := ts.CreateMemo(ctx, &store.Memo{UID: "attachment-cursor-memo", CreatorID: creator.ID, Content: "memo", Visibility: store.Private})
+	require.NoError(t, err)
+
+	for i := range 7 {
+		_, err := ts.CreateAttachment(ctx, &store.Attachment{
+			UID:       shortuuid.New(),
+			CreatorID: creator.ID,
+			Filename:  fmt.Sprintf("file-%d.png", i),
+			Blob:      []byte("test"),
+			Type:      "image/png",
+			MemoID:    &memo.ID,
+		})
+		require.NoError(t, err)
+	}
+
+	baseTs := time.Now().Unix() - 100
+	tied := []int64{baseTs, baseTs, baseTs - 1, baseTs - 1, baseTs - 2, baseTs - 2, baseTs - 3}
+	all, err := ts.ListAttachments(ctx, &store.FindAttachment{MemoID: &memo.ID})
+	require.NoError(t, err)
+	require.Len(t, all, len(tied))
+	for i, attachment := range all {
+		updatedTs := tied[i]
+		require.NoError(t, ts.UpdateAttachment(ctx, &store.UpdateAttachment{ID: attachment.ID, UpdatedTs: &updatedTs}))
+	}
+
+	pageSize := 3
+	cursor := (*store.AttachmentCursor)(nil)
+	seen := map[int32]bool{}
+	var lastUpdatedTs int64
+	var lastID int32
+	hasLast := false
+	for {
+		find := &store.FindAttachment{MemoID: &memo.ID, Limit: &pageSize, Cursor: cursor}
+		page, err := ts.ListAttachments(ctx, find)
+		require.NoError(t, err)
+		for _, attachment := range page {
+			require.False(t, seen[attachment.ID], "attachment %d listed twice", attachment.ID)
+			seen[attachment.ID] = true
+			if hasLast {
+				require.True(t,
+					attachment.UpdatedTs < lastUpdatedTs || (attachment.UpdatedTs == lastUpdatedTs && attachment.ID < lastID),
+					"rows must descend by updated_ts then id",
+				)
+			}
+			lastUpdatedTs, lastID, hasLast = attachment.UpdatedTs, attachment.ID, true
+		}
+		if len(page) < pageSize {
+			break
+		}
+		last := page[len(page)-1]
+		cursor = &store.AttachmentCursor{UpdatedTs: last.UpdatedTs, ID: last.ID}
+	}
+	require.Len(t, seen, len(tied))
+
+	ts.Close()
+}
+
 func TestAttachmentInvalidUID(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()

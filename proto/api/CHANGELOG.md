@@ -29,6 +29,9 @@ instead, and update `core/configuration/testdata/compat/` in the same change. Af
 
 ### Breaking
 
+- `MemoService.ListMemoAttachments` honors `page_size`. A positive value now returns one page, ordered by
+  `updated_ts` descending then attachment id descending, with `next_page_token` for the next page. Omit `page_size`
+  for the previous unbounded listing. Page tokens are bound to the memo in `parent`.
 - When changing an AI provider's type or endpoint through `UpdateInstanceSetting`, supply its API key again.
   Updates to the same connection still accept an empty key to keep the stored credential.
 - The `AI` instance setting is admin only. `GetInstanceSetting` no longer returns it, with hidden fields, to other

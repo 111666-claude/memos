@@ -198,6 +198,17 @@ func (d *DB) ListMemos(ctx context.Context, find *store.FindMemo) ([]*store.Memo
 			WHERE comment_relation.memo_id = memo.id AND comment_relation.type = 'COMMENT'
 		)`)
 	}
+	if cursor := find.KeysetCursor; cursor != nil {
+		// created_ts is a TIMESTAMP column while cursor anchors are Unix
+		// seconds (the same UNIX_TIMESTAMP expression used by the scan), so the
+		// seek compares matching units. Seek strictly after the anchor in the
+		// created_ts DESC, id DESC order.
+		where = append(where, `(`+
+			"UNIX_TIMESTAMP(`memo`.`created_ts`) < ? OR "+
+			"(UNIX_TIMESTAMP(`memo`.`created_ts`) = ? AND `memo`.`id` < ?)"+
+			`)`)
+		args = append(args, cursor.CreatedTs, cursor.CreatedTs, cursor.MemoID)
+	}
 
 	order := "DESC"
 	if find.OrderByTimeAsc {
@@ -243,7 +254,9 @@ func (d *DB) ListMemos(ctx context.Context, find *store.FindMemo) ([]*store.Memo
 		"ORDER BY " + strings.Join(orderBy, ", ")
 	if find.Limit != nil {
 		query = fmt.Sprintf("%s LIMIT %d", query, *find.Limit)
-		if find.Offset != nil {
+		// Keyset pagination positions the scan with the seek predicate, so an
+		// offset would skip the same anchor region twice.
+		if find.Offset != nil && find.KeysetCursor == nil {
 			query = fmt.Sprintf("%s OFFSET %d", query, *find.Offset)
 		}
 	}

@@ -69,6 +69,20 @@ type Memo struct {
 	ParentUID *string
 }
 
+// MemoKeysetCursor is the stable pagination anchor for the default
+// created_ts DESC, id DESC total order. It names the last row of the page
+// already read; the next page seeks rows strictly before it in the ordering
+// instead of skipping a fixed number of rows. Because the anchor is a value
+// position rather than an offset, rows inserted or deleted while paging can
+// neither duplicate nor skip items.
+type MemoKeysetCursor struct {
+	// CreatedTs is the created timestamp (Unix seconds) of the anchor row.
+	CreatedTs int64
+	// MemoID is the unique internal ID of the anchor row and the final
+	// tie-breaker when several memos share CreatedTs (second resolution).
+	MemoID int32
+}
+
 type FindMemo struct {
 	ID  *int32
 	UID *string
@@ -91,6 +105,12 @@ type FindMemo struct {
 	// Pagination
 	Limit  *int
 	Offset *int
+
+	// KeysetCursor enables stable seek pagination for the default
+	// created_ts DESC, id DESC ordering. When set, drivers apply the seek
+	// predicate and ignore Offset. It must not be combined with the other
+	// orderings, which keep offset pagination.
+	KeysetCursor *MemoKeysetCursor
 
 	// Ordering
 	OrderByPinned    bool

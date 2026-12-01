@@ -146,6 +146,11 @@ func (s *APIService) ListMemos(ctx context.Context, request *apipb.ListMemosRequ
 		// Default ordering by create_time desc.
 		memoFind.OrderByTimeAsc = false
 	}
+	// The default create_time desc order is a total order once id is the
+	// tie-breaker, so it gets stable keyset cursors. Every other ordering keeps
+	// the legacy offset page token.
+	cursorSupported := memoListUsesStableCreateCursor(memoFind)
+	sortCanonical := canonicalMemoListOrderBy(memoFind)
 
 	if request.Filter != "" {
 		if err := s.validateMemoFilterForUser(ctx, request.Filter, currentUser); err != nil {
@@ -154,8 +159,30 @@ func (s *APIService) ListMemos(ctx context.Context, request *apipb.ListMemosRequ
 		memoFind.Filters = append(memoFind.Filters, request.Filter)
 	}
 
+	// The cursor is bound to the exact request context it was issued for:
+	// effective sort, filter text, resolved row state, and the caller's read
+	// scope. Any mismatch (including reuse under another user) is rejected.
+	binding := memoCursorBindingFromScope(sortCanonical, request.Filter, string(*memoFind.RowStatus), accessScope)
+
 	var limit, offset int
-	if request.PageToken != "" {
+	cursorPage := false
+	if request.PageToken != "" && isMemoCursorToken(request.PageToken) {
+		cursor, err := verifyMemoCursorToken(s.Secret, request.PageToken, binding)
+		if err != nil {
+			return nil, status.Errorf(codes.InvalidArgument, "invalid page token: %v", err)
+		}
+		if !cursorSupported {
+			return nil, status.Error(codes.InvalidArgument, "invalid page token: stable cursor requires the default create_time desc ordering")
+		}
+		limit = normalizePageSize(cursor.Limit)
+		memoFind.KeysetCursor = &store.MemoKeysetCursor{
+			CreatedTs: cursor.CreatedTs,
+			MemoID:    cursor.MemoID,
+		}
+		cursorPage = true
+	} else if request.PageToken != "" {
+		// Legacy offset token: issued by older servers or for orderings that
+		// still use offset pagination.
 		var pageToken apipb.PageToken
 		if err := unmarshalPageToken(request.PageToken, &pageToken); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "invalid page token: %v", err)
@@ -168,7 +195,9 @@ func (s *APIService) ListMemos(ctx context.Context, request *apipb.ListMemosRequ
 	limit = min(limit, MaxPageSize)
 	limitPlusOne := limit + 1
 	memoFind.Limit = &limitPlusOne
-	memoFind.Offset = &offset
+	if !cursorPage {
+		memoFind.Offset = &offset
+	}
 	memos, err := s.Store.ListMemos(ctx, memoFind)
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to list memos: %v", err)
@@ -178,9 +207,19 @@ func (s *APIService) ListMemos(ctx context.Context, request *apipb.ListMemosRequ
 	nextPageToken := ""
 	if len(memos) == limitPlusOne {
 		memos = memos[:limit]
-		nextPageToken, err = getPageToken(limit, offset+limit)
-		if err != nil {
-			return nil, status.Errorf(codes.Internal, "failed to get next page token, error: %v", err)
+		if cursorSupported {
+			// Anchor on the last memo of the page actually returned, so the next
+			// seek starts immediately after it in the stable ordering.
+			anchor := memos[len(memos)-1]
+			nextPageToken, err = issueMemoCursorToken(s.Secret, limit, anchor, binding)
+			if err != nil {
+				return nil, status.Errorf(codes.Internal, "failed to get next page token, error: %v", err)
+			}
+		} else {
+			nextPageToken, err = getPageToken(limit, offset+limit)
+			if err != nil {
+				return nil, status.Errorf(codes.Internal, "failed to get next page token, error: %v", err)
+			}
 		}
 	}
 

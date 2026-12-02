@@ -202,6 +202,9 @@ func (s *APIService) GetUser(ctx context.Context, request *apipb.GetUserRequest)
 func (s *APIService) CreateUser(ctx context.Context, request *apipb.CreateUserRequest) (*apipb.User, error) {
 	// Get current user (might be nil for unauthenticated requests)
 	currentUser, _ := s.fetchCurrentUser(ctx)
+	// The request_id idempotency namespace is bound to this calling principal,
+	// so a token cannot be replayed across admins or anonymous clients.
+	callerKey := userCreateCallerKey(ctx, currentUser)
 
 	if request.User == nil {
 		return nil, status.Errorf(codes.InvalidArgument, "user is required")
@@ -239,13 +242,24 @@ func (s *APIService) CreateUser(ctx context.Context, request *apipb.CreateUserRe
 				if err != nil {
 					return nil, status.Errorf(codes.Internal, "failed to generate password hash: %v", err)
 				}
-				user, created, err := s.Store.CreateUserIfNoUsers(ctx, &store.User{
+				firstUser := &store.User{
 					Username:     request.User.Username,
 					Role:         store.RoleAdmin,
 					Email:        email,
 					Nickname:     request.User.DisplayName,
 					PasswordHash: string(passwordHash),
-				})
+				}
+				if request.RequestId != "" {
+					// The idempotent path takes the same bootstrap mutex
+					// inside the store and commits the ledger with the first
+					// admin, so a lost-response retry replays it.
+					user, err := s.createUserWithPersistence(ctx, request, callerKey, store.RoleAdmin, firstUser, "failed to create first user")
+					if err != nil {
+						return nil, err
+					}
+					return convertUserFromStore(user, user), nil
+				}
+				user, created, err := s.Store.CreateUserIfNoUsers(ctx, firstUser)
 				if err != nil {
 					return nil, convertUserWriteError(err, "failed to create first user")
 				}
@@ -295,7 +309,11 @@ func (s *APIService) CreateUser(ctx context.Context, request *apipb.CreateUserRe
 		}
 	}
 
-	// If validate_only is true, just validate without creating
+	// If validate_only is true, just validate without creating. A
+	// request_id on a validate-only call does not participate in the
+	// idempotency ledger: no record is written or consulted, so the dry run
+	// never consumes the token and a later real create with the same id still
+	// gets its deduplication.
 	if request.ValidateOnly {
 		// Perform validation checks without actually creating the user. The
 		// unique index is the guarantee on the real write; this lookup only
@@ -322,15 +340,16 @@ func (s *APIService) CreateUser(ctx context.Context, request *apipb.CreateUserRe
 		return nil, status.Errorf(codes.Internal, "failed to generate password hash: %v", err)
 	}
 
-	user, err := s.Store.CreateUser(ctx, &store.User{
+	create := &store.User{
 		Username:     request.User.Username,
 		Role:         roleToAssign,
 		Email:        email,
 		Nickname:     request.User.DisplayName,
 		PasswordHash: string(passwordHash),
-	})
+	}
+	user, err := s.createUserWithPersistence(ctx, request, callerKey, roleToAssign, create, "failed to create user")
 	if err != nil {
-		return nil, convertUserWriteError(err, "failed to create user")
+		return nil, err
 	}
 
 	return convertUserFromStore(user, user), nil

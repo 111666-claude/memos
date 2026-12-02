@@ -87,6 +87,13 @@ type Driver interface {
 	ListUsersTx(ctx context.Context, tx *sql.Tx, find *FindUser) ([]*User, error)
 	DeleteUser(ctx context.Context, delete *DeleteUser) (*DeleteUserResult, error)
 
+	// UserCreateIdempotency model related methods. The ledger backs the
+	// CreateUser request_id idempotency contract; rows are written in the same
+	// transaction as the user they name.
+	GetUserCreateIdempotency(ctx context.Context, callerKey, requestID string) (*UserCreateIdempotencyRecord, error)
+	GetUserCreateIdempotencyTx(ctx context.Context, tx *sql.Tx, callerKey, requestID string) (*UserCreateIdempotencyRecord, error)
+	CreateUserCreateIdempotencyTx(ctx context.Context, tx *sql.Tx, record *UserCreateIdempotencyRecord) error
+
 	// UserSetting model related methods.
 	UpsertUserSetting(ctx context.Context, upsert *UserSetting) (*UserSetting, error)
 	ListUserSettings(ctx context.Context, find *FindUserSetting) ([]*UserSetting, error)

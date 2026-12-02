@@ -23,6 +23,17 @@ CREATE TABLE user (
 
 CREATE UNIQUE INDEX idx_user_email ON user(email);
 
+-- user create idempotency ledger (UserService.CreateUser request_id)
+CREATE TABLE user_create_idempotency (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  caller_key TEXT NOT NULL,
+  request_id TEXT NOT NULL,
+  request_fingerprint TEXT NOT NULL,
+  user_id INTEGER NOT NULL,
+  created_ts BIGINT NOT NULL,
+  UNIQUE (caller_key, request_id)
+);
+
 -- user_setting
 CREATE TABLE user_setting (
   user_id INTEGER NOT NULL,

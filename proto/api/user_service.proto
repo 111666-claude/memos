@@ -42,6 +42,8 @@ service UserService {
   // CreateUser creates a user. The first user of an instance becomes an admin.
   // Otherwise, unless an admin calls it, the instance must allow user
   // registration and password sign-up, and the new user gets the USER role.
+  // A non-empty request_id makes the create persistent-idempotent for the
+  // calling principal; see CreateUserRequest.request_id.
   rpc CreateUser(CreateUserRequest) returns (User) {
     option (google.api.http) = {
       post: "/api/users"
@@ -430,7 +432,15 @@ message CreateUserRequest {
   // Optional. If set, validate the request but do not create the user.
   bool validate_only = 3 [(google.api.field_behavior) = OPTIONAL];
 
-  // Optional. An idempotency token. Currently ignored.
+  // Optional. An idempotency token scoped to the authenticated calling
+  // principal (the client address for unauthenticated calls). The first
+  // successful create under a token is persisted: repeating the same token
+  // with the same request returns the first created user instead of creating
+  // another, including after a server restart or a concurrent duplicate.
+  // Reusing the token with a different user profile or role is rejected with
+  // FAILED_PRECONDITION. Tokens of different callers never share a namespace.
+  // Empty keeps the historical non-idempotent behavior. validate_only calls
+  // neither record nor replay a token.
   string request_id = 4 [(google.api.field_behavior) = OPTIONAL];
 }
 

@@ -69,6 +69,9 @@ func (s *APIService) CreateMemo(ctx context.Context, request *apipb.CreateMemoRe
 	if parentMemo != nil {
 		commentContextMemoID = &parentMemo.ID
 		createFailure = "failed to create memo comment"
+		// A moderation-enabled parent holds other users' comments for review.
+		// The parent author's own comment is not self-moderated.
+		applyCommentModerationStart(prepared.memo, parentMemo, user.ID)
 	}
 	if err := s.createMemoWithMutation(ctx, user, prepared.memo, commentContextMemoID, prepared.attachments, prepared.requiredAttachmentIDs, prepared.referenceRelations); err != nil {
 		return nil, mapMemoCreateError(err, memoUID, createFailure)
@@ -94,9 +97,15 @@ func (s *APIService) CreateMemo(ctx context.Context, request *apipb.CreateMemoRe
 		return nil, errors.Wrap(err, "failed to convert memo")
 	}
 	if parentMemo != nil {
-		s.createMemoCommentNotification(ctx, user.ID, memo, parentMemo)
-		if err := s.DispatchMemoCommentCreatedWebhook(ctx, memo, parentMemo, parentMemo.CreatorID); err != nil {
-			slog.Warn("Failed to dispatch memo comment created webhook", slog.Any("err", err))
+		// A pending comment is not yet part of the visible thread: its comment
+		// notification, comment webhook, and mention notifications are deferred
+		// to the winning ReviewMemoComment approval. Instant-mode comments
+		// keep the historical immediate side effects.
+		if memo.CommentReviewStatus != store.CommentReviewPending {
+			s.createMemoCommentNotification(ctx, user.ID, memo, parentMemo)
+			if err := s.DispatchMemoCommentCreatedWebhook(ctx, memo, parentMemo, parentMemo.CreatorID); err != nil {
+				slog.Warn("Failed to dispatch memo comment created webhook", slog.Any("err", err))
+			}
 		}
 	} else if err := s.DispatchMemoCreatedWebhook(ctx, memoMessage); err != nil {
 		// Try to dispatch webhook when memo is created.
@@ -105,7 +114,9 @@ func (s *APIService) CreateMemo(ctx context.Context, request *apipb.CreateMemoRe
 
 	s.SSEHub.publishMemoChanged()
 
-	s.dispatchMemoMentionNotificationsBestEffort(ctx, memo, parentMemo, "")
+	if memo.CommentReviewStatus != store.CommentReviewPending {
+		s.dispatchMemoMentionNotificationsBestEffort(ctx, memo, parentMemo, "")
+	}
 
 	return memoMessage, nil
 }
@@ -283,7 +294,7 @@ func (s *APIService) GetMemo(ctx context.Context, request *apipb.GetMemoRequest)
 		return nil, status.Errorf(codes.NotFound, "memo not found")
 	}
 
-	if err := s.checkMemoReadAccess(ctx, memo); err != nil {
+	if err := s.checkMemoCommentModerationRead(ctx, memo); err != nil {
 		return nil, err
 	}
 
@@ -428,6 +439,8 @@ func (s *APIService) UpdateMemo(ctx context.Context, request *apipb.UpdateMemoRe
 			update.Payload = nextMemo.Payload
 		} else if path == "pinned" {
 			update.Pinned = &request.Memo.Pinned
+		} else if path == "comment_moderation_enabled" {
+			update.CommentModerationEnabled = &request.Memo.CommentModerationEnabled
 		} else if path == "state" {
 			rowStatus := convertStateToStore(request.Memo.State)
 			update.RowStatus = &rowStatus

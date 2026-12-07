@@ -13,12 +13,14 @@ import {
   FileTextIcon,
   LinkIcon,
   ListRestartIcon,
+  ShieldCheckIcon,
   TrashIcon,
 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { State } from "@/types/proto/api/common_pb";
+import { Visibility } from "@/types/proto/api/memo_service_pb";
 import { useTranslate } from "@/utils/i18n";
 import { createMemoNavigationState } from "../MemoView/navigation";
 import { useMemoActionHandlers } from "./hooks";
@@ -53,6 +55,7 @@ const MemoActionMenu = (props: MemoActionMenuProps) => {
   const {
     isInMemoDetailPage,
     handleTogglePinMemoBtnClick,
+    handleToggleCommentModerationClick,
     handleEditMemoClick,
     handleToggleMemoStatusClick,
     handleCopyLink,
@@ -151,6 +154,12 @@ const MemoActionMenu = (props: MemoActionMenuProps) => {
             <Menu.Item onClick={handleToggleMemoStatusClick} icon={<ArchiveIcon />}>
               {t("common.archive")}
             </Menu.Item>
+            {/* Author-only review mode for public memos; the flag defaults off on old memos. */}
+            {memo.visibility === Visibility.PUBLIC && (
+              <Menu.Item onClick={handleToggleCommentModerationClick} icon={<ShieldCheckIcon />}>
+                {memo.commentModerationEnabled ? t("memo.comment-moderation.disable-menu") : t("memo.comment-moderation.enable-menu")}
+              </Menu.Item>
+            )}
           </>
         )}
 

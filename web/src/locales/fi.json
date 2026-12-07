@@ -507,7 +507,21 @@
     "full-width": "Täysi leveys",
     "full-width-hint": "Käytä muistioiden aikajanan koko leveyttä.",
     "include-comments": "Sisällytä kommentit",
-    "include-comments-hint": "Näytä kommentit muistioiden rinnalla luetteloissa."
+    "include-comments-hint": "Näytä kommentit muistioiden rinnalla luetteloissa.",
+    "comment-moderation": {
+      "enable-menu": "Require comment review",
+      "disable-menu": "Turn off comment review",
+      "enabled-toast": "Comment review is now on",
+      "disabled-toast": "Comment review is now off",
+      "pending-review": "Pending review",
+      "your-pending": "Your comment is awaiting the author's review",
+      "rejected-badge": "Rejected",
+      "your-rejected": "Your comment was rejected by the author",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approved-toast": "Comment approved",
+      "rejected-toast": "Comment rejected"
+    }
   },
   "message": {
     "archived-successfully": "Arkistointi onnistui",

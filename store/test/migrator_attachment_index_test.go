@@ -20,6 +20,33 @@ func attachmentLookupIndex(driver string) string {
 	return "idx_attachment_memo_id_type"
 }
 
+// dropCommentModerationColumnsForReplay removes the columns introduced by the
+// 26.12 comment-moderation migration. These upgrade tests build the database
+// from the current LATEST.sql (which already contains the columns) and then
+// rewind the schema marker to replay incremental migrations; dropping the
+// columns lets the 26.12 ALTER scripts replay exactly as they would on a real
+// 26.11.1 database.
+func dropCommentModerationColumnsForReplay(ctx context.Context, t *testing.T, ts *store.Store, driver string) {
+	t.Helper()
+	columns := []string{"comment_moderation_enabled", "comment_review_status", "comment_review_version"}
+	switch driver {
+	case "sqlite":
+		for _, column := range columns {
+			_, err := ts.GetDriver().GetDB().ExecContext(ctx, "ALTER TABLE memo DROP COLUMN "+column)
+			require.NoError(t, err)
+		}
+	case "mysql", "postgres":
+		statements := make([]string, 0, len(columns))
+		for _, column := range columns {
+			statements = append(statements, "DROP COLUMN "+column)
+		}
+		_, err := ts.GetDriver().GetDB().ExecContext(ctx, "ALTER TABLE memo "+strings.Join(statements, ", "))
+		require.NoError(t, err)
+	default:
+		t.Fatalf("unsupported driver: %s", driver)
+	}
+}
+
 // TestMigrationAttachmentIndex preserves attachment data through the index upgrade and a restart.
 func TestMigrationAttachmentIndex(t *testing.T) {
 	t.Parallel()
@@ -43,13 +70,14 @@ func TestMigrationAttachmentIndex(t *testing.T) {
 	}
 	_, err = ts.GetDriver().GetDB().ExecContext(ctx, query)
 	require.NoError(t, err)
+	dropCommentModerationColumnsForReplay(ctx, t, ts, driver)
 	setSchemaVersion(ctx, t, ts, "26.10.1")
 	require.NoError(t, ts.Migrate(ctx))
 	requireLookupIndexes(ctx, t, ts, driver)
 	require.NoError(t, ts.Migrate(ctx), "a completed upgrade can restart")
 	setting, err := ts.GetUncachedInstanceSetting(ctx, &store.FindInstanceSetting{Name: "BASIC"})
 	require.NoError(t, err)
-	require.Equal(t, "26.11.1", setting.GetBasicSetting().SchemaVersion)
+	require.Equal(t, "26.12.1", setting.GetBasicSetting().SchemaVersion)
 	stored, err := ts.GetAttachment(ctx, &store.FindAttachment{ID: &attachment.ID, GetBlob: true})
 	require.NoError(t, err)
 	require.Equal(t, []byte("preserved blob"), stored.Blob)
@@ -77,6 +105,7 @@ func TestMigrationAttachmentLongType(t *testing.T) {
 			if upgrade {
 				_, err := ts.GetDriver().GetDB().ExecContext(ctx, "DROP INDEX "+attachmentLookupIndex("postgres"))
 				require.NoError(t, err)
+				dropCommentModerationColumnsForReplay(ctx, t, ts, "postgres")
 				setSchemaVersion(ctx, t, ts, "26.10.1")
 			}
 			attachment, err := ts.CreateAttachment(ctx, &store.Attachment{UID: "long-type", CreatorID: user.ID, Type: mime.String()})

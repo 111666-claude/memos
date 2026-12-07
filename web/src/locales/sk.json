@@ -509,7 +509,21 @@
     "full-width": "Plná šírka",
     "full-width-hint": "Využiť celú šírku časovej osi poznámok.",
     "include-comments": "Zahrnúť komentáre",
-    "include-comments-hint": "Zobraziť komentáre v zoznamoch spolu s poznámkami."
+    "include-comments-hint": "Zobraziť komentáre v zoznamoch spolu s poznámkami.",
+    "comment-moderation": {
+      "enable-menu": "Require comment review",
+      "disable-menu": "Turn off comment review",
+      "enabled-toast": "Comment review is now on",
+      "disabled-toast": "Comment review is now off",
+      "pending-review": "Pending review",
+      "your-pending": "Your comment is awaiting the author's review",
+      "rejected-badge": "Rejected",
+      "your-rejected": "Your comment was rejected by the author",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approved-toast": "Comment approved",
+      "rejected-toast": "Comment rejected"
+    }
   },
   "message": {
     "archived-successfully": "Úspešne archivované",

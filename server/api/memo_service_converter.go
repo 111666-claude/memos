@@ -58,6 +58,10 @@ func (s *APIService) convertMemoFromStoreWithCreators(ctx context.Context, memo 
 		Content:    memo.Content,
 		Visibility: convertVisibilityFromStore(memo.Visibility),
 		Pinned:     memo.Pinned,
+
+		CommentModerationEnabled: memo.CommentModerationEnabled,
+		CommentReviewStatus:      convertCommentReviewStatusFromStore(memo.CommentReviewStatus),
+		CommentReviewVersion:     memo.CommentReviewVersion,
 	}
 	// An assigned memo needs a read context for its placement projection; an
 	// unassigned memo needs none.
@@ -423,6 +427,21 @@ func convertVisibilityFromStore(visibility store.Visibility) apipb.Visibility {
 		return apipb.Visibility_SPACE
 	default:
 		return apipb.Visibility_VISIBILITY_UNSPECIFIED
+	}
+}
+
+func convertCommentReviewStatusFromStore(status store.CommentReviewStatus) apipb.CommentReviewStatus {
+	switch status {
+	case store.CommentReviewPending:
+		return apipb.CommentReviewStatus_PENDING
+	case store.CommentReviewApproved:
+		return apipb.CommentReviewStatus_APPROVED
+	case store.CommentReviewRejected:
+		return apipb.CommentReviewStatus_REJECTED
+	case store.CommentReviewNone, "":
+		return apipb.CommentReviewStatus_NONE
+	default:
+		return apipb.CommentReviewStatus_COMMENT_REVIEW_STATUS_UNSPECIFIED
 	}
 }
 

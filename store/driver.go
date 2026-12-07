@@ -39,6 +39,8 @@ type Driver interface {
 	CountUserMemos(ctx context.Context, creatorID int32) (int64, error)
 	// ListMemoIDs lists the ID of every memo, comments included, in every row status and Space, in ascending order.
 	ListMemoIDs(ctx context.Context) ([]int32, error)
+	// ReviewMemoComment applies the compare-and-set moderation transition of one comment.
+	ReviewMemoComment(ctx context.Context, review *MemoCommentReview) (*MemoCommentReviewResult, error)
 
 	// Space model related methods.
 	CreateSpace(ctx context.Context, create *Space, creatorID int32) (*Space, error)

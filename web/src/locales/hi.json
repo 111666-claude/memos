@@ -464,7 +464,21 @@
     "full-width": "पूरी चौड़ाई",
     "full-width-hint": "मेमो समयरेखा की पूरी चौड़ाई का उपयोग करें।",
     "include-comments": "टिप्पणियाँ शामिल करें",
-    "include-comments-hint": "सूचियों में मेमो के साथ टिप्पणियाँ दिखाएँ।"
+    "include-comments-hint": "सूचियों में मेमो के साथ टिप्पणियाँ दिखाएँ।",
+    "comment-moderation": {
+      "enable-menu": "Require comment review",
+      "disable-menu": "Turn off comment review",
+      "enabled-toast": "Comment review is now on",
+      "disabled-toast": "Comment review is now off",
+      "pending-review": "Pending review",
+      "your-pending": "Your comment is awaiting the author's review",
+      "rejected-badge": "Rejected",
+      "your-rejected": "Your comment was rejected by the author",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approved-toast": "Comment approved",
+      "rejected-toast": "Comment rejected"
+    }
   },
   "message": {
     "archived-successfully": "सफलतापूर्वक संग्रहीत किया गया",

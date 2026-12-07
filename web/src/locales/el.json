@@ -507,7 +507,21 @@
     "full-width": "Πλήρες πλάτος",
     "full-width-hint": "Χρήση όλου του πλάτους του χρονολογίου σημειωμάτων.",
     "include-comments": "Συμπερίληψη σχολίων",
-    "include-comments-hint": "Εμφάνιση σχολίων μαζί με τα σημειώματα στις λίστες."
+    "include-comments-hint": "Εμφάνιση σχολίων μαζί με τα σημειώματα στις λίστες.",
+    "comment-moderation": {
+      "enable-menu": "Require comment review",
+      "disable-menu": "Turn off comment review",
+      "enabled-toast": "Comment review is now on",
+      "disabled-toast": "Comment review is now off",
+      "pending-review": "Pending review",
+      "your-pending": "Your comment is awaiting the author's review",
+      "rejected-badge": "Rejected",
+      "your-rejected": "Your comment was rejected by the author",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approved-toast": "Comment approved",
+      "rejected-toast": "Comment rejected"
+    }
   },
   "message": {
     "archived-successfully": "Αρχειοθετήθηκε με επιτυχία",

@@ -216,6 +216,9 @@ func applyMemoUpdate(ctx context.Context, executor memoUpdateExecer, update *sto
 	if v := update.Pinned; v != nil {
 		appendValue("pinned", *v)
 	}
+	if v := update.CommentModerationEnabled; v != nil {
+		appendValue("comment_moderation_enabled", *v)
+	}
 	if v := update.Payload; v != nil {
 		payload, err := protojson.Marshal(v)
 		if err != nil {

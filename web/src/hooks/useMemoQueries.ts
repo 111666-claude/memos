@@ -21,7 +21,7 @@ import { buildMemoCommentsFilter, buildMemoNamesFilter } from "@/lib/cel-filter"
 import { DEFAULT_LIST_MEMOS_PAGE_SIZE } from "@/lib/constants";
 import { shouldRetry } from "@/lib/query-client";
 import type { ListMemosRequest, ListMemosResponse, Memo, Reaction } from "@/types/proto/api/memo_service_pb";
-import { ListMemosRequestSchema, MemoSchema } from "@/types/proto/api/memo_service_pb";
+import { CommentReviewDecision, ListMemosRequestSchema, MemoSchema } from "@/types/proto/api/memo_service_pb";
 
 // Query keys factory for consistent cache management
 export const memoKeys = {
@@ -586,6 +586,32 @@ export function useMemoComments(name: string, options?: { enabled?: boolean; pag
     },
     enabled: options?.enabled ?? true,
     staleTime: 1000 * 60, // 1 minute
+  });
+}
+
+/**
+ * Reviews a pending comment on a memo the caller authors: Approve publishes it
+ * to its normal audience (the server sends the deferred comment notification
+ * once for the winning version transition) and Reject keeps it party-only.
+ * `expectedVersion` is the optimistic status version the caller read; stale or
+ * concurrent decisions fail with FailedPrecondition.
+ */
+export function useReviewMemoComment() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (variables: { name: string; decision: CommentReviewDecision; expectedVersion: number }) =>
+      await memoServiceClient.reviewMemoComment(variables),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(memoKeys.detail(updated.name), updated);
+      queryClient.invalidateQueries({ queryKey: memoKeys.lists() });
+      if (updated.parent) {
+        // Refresh the parent thread (review statuses and counts) and the parent
+        // memo itself, whose comment_count changes when a comment is approved.
+        queryClient.invalidateQueries({ queryKey: memoKeys.comments(updated.parent) });
+        queryClient.invalidateQueries({ queryKey: memoKeys.detail(updated.parent) });
+      }
+    },
   });
 }
 

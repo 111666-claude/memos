@@ -501,7 +501,21 @@
     "full-width": "全宽显示",
     "full-width-hint": "使用备忘录时间线的全部宽度。",
     "include-comments": "包含评论",
-    "include-comments-hint": "在列表中同时显示评论和备忘录。"
+    "include-comments-hint": "在列表中同时显示评论和备忘录。",
+    "comment-moderation": {
+      "enable-menu": "Require comment review",
+      "disable-menu": "Turn off comment review",
+      "enabled-toast": "Comment review is now on",
+      "disabled-toast": "Comment review is now off",
+      "pending-review": "Pending review",
+      "your-pending": "Your comment is awaiting the author's review",
+      "rejected-badge": "Rejected",
+      "your-rejected": "Your comment was rejected by the author",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approved-toast": "Comment approved",
+      "rejected-toast": "Comment rejected"
+    }
   },
   "message": {
     "archived-successfully": "归档成功",

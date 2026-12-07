@@ -86,6 +86,123 @@ func (Visibility) EnumDescriptor() ([]byte, []int) {
 	return file_api_memo_service_proto_rawDescGZIP(), []int{0}
 }
 
+// CommentReviewStatus is the moderation state of a comment memo on a memo with
+// comment moderation enabled.
+type CommentReviewStatus int32
+
+const (
+	CommentReviewStatus_COMMENT_REVIEW_STATUS_UNSPECIFIED CommentReviewStatus = 0
+	// Not under review: top-level memos, comments on memos with moderation
+	// disabled, and all comments created before this feature.
+	CommentReviewStatus_NONE CommentReviewStatus = 1
+	// Submitted under moderation and awaiting the parent memo author's decision.
+	// Visible only to the commenter and the parent memo's author.
+	CommentReviewStatus_PENDING CommentReviewStatus = 2
+	// Approved by the parent memo author; the comment is visible according to
+	// its own visibility and the normal memo read policy.
+	CommentReviewStatus_APPROVED CommentReviewStatus = 3
+	// Rejected by the parent memo author. Still visible to the commenter and
+	// the parent author so the outcome is observable, but never to other readers.
+	CommentReviewStatus_REJECTED CommentReviewStatus = 4
+)
+
+// Enum value maps for CommentReviewStatus.
+var (
+	CommentReviewStatus_name = map[int32]string{
+		0: "COMMENT_REVIEW_STATUS_UNSPECIFIED",
+		1: "NONE",
+		2: "PENDING",
+		3: "APPROVED",
+		4: "REJECTED",
+	}
+	CommentReviewStatus_value = map[string]int32{
+		"COMMENT_REVIEW_STATUS_UNSPECIFIED": 0,
+		"NONE":                              1,
+		"PENDING":                           2,
+		"APPROVED":                          3,
+		"REJECTED":                          4,
+	}
+)
+
+func (x CommentReviewStatus) Enum() *CommentReviewStatus {
+	p := new(CommentReviewStatus)
+	*p = x
+	return p
+}
+
+func (x CommentReviewStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (CommentReviewStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_api_memo_service_proto_enumTypes[1].Descriptor()
+}
+
+func (CommentReviewStatus) Type() protoreflect.EnumType {
+	return &file_api_memo_service_proto_enumTypes[1]
+}
+
+func (x CommentReviewStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use CommentReviewStatus.Descriptor instead.
+func (CommentReviewStatus) EnumDescriptor() ([]byte, []int) {
+	return file_api_memo_service_proto_rawDescGZIP(), []int{1}
+}
+
+// CommentReviewDecision is the author's review action on a pending comment.
+type CommentReviewDecision int32
+
+const (
+	CommentReviewDecision_COMMENT_REVIEW_DECISION_UNSPECIFIED CommentReviewDecision = 0
+	// Approve the pending comment and publish it to its normal audience.
+	CommentReviewDecision_APPROVE CommentReviewDecision = 1
+	// Reject the pending comment; it stays restricted to the two parties.
+	CommentReviewDecision_REJECT CommentReviewDecision = 2
+)
+
+// Enum value maps for CommentReviewDecision.
+var (
+	CommentReviewDecision_name = map[int32]string{
+		0: "COMMENT_REVIEW_DECISION_UNSPECIFIED",
+		1: "APPROVE",
+		2: "REJECT",
+	}
+	CommentReviewDecision_value = map[string]int32{
+		"COMMENT_REVIEW_DECISION_UNSPECIFIED": 0,
+		"APPROVE":                             1,
+		"REJECT":                              2,
+	}
+)
+
+func (x CommentReviewDecision) Enum() *CommentReviewDecision {
+	p := new(CommentReviewDecision)
+	*p = x
+	return p
+}
+
+func (x CommentReviewDecision) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (CommentReviewDecision) Descriptor() protoreflect.EnumDescriptor {
+	return file_api_memo_service_proto_enumTypes[2].Descriptor()
+}
+
+func (CommentReviewDecision) Type() protoreflect.EnumType {
+	return &file_api_memo_service_proto_enumTypes[2]
+}
+
+func (x CommentReviewDecision) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use CommentReviewDecision.Descriptor instead.
+func (CommentReviewDecision) EnumDescriptor() ([]byte, []int) {
+	return file_api_memo_service_proto_rawDescGZIP(), []int{2}
+}
+
 // Type is the kind of a memo relation.
 type MemoRelation_Type int32
 
@@ -118,11 +235,11 @@ func (x MemoRelation_Type) String() string {
 }
 
 func (MemoRelation_Type) Descriptor() protoreflect.EnumDescriptor {
-	return file_api_memo_service_proto_enumTypes[1].Descriptor()
+	return file_api_memo_service_proto_enumTypes[3].Descriptor()
 }
 
 func (MemoRelation_Type) Type() protoreflect.EnumType {
-	return &file_api_memo_service_proto_enumTypes[1]
+	return &file_api_memo_service_proto_enumTypes[3]
 }
 
 func (x MemoRelation_Type) Number() protoreflect.EnumNumber {
@@ -131,7 +248,7 @@ func (x MemoRelation_Type) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use MemoRelation_Type.Descriptor instead.
 func (MemoRelation_Type) EnumDescriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{11, 0}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{12, 0}
 }
 
 // Memo is a Markdown note written by a user.
@@ -187,9 +304,29 @@ type Memo struct {
 	UpdateTime *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
 	// Output only. The number of comments directly on this memo that the caller
 	// can read.
-	CommentCount  int32 `protobuf:"varint,18,opt,name=comment_count,json=commentCount,proto3" json:"comment_count,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	CommentCount int32 `protobuf:"varint,18,opt,name=comment_count,json=commentCount,proto3" json:"comment_count,omitempty"`
+	// Optional. Whether comments on this memo are held for author review before
+	// they become visible to other readers. When true, a comment submitted by
+	// anyone other than the memo's author is created with
+	// comment_review_status = PENDING and is readable only by the commenter and
+	// the memo author until the author approves or rejects it. Defaults to
+	// false, so existing memos and their comments keep immediate visibility.
+	// The memo creator or an instance administrator changes it with UpdateMemo
+	// using the update mask path `comment_moderation_enabled`.
+	CommentModerationEnabled bool `protobuf:"varint,19,opt,name=comment_moderation_enabled,json=commentModerationEnabled,proto3" json:"comment_moderation_enabled,omitempty"`
+	// Output only. The review state of this memo when it is a comment. NONE for
+	// ordinary memos and for comments created while moderation is off (including
+	// all legacy comments). PENDING and REJECTED comments are visible only to
+	// their creator and the parent memo's author; APPROVED comments follow the
+	// comment's own visibility.
+	CommentReviewStatus CommentReviewStatus `protobuf:"varint,20,opt,name=comment_review_status,json=commentReviewStatus,proto3,enum=memos.api.CommentReviewStatus" json:"comment_review_status,omitempty"`
+	// Output only. The optimistic version of comment_review_status. A pending
+	// comment starts at version 1; every review transition increments it. The
+	// ReviewMemoComment request must echo the version the caller read; a stale
+	// or concurrent decision is rejected.
+	CommentReviewVersion int32 `protobuf:"varint,21,opt,name=comment_review_version,json=commentReviewVersion,proto3" json:"comment_review_version,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *Memo) Reset() {
@@ -344,6 +481,27 @@ func (x *Memo) GetUpdateTime() *timestamppb.Timestamp {
 func (x *Memo) GetCommentCount() int32 {
 	if x != nil {
 		return x.CommentCount
+	}
+	return 0
+}
+
+func (x *Memo) GetCommentModerationEnabled() bool {
+	if x != nil {
+		return x.CommentModerationEnabled
+	}
+	return false
+}
+
+func (x *Memo) GetCommentReviewStatus() CommentReviewStatus {
+	if x != nil {
+		return x.CommentReviewStatus
+	}
+	return CommentReviewStatus_COMMENT_REVIEW_STATUS_UNSPECIFIED
+}
+
+func (x *Memo) GetCommentReviewVersion() int32 {
+	if x != nil {
+		return x.CommentReviewVersion
 	}
 	return 0
 }
@@ -642,7 +800,7 @@ type UpdateMemoRequest struct {
 	Memo *Memo `protobuf:"bytes,1,opt,name=memo,proto3" json:"memo,omitempty"`
 	// Required. The fields to update. Supported paths: content, visibility,
 	// space, pinned, state, create_time, update_time, location, attachments,
-	// relations.
+	// relations, comment_moderation_enabled.
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -749,6 +907,77 @@ func (x *DeleteMemoRequest) GetForce() bool {
 	return false
 }
 
+// Request message for MemoService.ReviewMemoComment.
+type ReviewMemoCommentRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The resource name of the comment memo to review. It must name a
+	// COMMENT relation whose parent memo the caller owns (or an instance admin).
+	// Format: memos/{memo}
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. The decision to apply: APPROVE publishes the comment; REJECT
+	// keeps it hidden from everyone except the commenter and parent author.
+	Decision CommentReviewDecision `protobuf:"varint,2,opt,name=decision,proto3,enum=memos.api.CommentReviewDecision" json:"decision,omitempty"`
+	// Required. The comment_review_version the caller observed on the comment.
+	// The server applies the transition only when the comment is still PENDING
+	// at this version; otherwise it returns FAILED_PRECONDITION and the caller
+	// must reload the comment. This is the status version guard for concurrent
+	// and duplicate review requests.
+	ExpectedVersion int32 `protobuf:"varint,3,opt,name=expected_version,json=expectedVersion,proto3" json:"expected_version,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ReviewMemoCommentRequest) Reset() {
+	*x = ReviewMemoCommentRequest{}
+	mi := &file_api_memo_service_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReviewMemoCommentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReviewMemoCommentRequest) ProtoMessage() {}
+
+func (x *ReviewMemoCommentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_memo_service_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReviewMemoCommentRequest.ProtoReflect.Descriptor instead.
+func (*ReviewMemoCommentRequest) Descriptor() ([]byte, []int) {
+	return file_api_memo_service_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *ReviewMemoCommentRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ReviewMemoCommentRequest) GetDecision() CommentReviewDecision {
+	if x != nil {
+		return x.Decision
+	}
+	return CommentReviewDecision_COMMENT_REVIEW_DECISION_UNSPECIFIED
+}
+
+func (x *ReviewMemoCommentRequest) GetExpectedVersion() int32 {
+	if x != nil {
+		return x.ExpectedVersion
+	}
+	return 0
+}
+
 // Location is a geographic location attached to a memo.
 type Location struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -764,7 +993,7 @@ type Location struct {
 
 func (x *Location) Reset() {
 	*x = Location{}
-	mi := &file_api_memo_service_proto_msgTypes[7]
+	mi := &file_api_memo_service_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -776,7 +1005,7 @@ func (x *Location) String() string {
 func (*Location) ProtoMessage() {}
 
 func (x *Location) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[7]
+	mi := &file_api_memo_service_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -789,7 +1018,7 @@ func (x *Location) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Location.ProtoReflect.Descriptor instead.
 func (*Location) Descriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{7}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *Location) GetPlaceholder() string {
@@ -831,7 +1060,7 @@ type ListMemoAttachmentsRequest struct {
 
 func (x *ListMemoAttachmentsRequest) Reset() {
 	*x = ListMemoAttachmentsRequest{}
-	mi := &file_api_memo_service_proto_msgTypes[8]
+	mi := &file_api_memo_service_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -843,7 +1072,7 @@ func (x *ListMemoAttachmentsRequest) String() string {
 func (*ListMemoAttachmentsRequest) ProtoMessage() {}
 
 func (x *ListMemoAttachmentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[8]
+	mi := &file_api_memo_service_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -856,7 +1085,7 @@ func (x *ListMemoAttachmentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMemoAttachmentsRequest.ProtoReflect.Descriptor instead.
 func (*ListMemoAttachmentsRequest) Descriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{8}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ListMemoAttachmentsRequest) GetParent() string {
@@ -893,7 +1122,7 @@ type ListMemoAttachmentsResponse struct {
 
 func (x *ListMemoAttachmentsResponse) Reset() {
 	*x = ListMemoAttachmentsResponse{}
-	mi := &file_api_memo_service_proto_msgTypes[9]
+	mi := &file_api_memo_service_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -905,7 +1134,7 @@ func (x *ListMemoAttachmentsResponse) String() string {
 func (*ListMemoAttachmentsResponse) ProtoMessage() {}
 
 func (x *ListMemoAttachmentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[9]
+	mi := &file_api_memo_service_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -918,7 +1147,7 @@ func (x *ListMemoAttachmentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMemoAttachmentsResponse.ProtoReflect.Descriptor instead.
 func (*ListMemoAttachmentsResponse) Descriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{9}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ListMemoAttachmentsResponse) GetAttachments() []*Attachment {
@@ -949,7 +1178,7 @@ type SetMemoAttachmentsRequest struct {
 
 func (x *SetMemoAttachmentsRequest) Reset() {
 	*x = SetMemoAttachmentsRequest{}
-	mi := &file_api_memo_service_proto_msgTypes[10]
+	mi := &file_api_memo_service_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -961,7 +1190,7 @@ func (x *SetMemoAttachmentsRequest) String() string {
 func (*SetMemoAttachmentsRequest) ProtoMessage() {}
 
 func (x *SetMemoAttachmentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[10]
+	mi := &file_api_memo_service_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -974,7 +1203,7 @@ func (x *SetMemoAttachmentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetMemoAttachmentsRequest.ProtoReflect.Descriptor instead.
 func (*SetMemoAttachmentsRequest) Descriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{10}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *SetMemoAttachmentsRequest) GetName() string {
@@ -1006,7 +1235,7 @@ type MemoRelation struct {
 
 func (x *MemoRelation) Reset() {
 	*x = MemoRelation{}
-	mi := &file_api_memo_service_proto_msgTypes[11]
+	mi := &file_api_memo_service_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1018,7 +1247,7 @@ func (x *MemoRelation) String() string {
 func (*MemoRelation) ProtoMessage() {}
 
 func (x *MemoRelation) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[11]
+	mi := &file_api_memo_service_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1031,7 +1260,7 @@ func (x *MemoRelation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemoRelation.ProtoReflect.Descriptor instead.
 func (*MemoRelation) Descriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{11}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *MemoRelation) GetMemo() *MemoRelation_MemoRef {
@@ -1073,7 +1302,7 @@ type ListMemoRelationsRequest struct {
 
 func (x *ListMemoRelationsRequest) Reset() {
 	*x = ListMemoRelationsRequest{}
-	mi := &file_api_memo_service_proto_msgTypes[12]
+	mi := &file_api_memo_service_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1085,7 +1314,7 @@ func (x *ListMemoRelationsRequest) String() string {
 func (*ListMemoRelationsRequest) ProtoMessage() {}
 
 func (x *ListMemoRelationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[12]
+	mi := &file_api_memo_service_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1098,7 +1327,7 @@ func (x *ListMemoRelationsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMemoRelationsRequest.ProtoReflect.Descriptor instead.
 func (*ListMemoRelationsRequest) Descriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{12}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ListMemoRelationsRequest) GetParent() string {
@@ -1135,7 +1364,7 @@ type ListMemoRelationsResponse struct {
 
 func (x *ListMemoRelationsResponse) Reset() {
 	*x = ListMemoRelationsResponse{}
-	mi := &file_api_memo_service_proto_msgTypes[13]
+	mi := &file_api_memo_service_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1147,7 +1376,7 @@ func (x *ListMemoRelationsResponse) String() string {
 func (*ListMemoRelationsResponse) ProtoMessage() {}
 
 func (x *ListMemoRelationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[13]
+	mi := &file_api_memo_service_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1160,7 +1389,7 @@ func (x *ListMemoRelationsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMemoRelationsResponse.ProtoReflect.Descriptor instead.
 func (*ListMemoRelationsResponse) Descriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{13}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ListMemoRelationsResponse) GetRelations() []*MemoRelation {
@@ -1191,7 +1420,7 @@ type SetMemoRelationsRequest struct {
 
 func (x *SetMemoRelationsRequest) Reset() {
 	*x = SetMemoRelationsRequest{}
-	mi := &file_api_memo_service_proto_msgTypes[14]
+	mi := &file_api_memo_service_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1203,7 +1432,7 @@ func (x *SetMemoRelationsRequest) String() string {
 func (*SetMemoRelationsRequest) ProtoMessage() {}
 
 func (x *SetMemoRelationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[14]
+	mi := &file_api_memo_service_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1216,7 +1445,7 @@ func (x *SetMemoRelationsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetMemoRelationsRequest.ProtoReflect.Descriptor instead.
 func (*SetMemoRelationsRequest) Descriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{14}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *SetMemoRelationsRequest) GetName() string {
@@ -1252,7 +1481,7 @@ type Reaction struct {
 
 func (x *Reaction) Reset() {
 	*x = Reaction{}
-	mi := &file_api_memo_service_proto_msgTypes[15]
+	mi := &file_api_memo_service_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1264,7 +1493,7 @@ func (x *Reaction) String() string {
 func (*Reaction) ProtoMessage() {}
 
 func (x *Reaction) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[15]
+	mi := &file_api_memo_service_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1277,7 +1506,7 @@ func (x *Reaction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Reaction.ProtoReflect.Descriptor instead.
 func (*Reaction) Descriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{15}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *Reaction) GetName() string {
@@ -1326,7 +1555,7 @@ type ListMemoReactionsRequest struct {
 
 func (x *ListMemoReactionsRequest) Reset() {
 	*x = ListMemoReactionsRequest{}
-	mi := &file_api_memo_service_proto_msgTypes[16]
+	mi := &file_api_memo_service_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1338,7 +1567,7 @@ func (x *ListMemoReactionsRequest) String() string {
 func (*ListMemoReactionsRequest) ProtoMessage() {}
 
 func (x *ListMemoReactionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[16]
+	mi := &file_api_memo_service_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1351,7 +1580,7 @@ func (x *ListMemoReactionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMemoReactionsRequest.ProtoReflect.Descriptor instead.
 func (*ListMemoReactionsRequest) Descriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{16}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ListMemoReactionsRequest) GetParent() string {
@@ -1388,7 +1617,7 @@ type ListMemoReactionsResponse struct {
 
 func (x *ListMemoReactionsResponse) Reset() {
 	*x = ListMemoReactionsResponse{}
-	mi := &file_api_memo_service_proto_msgTypes[17]
+	mi := &file_api_memo_service_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1400,7 +1629,7 @@ func (x *ListMemoReactionsResponse) String() string {
 func (*ListMemoReactionsResponse) ProtoMessage() {}
 
 func (x *ListMemoReactionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[17]
+	mi := &file_api_memo_service_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1413,7 +1642,7 @@ func (x *ListMemoReactionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMemoReactionsResponse.ProtoReflect.Descriptor instead.
 func (*ListMemoReactionsResponse) Descriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{17}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ListMemoReactionsResponse) GetReactions() []*Reaction {
@@ -1442,7 +1671,7 @@ type DeleteMemoReactionRequest struct {
 
 func (x *DeleteMemoReactionRequest) Reset() {
 	*x = DeleteMemoReactionRequest{}
-	mi := &file_api_memo_service_proto_msgTypes[18]
+	mi := &file_api_memo_service_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1454,7 +1683,7 @@ func (x *DeleteMemoReactionRequest) String() string {
 func (*DeleteMemoReactionRequest) ProtoMessage() {}
 
 func (x *DeleteMemoReactionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[18]
+	mi := &file_api_memo_service_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1467,7 +1696,7 @@ func (x *DeleteMemoReactionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteMemoReactionRequest.ProtoReflect.Descriptor instead.
 func (*DeleteMemoReactionRequest) Descriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{18}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *DeleteMemoReactionRequest) GetName() string {
@@ -1491,7 +1720,7 @@ type UpsertMemoReactionRequest struct {
 
 func (x *UpsertMemoReactionRequest) Reset() {
 	*x = UpsertMemoReactionRequest{}
-	mi := &file_api_memo_service_proto_msgTypes[19]
+	mi := &file_api_memo_service_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1503,7 +1732,7 @@ func (x *UpsertMemoReactionRequest) String() string {
 func (*UpsertMemoReactionRequest) ProtoMessage() {}
 
 func (x *UpsertMemoReactionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[19]
+	mi := &file_api_memo_service_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1516,7 +1745,7 @@ func (x *UpsertMemoReactionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpsertMemoReactionRequest.ProtoReflect.Descriptor instead.
 func (*UpsertMemoReactionRequest) Descriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{19}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *UpsertMemoReactionRequest) GetParent() string {
@@ -1552,7 +1781,7 @@ type MemoShare struct {
 
 func (x *MemoShare) Reset() {
 	*x = MemoShare{}
-	mi := &file_api_memo_service_proto_msgTypes[20]
+	mi := &file_api_memo_service_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1564,7 +1793,7 @@ func (x *MemoShare) String() string {
 func (*MemoShare) ProtoMessage() {}
 
 func (x *MemoShare) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[20]
+	mi := &file_api_memo_service_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1577,7 +1806,7 @@ func (x *MemoShare) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemoShare.ProtoReflect.Descriptor instead.
 func (*MemoShare) Descriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{20}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *MemoShare) GetName() string {
@@ -1613,7 +1842,7 @@ type ListMemoSharesRequest struct {
 
 func (x *ListMemoSharesRequest) Reset() {
 	*x = ListMemoSharesRequest{}
-	mi := &file_api_memo_service_proto_msgTypes[21]
+	mi := &file_api_memo_service_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1625,7 +1854,7 @@ func (x *ListMemoSharesRequest) String() string {
 func (*ListMemoSharesRequest) ProtoMessage() {}
 
 func (x *ListMemoSharesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[21]
+	mi := &file_api_memo_service_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1638,7 +1867,7 @@ func (x *ListMemoSharesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMemoSharesRequest.ProtoReflect.Descriptor instead.
 func (*ListMemoSharesRequest) Descriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{21}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ListMemoSharesRequest) GetParent() string {
@@ -1659,7 +1888,7 @@ type ListMemoSharesResponse struct {
 
 func (x *ListMemoSharesResponse) Reset() {
 	*x = ListMemoSharesResponse{}
-	mi := &file_api_memo_service_proto_msgTypes[22]
+	mi := &file_api_memo_service_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1671,7 +1900,7 @@ func (x *ListMemoSharesResponse) String() string {
 func (*ListMemoSharesResponse) ProtoMessage() {}
 
 func (x *ListMemoSharesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[22]
+	mi := &file_api_memo_service_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1684,7 +1913,7 @@ func (x *ListMemoSharesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMemoSharesResponse.ProtoReflect.Descriptor instead.
 func (*ListMemoSharesResponse) Descriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{22}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ListMemoSharesResponse) GetMemoShares() []*MemoShare {
@@ -1708,7 +1937,7 @@ type CreateMemoShareRequest struct {
 
 func (x *CreateMemoShareRequest) Reset() {
 	*x = CreateMemoShareRequest{}
-	mi := &file_api_memo_service_proto_msgTypes[23]
+	mi := &file_api_memo_service_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1720,7 +1949,7 @@ func (x *CreateMemoShareRequest) String() string {
 func (*CreateMemoShareRequest) ProtoMessage() {}
 
 func (x *CreateMemoShareRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[23]
+	mi := &file_api_memo_service_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1733,7 +1962,7 @@ func (x *CreateMemoShareRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateMemoShareRequest.ProtoReflect.Descriptor instead.
 func (*CreateMemoShareRequest) Descriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{23}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *CreateMemoShareRequest) GetParent() string {
@@ -1762,7 +1991,7 @@ type DeleteMemoShareRequest struct {
 
 func (x *DeleteMemoShareRequest) Reset() {
 	*x = DeleteMemoShareRequest{}
-	mi := &file_api_memo_service_proto_msgTypes[24]
+	mi := &file_api_memo_service_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1774,7 +2003,7 @@ func (x *DeleteMemoShareRequest) String() string {
 func (*DeleteMemoShareRequest) ProtoMessage() {}
 
 func (x *DeleteMemoShareRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[24]
+	mi := &file_api_memo_service_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1787,7 +2016,7 @@ func (x *DeleteMemoShareRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteMemoShareRequest.ProtoReflect.Descriptor instead.
 func (*DeleteMemoShareRequest) Descriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{24}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *DeleteMemoShareRequest) GetName() string {
@@ -1808,7 +2037,7 @@ type GetSharedMemoRequest struct {
 
 func (x *GetSharedMemoRequest) Reset() {
 	*x = GetSharedMemoRequest{}
-	mi := &file_api_memo_service_proto_msgTypes[25]
+	mi := &file_api_memo_service_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1820,7 +2049,7 @@ func (x *GetSharedMemoRequest) String() string {
 func (*GetSharedMemoRequest) ProtoMessage() {}
 
 func (x *GetSharedMemoRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[25]
+	mi := &file_api_memo_service_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1833,7 +2062,7 @@ func (x *GetSharedMemoRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSharedMemoRequest.ProtoReflect.Descriptor instead.
 func (*GetSharedMemoRequest) Descriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{25}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *GetSharedMemoRequest) GetShareToken() string {
@@ -1860,7 +2089,7 @@ type LinkMetadata struct {
 
 func (x *LinkMetadata) Reset() {
 	*x = LinkMetadata{}
-	mi := &file_api_memo_service_proto_msgTypes[26]
+	mi := &file_api_memo_service_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1872,7 +2101,7 @@ func (x *LinkMetadata) String() string {
 func (*LinkMetadata) ProtoMessage() {}
 
 func (x *LinkMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[26]
+	mi := &file_api_memo_service_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1885,7 +2114,7 @@ func (x *LinkMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LinkMetadata.ProtoReflect.Descriptor instead.
 func (*LinkMetadata) Descriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{26}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *LinkMetadata) GetUrl() string {
@@ -1927,7 +2156,7 @@ type GetLinkMetadataRequest struct {
 
 func (x *GetLinkMetadataRequest) Reset() {
 	*x = GetLinkMetadataRequest{}
-	mi := &file_api_memo_service_proto_msgTypes[27]
+	mi := &file_api_memo_service_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1939,7 +2168,7 @@ func (x *GetLinkMetadataRequest) String() string {
 func (*GetLinkMetadataRequest) ProtoMessage() {}
 
 func (x *GetLinkMetadataRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[27]
+	mi := &file_api_memo_service_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1952,7 +2181,7 @@ func (x *GetLinkMetadataRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLinkMetadataRequest.ProtoReflect.Descriptor instead.
 func (*GetLinkMetadataRequest) Descriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{27}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *GetLinkMetadataRequest) GetUrl() string {
@@ -1973,7 +2202,7 @@ type BatchGetLinkMetadataRequest struct {
 
 func (x *BatchGetLinkMetadataRequest) Reset() {
 	*x = BatchGetLinkMetadataRequest{}
-	mi := &file_api_memo_service_proto_msgTypes[28]
+	mi := &file_api_memo_service_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1985,7 +2214,7 @@ func (x *BatchGetLinkMetadataRequest) String() string {
 func (*BatchGetLinkMetadataRequest) ProtoMessage() {}
 
 func (x *BatchGetLinkMetadataRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[28]
+	mi := &file_api_memo_service_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1998,7 +2227,7 @@ func (x *BatchGetLinkMetadataRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchGetLinkMetadataRequest.ProtoReflect.Descriptor instead.
 func (*BatchGetLinkMetadataRequest) Descriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{28}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *BatchGetLinkMetadataRequest) GetUrls() []string {
@@ -2019,7 +2248,7 @@ type BatchGetLinkMetadataResponse struct {
 
 func (x *BatchGetLinkMetadataResponse) Reset() {
 	*x = BatchGetLinkMetadataResponse{}
-	mi := &file_api_memo_service_proto_msgTypes[29]
+	mi := &file_api_memo_service_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2031,7 +2260,7 @@ func (x *BatchGetLinkMetadataResponse) String() string {
 func (*BatchGetLinkMetadataResponse) ProtoMessage() {}
 
 func (x *BatchGetLinkMetadataResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[29]
+	mi := &file_api_memo_service_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2044,7 +2273,7 @@ func (x *BatchGetLinkMetadataResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchGetLinkMetadataResponse.ProtoReflect.Descriptor instead.
 func (*BatchGetLinkMetadataResponse) Descriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{29}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *BatchGetLinkMetadataResponse) GetLinkMetadata() []*LinkMetadata {
@@ -2075,7 +2304,7 @@ type Memo_Property struct {
 
 func (x *Memo_Property) Reset() {
 	*x = Memo_Property{}
-	mi := &file_api_memo_service_proto_msgTypes[30]
+	mi := &file_api_memo_service_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2087,7 +2316,7 @@ func (x *Memo_Property) String() string {
 func (*Memo_Property) ProtoMessage() {}
 
 func (x *Memo_Property) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[30]
+	mi := &file_api_memo_service_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2160,7 +2389,7 @@ type MemoRelation_MemoRef struct {
 
 func (x *MemoRelation_MemoRef) Reset() {
 	*x = MemoRelation_MemoRef{}
-	mi := &file_api_memo_service_proto_msgTypes[31]
+	mi := &file_api_memo_service_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2172,7 +2401,7 @@ func (x *MemoRelation_MemoRef) String() string {
 func (*MemoRelation_MemoRef) ProtoMessage() {}
 
 func (x *MemoRelation_MemoRef) ProtoReflect() protoreflect.Message {
-	mi := &file_api_memo_service_proto_msgTypes[31]
+	mi := &file_api_memo_service_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2185,7 +2414,7 @@ func (x *MemoRelation_MemoRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemoRelation_MemoRef.ProtoReflect.Descriptor instead.
 func (*MemoRelation_MemoRef) Descriptor() ([]byte, []int) {
-	return file_api_memo_service_proto_rawDescGZIP(), []int{11, 0}
+	return file_api_memo_service_proto_rawDescGZIP(), []int{12, 0}
 }
 
 func (x *MemoRelation_MemoRef) GetName() string {
@@ -2206,7 +2435,8 @@ var File_api_memo_service_proto protoreflect.FileDescriptor
 
 const file_api_memo_service_proto_rawDesc = "" +
 	"\n" +
-	"\x16api/memo_service.proto\x12\tmemos.api\x1a\x1capi/attachment_service.proto\x1a\x10api/common.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9b\t\n" +
+	"\x16api/memo_service.proto\x12\tmemos.api\x1a\x1capi/attachment_service.proto\x1a\x10api/common.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf2\n" +
+	"\n" +
 	"\x04Memo\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x120\n" +
 	"\acreator\x18\x02 \x01(\tB\x16\xe0A\x03\xfaA\x10\n" +
@@ -2233,7 +2463,10 @@ const file_api_memo_service_proto_rawDesc = "" +
 	"createTime\x12@\n" +
 	"\vupdate_time\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x01R\n" +
 	"updateTime\x12(\n" +
-	"\rcomment_count\x18\x12 \x01(\x05B\x03\xe0A\x03R\fcommentCount\x1a\xd6\x01\n" +
+	"\rcomment_count\x18\x12 \x01(\x05B\x03\xe0A\x03R\fcommentCount\x12A\n" +
+	"\x1acomment_moderation_enabled\x18\x13 \x01(\bB\x03\xe0A\x01R\x18commentModerationEnabled\x12W\n" +
+	"\x15comment_review_status\x18\x14 \x01(\x0e2\x1e.memos.api.CommentReviewStatusB\x03\xe0A\x03R\x13commentReviewStatus\x129\n" +
+	"\x16comment_review_version\x18\x15 \x01(\x05B\x03\xe0A\x03R\x14commentReviewVersion\x1a\xd6\x01\n" +
 	"\bProperty\x12\x14\n" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x12\x19\n" +
 	"\bhas_link\x18\x02 \x01(\bR\ahasLink\x12\x19\n" +
@@ -2269,7 +2502,12 @@ const file_api_memo_service_proto_rawDesc = "" +
 	"\x11DeleteMemoRequest\x12*\n" +
 	"\x04name\x18\x01 \x01(\tB\x16\xe0A\x02\xfaA\x10\n" +
 	"\x0ememos.api/MemoR\x04name\x12\x19\n" +
-	"\x05force\x18\x02 \x01(\bB\x03\xe0A\x01R\x05force\"u\n" +
+	"\x05force\x18\x02 \x01(\bB\x03\xe0A\x01R\x05force\"\xb9\x01\n" +
+	"\x18ReviewMemoCommentRequest\x12*\n" +
+	"\x04name\x18\x01 \x01(\tB\x16\xe0A\x02\xfaA\x10\n" +
+	"\x0ememos.api/MemoR\x04name\x12A\n" +
+	"\bdecision\x18\x02 \x01(\x0e2 .memos.api.CommentReviewDecisionB\x03\xe0A\x02R\bdecision\x12.\n" +
+	"\x10expected_version\x18\x03 \x01(\x05B\x03\xe0A\x02R\x0fexpectedVersion\"u\n" +
 	"\bLocation\x12%\n" +
 	"\vplaceholder\x18\x01 \x01(\tB\x03\xe0A\x01R\vplaceholder\x12\x1f\n" +
 	"\blatitude\x18\x02 \x01(\x01B\x03\xe0A\x01R\blatitude\x12!\n" +
@@ -2379,7 +2617,18 @@ const file_api_memo_service_proto_rawDesc = "" +
 	"\tPROTECTED\x10\x02\x12\n" +
 	"\n" +
 	"\x06PUBLIC\x10\x03\x12\t\n" +
-	"\x05SPACE\x10\x042\xe6\x11\n" +
+	"\x05SPACE\x10\x04*o\n" +
+	"\x13CommentReviewStatus\x12%\n" +
+	"!COMMENT_REVIEW_STATUS_UNSPECIFIED\x10\x00\x12\b\n" +
+	"\x04NONE\x10\x01\x12\v\n" +
+	"\aPENDING\x10\x02\x12\f\n" +
+	"\bAPPROVED\x10\x03\x12\f\n" +
+	"\bREJECTED\x10\x04*Y\n" +
+	"\x15CommentReviewDecision\x12'\n" +
+	"#COMMENT_REVIEW_DECISION_UNSPECIFIED\x10\x00\x12\v\n" +
+	"\aAPPROVE\x10\x01\x12\n" +
+	"\n" +
+	"\x06REJECT\x10\x022\x81\x13\n" +
 	"\vMemoService\x12]\n" +
 	"\tListMemos\x12\x1b.memos.api.ListMemosRequest\x1a\x1c.memos.api.ListMemosResponse\"\x15\xdaA\x00\x82\xd3\xe4\x93\x02\f\x12\n" +
 	"/api/memos\x12Y\n" +
@@ -2391,6 +2640,7 @@ const file_api_memo_service_proto_rawDesc = "" +
 	"UpdateMemo\x12\x1c.memos.api.UpdateMemoRequest\x1a\x0f.memos.api.Memo\"9\xdaA\x10memo,update_mask\x82\xd3\xe4\x93\x02 :\x04memo2\x18/api/{memo.name=memos/*}\x12f\n" +
 	"\n" +
 	"DeleteMemo\x12\x1c.memos.api.DeleteMemoRequest\x1a\x16.google.protobuf.Empty\"\"\xdaA\x04name\x82\xd3\xe4\x93\x02\x15*\x13/api/{name=memos/*}\x12\x98\x01\n" +
+	"\x11ReviewMemoComment\x12#.memos.api.ReviewMemoCommentRequest\x1a\x0f.memos.api.Memo\"M\xdaA\x1ename,decision,expected_version\x82\xd3\xe4\x93\x02&:\x01*\"!/api/{name=memos/*}:reviewComment\x12\x98\x01\n" +
 	"\x13ListMemoAttachments\x12%.memos.api.ListMemoAttachmentsRequest\x1a&.memos.api.ListMemoAttachmentsResponse\"2\xdaA\x06parent\x82\xd3\xe4\x93\x02#\x12!/api/{parent=memos/*}/attachments\x12\x85\x01\n" +
 	"\x12SetMemoAttachments\x12$.memos.api.SetMemoAttachmentsRequest\x1a\x16.google.protobuf.Empty\"1\xdaA\x04name\x82\xd3\xe4\x93\x02$:\x01*2\x1f/api/{name=memos/*}/attachments\x12\x90\x01\n" +
 	"\x11ListMemoRelations\x12#.memos.api.ListMemoRelationsRequest\x1a$.memos.api.ListMemoRelationsResponse\"0\xdaA\x06parent\x82\xd3\xe4\x93\x02!\x12\x1f/api/{parent=memos/*}/relations\x12\x7f\n" +
@@ -2420,120 +2670,127 @@ func file_api_memo_service_proto_rawDescGZIP() []byte {
 	return file_api_memo_service_proto_rawDescData
 }
 
-var file_api_memo_service_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_api_memo_service_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
+var file_api_memo_service_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
+var file_api_memo_service_proto_msgTypes = make([]protoimpl.MessageInfo, 33)
 var file_api_memo_service_proto_goTypes = []any{
 	(Visibility)(0),                      // 0: memos.api.Visibility
-	(MemoRelation_Type)(0),               // 1: memos.api.MemoRelation.Type
-	(*Memo)(nil),                         // 2: memos.api.Memo
-	(*ListMemosRequest)(nil),             // 3: memos.api.ListMemosRequest
-	(*ListMemosResponse)(nil),            // 4: memos.api.ListMemosResponse
-	(*GetMemoRequest)(nil),               // 5: memos.api.GetMemoRequest
-	(*CreateMemoRequest)(nil),            // 6: memos.api.CreateMemoRequest
-	(*UpdateMemoRequest)(nil),            // 7: memos.api.UpdateMemoRequest
-	(*DeleteMemoRequest)(nil),            // 8: memos.api.DeleteMemoRequest
-	(*Location)(nil),                     // 9: memos.api.Location
-	(*ListMemoAttachmentsRequest)(nil),   // 10: memos.api.ListMemoAttachmentsRequest
-	(*ListMemoAttachmentsResponse)(nil),  // 11: memos.api.ListMemoAttachmentsResponse
-	(*SetMemoAttachmentsRequest)(nil),    // 12: memos.api.SetMemoAttachmentsRequest
-	(*MemoRelation)(nil),                 // 13: memos.api.MemoRelation
-	(*ListMemoRelationsRequest)(nil),     // 14: memos.api.ListMemoRelationsRequest
-	(*ListMemoRelationsResponse)(nil),    // 15: memos.api.ListMemoRelationsResponse
-	(*SetMemoRelationsRequest)(nil),      // 16: memos.api.SetMemoRelationsRequest
-	(*Reaction)(nil),                     // 17: memos.api.Reaction
-	(*ListMemoReactionsRequest)(nil),     // 18: memos.api.ListMemoReactionsRequest
-	(*ListMemoReactionsResponse)(nil),    // 19: memos.api.ListMemoReactionsResponse
-	(*DeleteMemoReactionRequest)(nil),    // 20: memos.api.DeleteMemoReactionRequest
-	(*UpsertMemoReactionRequest)(nil),    // 21: memos.api.UpsertMemoReactionRequest
-	(*MemoShare)(nil),                    // 22: memos.api.MemoShare
-	(*ListMemoSharesRequest)(nil),        // 23: memos.api.ListMemoSharesRequest
-	(*ListMemoSharesResponse)(nil),       // 24: memos.api.ListMemoSharesResponse
-	(*CreateMemoShareRequest)(nil),       // 25: memos.api.CreateMemoShareRequest
-	(*DeleteMemoShareRequest)(nil),       // 26: memos.api.DeleteMemoShareRequest
-	(*GetSharedMemoRequest)(nil),         // 27: memos.api.GetSharedMemoRequest
-	(*LinkMetadata)(nil),                 // 28: memos.api.LinkMetadata
-	(*GetLinkMetadataRequest)(nil),       // 29: memos.api.GetLinkMetadataRequest
-	(*BatchGetLinkMetadataRequest)(nil),  // 30: memos.api.BatchGetLinkMetadataRequest
-	(*BatchGetLinkMetadataResponse)(nil), // 31: memos.api.BatchGetLinkMetadataResponse
-	(*Memo_Property)(nil),                // 32: memos.api.Memo.Property
-	(*MemoRelation_MemoRef)(nil),         // 33: memos.api.MemoRelation.MemoRef
-	(State)(0),                           // 34: memos.api.State
-	(*Attachment)(nil),                   // 35: memos.api.Attachment
-	(*timestamppb.Timestamp)(nil),        // 36: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),        // 37: google.protobuf.FieldMask
-	(*emptypb.Empty)(nil),                // 38: google.protobuf.Empty
+	(CommentReviewStatus)(0),             // 1: memos.api.CommentReviewStatus
+	(CommentReviewDecision)(0),           // 2: memos.api.CommentReviewDecision
+	(MemoRelation_Type)(0),               // 3: memos.api.MemoRelation.Type
+	(*Memo)(nil),                         // 4: memos.api.Memo
+	(*ListMemosRequest)(nil),             // 5: memos.api.ListMemosRequest
+	(*ListMemosResponse)(nil),            // 6: memos.api.ListMemosResponse
+	(*GetMemoRequest)(nil),               // 7: memos.api.GetMemoRequest
+	(*CreateMemoRequest)(nil),            // 8: memos.api.CreateMemoRequest
+	(*UpdateMemoRequest)(nil),            // 9: memos.api.UpdateMemoRequest
+	(*DeleteMemoRequest)(nil),            // 10: memos.api.DeleteMemoRequest
+	(*ReviewMemoCommentRequest)(nil),     // 11: memos.api.ReviewMemoCommentRequest
+	(*Location)(nil),                     // 12: memos.api.Location
+	(*ListMemoAttachmentsRequest)(nil),   // 13: memos.api.ListMemoAttachmentsRequest
+	(*ListMemoAttachmentsResponse)(nil),  // 14: memos.api.ListMemoAttachmentsResponse
+	(*SetMemoAttachmentsRequest)(nil),    // 15: memos.api.SetMemoAttachmentsRequest
+	(*MemoRelation)(nil),                 // 16: memos.api.MemoRelation
+	(*ListMemoRelationsRequest)(nil),     // 17: memos.api.ListMemoRelationsRequest
+	(*ListMemoRelationsResponse)(nil),    // 18: memos.api.ListMemoRelationsResponse
+	(*SetMemoRelationsRequest)(nil),      // 19: memos.api.SetMemoRelationsRequest
+	(*Reaction)(nil),                     // 20: memos.api.Reaction
+	(*ListMemoReactionsRequest)(nil),     // 21: memos.api.ListMemoReactionsRequest
+	(*ListMemoReactionsResponse)(nil),    // 22: memos.api.ListMemoReactionsResponse
+	(*DeleteMemoReactionRequest)(nil),    // 23: memos.api.DeleteMemoReactionRequest
+	(*UpsertMemoReactionRequest)(nil),    // 24: memos.api.UpsertMemoReactionRequest
+	(*MemoShare)(nil),                    // 25: memos.api.MemoShare
+	(*ListMemoSharesRequest)(nil),        // 26: memos.api.ListMemoSharesRequest
+	(*ListMemoSharesResponse)(nil),       // 27: memos.api.ListMemoSharesResponse
+	(*CreateMemoShareRequest)(nil),       // 28: memos.api.CreateMemoShareRequest
+	(*DeleteMemoShareRequest)(nil),       // 29: memos.api.DeleteMemoShareRequest
+	(*GetSharedMemoRequest)(nil),         // 30: memos.api.GetSharedMemoRequest
+	(*LinkMetadata)(nil),                 // 31: memos.api.LinkMetadata
+	(*GetLinkMetadataRequest)(nil),       // 32: memos.api.GetLinkMetadataRequest
+	(*BatchGetLinkMetadataRequest)(nil),  // 33: memos.api.BatchGetLinkMetadataRequest
+	(*BatchGetLinkMetadataResponse)(nil), // 34: memos.api.BatchGetLinkMetadataResponse
+	(*Memo_Property)(nil),                // 35: memos.api.Memo.Property
+	(*MemoRelation_MemoRef)(nil),         // 36: memos.api.MemoRelation.MemoRef
+	(State)(0),                           // 37: memos.api.State
+	(*Attachment)(nil),                   // 38: memos.api.Attachment
+	(*timestamppb.Timestamp)(nil),        // 39: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),        // 40: google.protobuf.FieldMask
+	(*emptypb.Empty)(nil),                // 41: google.protobuf.Empty
 }
 var file_api_memo_service_proto_depIdxs = []int32{
-	9,  // 0: memos.api.Memo.location:type_name -> memos.api.Location
+	12, // 0: memos.api.Memo.location:type_name -> memos.api.Location
 	0,  // 1: memos.api.Memo.visibility:type_name -> memos.api.Visibility
-	34, // 2: memos.api.Memo.state:type_name -> memos.api.State
-	35, // 3: memos.api.Memo.attachments:type_name -> memos.api.Attachment
-	13, // 4: memos.api.Memo.relations:type_name -> memos.api.MemoRelation
-	17, // 5: memos.api.Memo.reactions:type_name -> memos.api.Reaction
-	32, // 6: memos.api.Memo.property:type_name -> memos.api.Memo.Property
-	36, // 7: memos.api.Memo.create_time:type_name -> google.protobuf.Timestamp
-	36, // 8: memos.api.Memo.update_time:type_name -> google.protobuf.Timestamp
-	34, // 9: memos.api.ListMemosRequest.state:type_name -> memos.api.State
-	2,  // 10: memos.api.ListMemosResponse.memos:type_name -> memos.api.Memo
-	2,  // 11: memos.api.CreateMemoRequest.memo:type_name -> memos.api.Memo
-	2,  // 12: memos.api.UpdateMemoRequest.memo:type_name -> memos.api.Memo
-	37, // 13: memos.api.UpdateMemoRequest.update_mask:type_name -> google.protobuf.FieldMask
-	35, // 14: memos.api.ListMemoAttachmentsResponse.attachments:type_name -> memos.api.Attachment
-	35, // 15: memos.api.SetMemoAttachmentsRequest.attachments:type_name -> memos.api.Attachment
-	33, // 16: memos.api.MemoRelation.memo:type_name -> memos.api.MemoRelation.MemoRef
-	33, // 17: memos.api.MemoRelation.related_memo:type_name -> memos.api.MemoRelation.MemoRef
-	1,  // 18: memos.api.MemoRelation.type:type_name -> memos.api.MemoRelation.Type
-	13, // 19: memos.api.ListMemoRelationsResponse.relations:type_name -> memos.api.MemoRelation
-	13, // 20: memos.api.SetMemoRelationsRequest.relations:type_name -> memos.api.MemoRelation
-	36, // 21: memos.api.Reaction.create_time:type_name -> google.protobuf.Timestamp
-	17, // 22: memos.api.ListMemoReactionsResponse.reactions:type_name -> memos.api.Reaction
-	17, // 23: memos.api.UpsertMemoReactionRequest.reaction:type_name -> memos.api.Reaction
-	36, // 24: memos.api.MemoShare.create_time:type_name -> google.protobuf.Timestamp
-	36, // 25: memos.api.MemoShare.expire_time:type_name -> google.protobuf.Timestamp
-	22, // 26: memos.api.ListMemoSharesResponse.memo_shares:type_name -> memos.api.MemoShare
-	22, // 27: memos.api.CreateMemoShareRequest.memo_share:type_name -> memos.api.MemoShare
-	28, // 28: memos.api.BatchGetLinkMetadataResponse.link_metadata:type_name -> memos.api.LinkMetadata
-	3,  // 29: memos.api.MemoService.ListMemos:input_type -> memos.api.ListMemosRequest
-	5,  // 30: memos.api.MemoService.GetMemo:input_type -> memos.api.GetMemoRequest
-	6,  // 31: memos.api.MemoService.CreateMemo:input_type -> memos.api.CreateMemoRequest
-	7,  // 32: memos.api.MemoService.UpdateMemo:input_type -> memos.api.UpdateMemoRequest
-	8,  // 33: memos.api.MemoService.DeleteMemo:input_type -> memos.api.DeleteMemoRequest
-	10, // 34: memos.api.MemoService.ListMemoAttachments:input_type -> memos.api.ListMemoAttachmentsRequest
-	12, // 35: memos.api.MemoService.SetMemoAttachments:input_type -> memos.api.SetMemoAttachmentsRequest
-	14, // 36: memos.api.MemoService.ListMemoRelations:input_type -> memos.api.ListMemoRelationsRequest
-	16, // 37: memos.api.MemoService.SetMemoRelations:input_type -> memos.api.SetMemoRelationsRequest
-	18, // 38: memos.api.MemoService.ListMemoReactions:input_type -> memos.api.ListMemoReactionsRequest
-	20, // 39: memos.api.MemoService.DeleteMemoReaction:input_type -> memos.api.DeleteMemoReactionRequest
-	21, // 40: memos.api.MemoService.UpsertMemoReaction:input_type -> memos.api.UpsertMemoReactionRequest
-	23, // 41: memos.api.MemoService.ListMemoShares:input_type -> memos.api.ListMemoSharesRequest
-	25, // 42: memos.api.MemoService.CreateMemoShare:input_type -> memos.api.CreateMemoShareRequest
-	26, // 43: memos.api.MemoService.DeleteMemoShare:input_type -> memos.api.DeleteMemoShareRequest
-	27, // 44: memos.api.MemoService.GetSharedMemo:input_type -> memos.api.GetSharedMemoRequest
-	29, // 45: memos.api.MemoService.GetLinkMetadata:input_type -> memos.api.GetLinkMetadataRequest
-	30, // 46: memos.api.MemoService.BatchGetLinkMetadata:input_type -> memos.api.BatchGetLinkMetadataRequest
-	4,  // 47: memos.api.MemoService.ListMemos:output_type -> memos.api.ListMemosResponse
-	2,  // 48: memos.api.MemoService.GetMemo:output_type -> memos.api.Memo
-	2,  // 49: memos.api.MemoService.CreateMemo:output_type -> memos.api.Memo
-	2,  // 50: memos.api.MemoService.UpdateMemo:output_type -> memos.api.Memo
-	38, // 51: memos.api.MemoService.DeleteMemo:output_type -> google.protobuf.Empty
-	11, // 52: memos.api.MemoService.ListMemoAttachments:output_type -> memos.api.ListMemoAttachmentsResponse
-	38, // 53: memos.api.MemoService.SetMemoAttachments:output_type -> google.protobuf.Empty
-	15, // 54: memos.api.MemoService.ListMemoRelations:output_type -> memos.api.ListMemoRelationsResponse
-	38, // 55: memos.api.MemoService.SetMemoRelations:output_type -> google.protobuf.Empty
-	19, // 56: memos.api.MemoService.ListMemoReactions:output_type -> memos.api.ListMemoReactionsResponse
-	38, // 57: memos.api.MemoService.DeleteMemoReaction:output_type -> google.protobuf.Empty
-	17, // 58: memos.api.MemoService.UpsertMemoReaction:output_type -> memos.api.Reaction
-	24, // 59: memos.api.MemoService.ListMemoShares:output_type -> memos.api.ListMemoSharesResponse
-	22, // 60: memos.api.MemoService.CreateMemoShare:output_type -> memos.api.MemoShare
-	38, // 61: memos.api.MemoService.DeleteMemoShare:output_type -> google.protobuf.Empty
-	2,  // 62: memos.api.MemoService.GetSharedMemo:output_type -> memos.api.Memo
-	28, // 63: memos.api.MemoService.GetLinkMetadata:output_type -> memos.api.LinkMetadata
-	31, // 64: memos.api.MemoService.BatchGetLinkMetadata:output_type -> memos.api.BatchGetLinkMetadataResponse
-	47, // [47:65] is the sub-list for method output_type
-	29, // [29:47] is the sub-list for method input_type
-	29, // [29:29] is the sub-list for extension type_name
-	29, // [29:29] is the sub-list for extension extendee
-	0,  // [0:29] is the sub-list for field type_name
+	37, // 2: memos.api.Memo.state:type_name -> memos.api.State
+	38, // 3: memos.api.Memo.attachments:type_name -> memos.api.Attachment
+	16, // 4: memos.api.Memo.relations:type_name -> memos.api.MemoRelation
+	20, // 5: memos.api.Memo.reactions:type_name -> memos.api.Reaction
+	35, // 6: memos.api.Memo.property:type_name -> memos.api.Memo.Property
+	39, // 7: memos.api.Memo.create_time:type_name -> google.protobuf.Timestamp
+	39, // 8: memos.api.Memo.update_time:type_name -> google.protobuf.Timestamp
+	1,  // 9: memos.api.Memo.comment_review_status:type_name -> memos.api.CommentReviewStatus
+	37, // 10: memos.api.ListMemosRequest.state:type_name -> memos.api.State
+	4,  // 11: memos.api.ListMemosResponse.memos:type_name -> memos.api.Memo
+	4,  // 12: memos.api.CreateMemoRequest.memo:type_name -> memos.api.Memo
+	4,  // 13: memos.api.UpdateMemoRequest.memo:type_name -> memos.api.Memo
+	40, // 14: memos.api.UpdateMemoRequest.update_mask:type_name -> google.protobuf.FieldMask
+	2,  // 15: memos.api.ReviewMemoCommentRequest.decision:type_name -> memos.api.CommentReviewDecision
+	38, // 16: memos.api.ListMemoAttachmentsResponse.attachments:type_name -> memos.api.Attachment
+	38, // 17: memos.api.SetMemoAttachmentsRequest.attachments:type_name -> memos.api.Attachment
+	36, // 18: memos.api.MemoRelation.memo:type_name -> memos.api.MemoRelation.MemoRef
+	36, // 19: memos.api.MemoRelation.related_memo:type_name -> memos.api.MemoRelation.MemoRef
+	3,  // 20: memos.api.MemoRelation.type:type_name -> memos.api.MemoRelation.Type
+	16, // 21: memos.api.ListMemoRelationsResponse.relations:type_name -> memos.api.MemoRelation
+	16, // 22: memos.api.SetMemoRelationsRequest.relations:type_name -> memos.api.MemoRelation
+	39, // 23: memos.api.Reaction.create_time:type_name -> google.protobuf.Timestamp
+	20, // 24: memos.api.ListMemoReactionsResponse.reactions:type_name -> memos.api.Reaction
+	20, // 25: memos.api.UpsertMemoReactionRequest.reaction:type_name -> memos.api.Reaction
+	39, // 26: memos.api.MemoShare.create_time:type_name -> google.protobuf.Timestamp
+	39, // 27: memos.api.MemoShare.expire_time:type_name -> google.protobuf.Timestamp
+	25, // 28: memos.api.ListMemoSharesResponse.memo_shares:type_name -> memos.api.MemoShare
+	25, // 29: memos.api.CreateMemoShareRequest.memo_share:type_name -> memos.api.MemoShare
+	31, // 30: memos.api.BatchGetLinkMetadataResponse.link_metadata:type_name -> memos.api.LinkMetadata
+	5,  // 31: memos.api.MemoService.ListMemos:input_type -> memos.api.ListMemosRequest
+	7,  // 32: memos.api.MemoService.GetMemo:input_type -> memos.api.GetMemoRequest
+	8,  // 33: memos.api.MemoService.CreateMemo:input_type -> memos.api.CreateMemoRequest
+	9,  // 34: memos.api.MemoService.UpdateMemo:input_type -> memos.api.UpdateMemoRequest
+	10, // 35: memos.api.MemoService.DeleteMemo:input_type -> memos.api.DeleteMemoRequest
+	11, // 36: memos.api.MemoService.ReviewMemoComment:input_type -> memos.api.ReviewMemoCommentRequest
+	13, // 37: memos.api.MemoService.ListMemoAttachments:input_type -> memos.api.ListMemoAttachmentsRequest
+	15, // 38: memos.api.MemoService.SetMemoAttachments:input_type -> memos.api.SetMemoAttachmentsRequest
+	17, // 39: memos.api.MemoService.ListMemoRelations:input_type -> memos.api.ListMemoRelationsRequest
+	19, // 40: memos.api.MemoService.SetMemoRelations:input_type -> memos.api.SetMemoRelationsRequest
+	21, // 41: memos.api.MemoService.ListMemoReactions:input_type -> memos.api.ListMemoReactionsRequest
+	23, // 42: memos.api.MemoService.DeleteMemoReaction:input_type -> memos.api.DeleteMemoReactionRequest
+	24, // 43: memos.api.MemoService.UpsertMemoReaction:input_type -> memos.api.UpsertMemoReactionRequest
+	26, // 44: memos.api.MemoService.ListMemoShares:input_type -> memos.api.ListMemoSharesRequest
+	28, // 45: memos.api.MemoService.CreateMemoShare:input_type -> memos.api.CreateMemoShareRequest
+	29, // 46: memos.api.MemoService.DeleteMemoShare:input_type -> memos.api.DeleteMemoShareRequest
+	30, // 47: memos.api.MemoService.GetSharedMemo:input_type -> memos.api.GetSharedMemoRequest
+	32, // 48: memos.api.MemoService.GetLinkMetadata:input_type -> memos.api.GetLinkMetadataRequest
+	33, // 49: memos.api.MemoService.BatchGetLinkMetadata:input_type -> memos.api.BatchGetLinkMetadataRequest
+	6,  // 50: memos.api.MemoService.ListMemos:output_type -> memos.api.ListMemosResponse
+	4,  // 51: memos.api.MemoService.GetMemo:output_type -> memos.api.Memo
+	4,  // 52: memos.api.MemoService.CreateMemo:output_type -> memos.api.Memo
+	4,  // 53: memos.api.MemoService.UpdateMemo:output_type -> memos.api.Memo
+	41, // 54: memos.api.MemoService.DeleteMemo:output_type -> google.protobuf.Empty
+	4,  // 55: memos.api.MemoService.ReviewMemoComment:output_type -> memos.api.Memo
+	14, // 56: memos.api.MemoService.ListMemoAttachments:output_type -> memos.api.ListMemoAttachmentsResponse
+	41, // 57: memos.api.MemoService.SetMemoAttachments:output_type -> google.protobuf.Empty
+	18, // 58: memos.api.MemoService.ListMemoRelations:output_type -> memos.api.ListMemoRelationsResponse
+	41, // 59: memos.api.MemoService.SetMemoRelations:output_type -> google.protobuf.Empty
+	22, // 60: memos.api.MemoService.ListMemoReactions:output_type -> memos.api.ListMemoReactionsResponse
+	41, // 61: memos.api.MemoService.DeleteMemoReaction:output_type -> google.protobuf.Empty
+	20, // 62: memos.api.MemoService.UpsertMemoReaction:output_type -> memos.api.Reaction
+	27, // 63: memos.api.MemoService.ListMemoShares:output_type -> memos.api.ListMemoSharesResponse
+	25, // 64: memos.api.MemoService.CreateMemoShare:output_type -> memos.api.MemoShare
+	41, // 65: memos.api.MemoService.DeleteMemoShare:output_type -> google.protobuf.Empty
+	4,  // 66: memos.api.MemoService.GetSharedMemo:output_type -> memos.api.Memo
+	31, // 67: memos.api.MemoService.GetLinkMetadata:output_type -> memos.api.LinkMetadata
+	34, // 68: memos.api.MemoService.BatchGetLinkMetadata:output_type -> memos.api.BatchGetLinkMetadataResponse
+	50, // [50:69] is the sub-list for method output_type
+	31, // [31:50] is the sub-list for method input_type
+	31, // [31:31] is the sub-list for extension type_name
+	31, // [31:31] is the sub-list for extension extendee
+	0,  // [0:31] is the sub-list for field type_name
 }
 
 func init() { file_api_memo_service_proto_init() }
@@ -2544,14 +2801,14 @@ func file_api_memo_service_proto_init() {
 	file_api_attachment_service_proto_init()
 	file_api_common_proto_init()
 	file_api_memo_service_proto_msgTypes[0].OneofWrappers = []any{}
-	file_api_memo_service_proto_msgTypes[20].OneofWrappers = []any{}
+	file_api_memo_service_proto_msgTypes[21].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_memo_service_proto_rawDesc), len(file_api_memo_service_proto_rawDesc)),
-			NumEnums:      2,
-			NumMessages:   32,
+			NumEnums:      4,
+			NumMessages:   33,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

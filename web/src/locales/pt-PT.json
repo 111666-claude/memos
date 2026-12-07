@@ -470,7 +470,21 @@
     "full-width": "Largura total",
     "full-width-hint": "Usar toda a largura da linha do tempo dos memos.",
     "include-comments": "Incluir comentários",
-    "include-comments-hint": "Mostrar comentários juntamente com os memos nas listas."
+    "include-comments-hint": "Mostrar comentários juntamente com os memos nas listas.",
+    "comment-moderation": {
+      "enable-menu": "Require comment review",
+      "disable-menu": "Turn off comment review",
+      "enabled-toast": "Comment review is now on",
+      "disabled-toast": "Comment review is now off",
+      "pending-review": "Pending review",
+      "your-pending": "Your comment is awaiting the author's review",
+      "rejected-badge": "Rejected",
+      "your-rejected": "Your comment was rejected by the author",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approved-toast": "Comment approved",
+      "rejected-toast": "Comment rejected"
+    }
   },
   "message": {
     "archived-successfully": "Arquivado com sucesso",

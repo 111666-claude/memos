@@ -464,7 +464,21 @@
     "full-width": "Toàn bộ chiều rộng",
     "full-width-hint": "Sử dụng toàn bộ chiều rộng của dòng thời gian ghi chú.",
     "include-comments": "Bao gồm bình luận",
-    "include-comments-hint": "Hiển thị bình luận cùng với ghi chú trong danh sách."
+    "include-comments-hint": "Hiển thị bình luận cùng với ghi chú trong danh sách.",
+    "comment-moderation": {
+      "enable-menu": "Require comment review",
+      "disable-menu": "Turn off comment review",
+      "enabled-toast": "Comment review is now on",
+      "disabled-toast": "Comment review is now off",
+      "pending-review": "Pending review",
+      "your-pending": "Your comment is awaiting the author's review",
+      "rejected-badge": "Rejected",
+      "your-rejected": "Your comment was rejected by the author",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approved-toast": "Comment approved",
+      "rejected-toast": "Comment rejected"
+    }
   },
   "message": {
     "archived-successfully": "Lưu trữ thành công",

@@ -469,7 +469,21 @@
     "full-width": "სრული სიგანე",
     "full-width-hint": "მემოების დროის ხაზის სრული სიგანის გამოყენება.",
     "include-comments": "კომენტარების ჩართვა",
-    "include-comments-hint": "სიებში კომენტარების ჩვენება მემოებთან ერთად."
+    "include-comments-hint": "სიებში კომენტარების ჩვენება მემოებთან ერთად.",
+    "comment-moderation": {
+      "enable-menu": "Require comment review",
+      "disable-menu": "Turn off comment review",
+      "enabled-toast": "Comment review is now on",
+      "disabled-toast": "Comment review is now off",
+      "pending-review": "Pending review",
+      "your-pending": "Your comment is awaiting the author's review",
+      "rejected-badge": "Rejected",
+      "your-rejected": "Your comment was rejected by the author",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approved-toast": "Comment approved",
+      "rejected-toast": "Comment rejected"
+    }
   },
   "message": {
     "archived-successfully": "წარმატებით დაარქივდა",

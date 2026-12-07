@@ -1026,7 +1026,7 @@ paths:
                   description: |-
                     Required. The fields to update. Supported paths: content, visibility,
                      space, pinned, state, create_time, update_time, location, attachments,
-                     relations.
+                     relations, comment_moderation_enabled.
                   schema:
                     type: string
                     format: field-mask
@@ -1392,6 +1392,46 @@ paths:
                 "200":
                     description: OK
                     content: {}
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memos/{memo}:reviewComment:
+        post:
+            tags:
+                - MemoService
+            description: |-
+                ReviewMemoComment applies the parent memo author's approve or reject
+                 decision to a comment held in pending review. The request must carry the
+                 comment's current comment_review_version: the transition is a compare-and-
+                 set on (status, version), so concurrent or stale decisions fail with
+                 FAILED_PRECONDITION and never emit a notification. Approving a pending
+                 comment publishes it under its own audience and fires the comment
+                 notification exactly once, for the single winning transition. Requires the
+                 parent memo's creator or an instance administrator.
+            operationId: MemoService_ReviewMemoComment
+            parameters:
+                - name: memo
+                  in: path
+                  description: The memo id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ReviewMemoCommentRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Memo'
                 default:
                     description: Default error response
                     content:
@@ -4779,6 +4819,42 @@ components:
                         Output only. The number of comments directly on this memo that the caller
                          can read.
                     format: int32
+                commentModerationEnabled:
+                    type: boolean
+                    description: |-
+                        Optional. Whether comments on this memo are held for author review before
+                         they become visible to other readers. When true, a comment submitted by
+                         anyone other than the memo's author is created with
+                         comment_review_status = PENDING and is readable only by the commenter and
+                         the memo author until the author approves or rejects it. Defaults to
+                         false, so existing memos and their comments keep immediate visibility.
+                         The memo creator or an instance administrator changes it with UpdateMemo
+                         using the update mask path `comment_moderation_enabled`.
+                commentReviewStatus:
+                    readOnly: true
+                    enum:
+                        - COMMENT_REVIEW_STATUS_UNSPECIFIED
+                        - NONE
+                        - PENDING
+                        - APPROVED
+                        - REJECTED
+                    type: string
+                    description: |-
+                        Output only. The review state of this memo when it is a comment. NONE for
+                         ordinary memos and for comments created while moderation is off (including
+                         all legacy comments). PENDING and REJECTED comments are visible only to
+                         their creator and the parent memo's author; APPROVED comments follow the
+                         comment's own visibility.
+                    format: enum
+                commentReviewVersion:
+                    readOnly: true
+                    type: integer
+                    description: |-
+                        Output only. The optimistic version of comment_review_status. A pending
+                         comment starts at version 1; every review transition increments it. The
+                         ReviewMemoComment request must echo the version the caller read; a stale
+                         or concurrent decision is rejected.
+                    format: int32
             description: Memo is a Markdown note written by a user.
         MemoRelation:
             required:
@@ -5145,6 +5221,39 @@ components:
                         $ref: '#/components/schemas/MemoView'
                     description: The memo views in their new order.
             description: Response message for UserService.ReorderMemoViews.
+        ReviewMemoCommentRequest:
+            required:
+                - name
+                - decision
+                - expectedVersion
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: |-
+                        Required. The resource name of the comment memo to review. It must name a
+                         COMMENT relation whose parent memo the caller owns (or an instance admin).
+                         Format: memos/{memo}
+                decision:
+                    enum:
+                        - COMMENT_REVIEW_DECISION_UNSPECIFIED
+                        - APPROVE
+                        - REJECT
+                    type: string
+                    description: |-
+                        Required. The decision to apply: APPROVE publishes the comment; REJECT
+                         keeps it hidden from everyone except the commenter and parent author.
+                    format: enum
+                expectedVersion:
+                    type: integer
+                    description: |-
+                        Required. The comment_review_version the caller observed on the comment.
+                         The server applies the transition only when the comment is still PENDING
+                         at this version; otherwise it returns FAILED_PRECONDITION and the caller
+                         must reload the comment. This is the status version guard for concurrent
+                         and duplicate review requests.
+                    format: int32
+            description: Request message for MemoService.ReviewMemoComment.
         SetMemoAttachmentsRequest:
             required:
                 - name

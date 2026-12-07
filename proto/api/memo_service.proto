@@ -61,6 +61,22 @@ service MemoService {
     option (google.api.method_signature) = "name";
   }
 
+  // ReviewMemoComment applies the parent memo author's approve or reject
+  // decision to a comment held in pending review. The request must carry the
+  // comment's current comment_review_version: the transition is a compare-and-
+  // set on (status, version), so concurrent or stale decisions fail with
+  // FAILED_PRECONDITION and never emit a notification. Approving a pending
+  // comment publishes it under its own audience and fires the comment
+  // notification exactly once, for the single winning transition. Requires the
+  // parent memo's creator or an instance administrator.
+  rpc ReviewMemoComment(ReviewMemoCommentRequest) returns (Memo) {
+    option (google.api.http) = {
+      post: "/api/{name=memos/*}:reviewComment"
+      body: "*"
+    };
+    option (google.api.method_signature) = "name,decision,expected_version";
+  }
+
   // ListMemoAttachments lists the attachments of a memo. Requires read access
   // to the memo.
   rpc ListMemoAttachments(ListMemoAttachmentsRequest) returns (ListMemoAttachmentsResponse) {
@@ -181,6 +197,33 @@ enum Visibility {
   SPACE = 4;
 }
 
+// CommentReviewStatus is the moderation state of a comment memo on a memo with
+// comment moderation enabled.
+enum CommentReviewStatus {
+  COMMENT_REVIEW_STATUS_UNSPECIFIED = 0;
+  // Not under review: top-level memos, comments on memos with moderation
+  // disabled, and all comments created before this feature.
+  NONE = 1;
+  // Submitted under moderation and awaiting the parent memo author's decision.
+  // Visible only to the commenter and the parent memo's author.
+  PENDING = 2;
+  // Approved by the parent memo author; the comment is visible according to
+  // its own visibility and the normal memo read policy.
+  APPROVED = 3;
+  // Rejected by the parent memo author. Still visible to the commenter and
+  // the parent author so the outcome is observable, but never to other readers.
+  REJECTED = 4;
+}
+
+// CommentReviewDecision is the author's review action on a pending comment.
+enum CommentReviewDecision {
+  COMMENT_REVIEW_DECISION_UNSPECIFIED = 0;
+  // Approve the pending comment and publish it to its normal audience.
+  APPROVE = 1;
+  // Reject the pending comment; it stays restricted to the two parties.
+  REJECT = 2;
+}
+
 // Memo is a Markdown note written by a user.
 message Memo {
   option (google.api.resource) = {
@@ -268,6 +311,29 @@ message Memo {
   // Output only. The number of comments directly on this memo that the caller
   // can read.
   int32 comment_count = 18 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Optional. Whether comments on this memo are held for author review before
+  // they become visible to other readers. When true, a comment submitted by
+  // anyone other than the memo's author is created with
+  // comment_review_status = PENDING and is readable only by the commenter and
+  // the memo author until the author approves or rejects it. Defaults to
+  // false, so existing memos and their comments keep immediate visibility.
+  // The memo creator or an instance administrator changes it with UpdateMemo
+  // using the update mask path `comment_moderation_enabled`.
+  bool comment_moderation_enabled = 19 [(google.api.field_behavior) = OPTIONAL];
+
+  // Output only. The review state of this memo when it is a comment. NONE for
+  // ordinary memos and for comments created while moderation is off (including
+  // all legacy comments). PENDING and REJECTED comments are visible only to
+  // their creator and the parent memo's author; APPROVED comments follow the
+  // comment's own visibility.
+  CommentReviewStatus comment_review_status = 20 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The optimistic version of comment_review_status. A pending
+  // comment starts at version 1; every review transition increments it. The
+  // ReviewMemoComment request must echo the version the caller read; a stale
+  // or concurrent decision is rejected.
+  int32 comment_review_version = 21 [(google.api.field_behavior) = OUTPUT_ONLY];
 
   // Property holds properties computed from the memo content.
   message Property {
@@ -383,7 +449,7 @@ message UpdateMemoRequest {
 
   // Required. The fields to update. Supported paths: content, visibility,
   // space, pinned, state, create_time, update_time, location, attachments,
-  // relations.
+  // relations, comment_moderation_enabled.
   google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = REQUIRED];
 }
 
@@ -399,6 +465,28 @@ message DeleteMemoRequest {
   // Optional. Currently ignored by the server; deletion always includes the
   // comment subtree.
   bool force = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request message for MemoService.ReviewMemoComment.
+message ReviewMemoCommentRequest {
+  // Required. The resource name of the comment memo to review. It must name a
+  // COMMENT relation whose parent memo the caller owns (or an instance admin).
+  // Format: memos/{memo}
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api/Memo"}
+  ];
+
+  // Required. The decision to apply: APPROVE publishes the comment; REJECT
+  // keeps it hidden from everyone except the commenter and parent author.
+  CommentReviewDecision decision = 2 [(google.api.field_behavior) = REQUIRED];
+
+  // Required. The comment_review_version the caller observed on the comment.
+  // The server applies the transition only when the comment is still PENDING
+  // at this version; otherwise it returns FAILED_PRECONDITION and the caller
+  // must reload the comment. This is the status version guard for concurrent
+  // and duplicate review requests.
+  int32 expected_version = 3 [(google.api.field_behavior) = REQUIRED];
 }
 
 // Location is a geographic location attached to a memo.

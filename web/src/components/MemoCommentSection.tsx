@@ -1,6 +1,7 @@
 import { Button } from "@usememos/ui";
 import { MessageCircleIcon } from "lucide-react";
 import { forwardRef, useCallback, useImperativeHandle, useRef, useState } from "react";
+import MemoCommentModerationBar from "@/components/MemoCommentModerationBar";
 import { MemoEditor, preloadMemoEditing } from "@/components/MemoEditor";
 import MemoView from "@/components/MemoView";
 import useCurrentUser from "@/hooks/useCurrentUser";
@@ -114,6 +115,7 @@ const MemoCommentSection = forwardRef<MemoCommentSectionHandle, Props>(
           {comments.map((comment) => (
             <div className="w-full" key={comment.name} id={extractMemoIdFromName(comment.name)}>
               <MemoView memo={comment} parentPage={parentPage} showCreator showSpace compact />
+              <MemoCommentModerationBar comment={comment} parent={memo} />
             </div>
           ))}
           {hasMoreComments && (

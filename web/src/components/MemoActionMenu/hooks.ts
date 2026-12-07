@@ -77,6 +77,30 @@ export const useMemoActionHandlers = ({ memo, parentPage, onEdit, setDeleteDialo
     }
   }, [memo.name, memo.pinned, updateMemo]);
 
+  // Toggles the author-only comment review mode on a public memo. The backend
+  // defaults the flag to false, so existing memos keep instant comments.
+  const handleToggleCommentModerationClick = useCallback(async () => {
+    const nextEnabled = !memo.commentModerationEnabled;
+    try {
+      await updateMemo({
+        update: {
+          name: memo.name,
+          commentModerationEnabled: nextEnabled,
+        },
+        updateMask: ["comment_moderation_enabled"],
+      });
+      toast.add({
+        title: nextEnabled ? t("memo.comment-moderation.enabled-toast") : t("memo.comment-moderation.disabled-toast"),
+        type: "success",
+      });
+    } catch (error: unknown) {
+      handleError(error, showErrorToast, {
+        context: "Toggle comment moderation",
+        fallbackMessage: t("common.error-occurred"),
+      });
+    }
+  }, [memo.name, memo.commentModerationEnabled, t, updateMemo]);
+
   const handleEditMemoClick = useCallback(() => {
     onEdit?.();
   }, [onEdit]);
@@ -158,6 +182,7 @@ export const useMemoActionHandlers = ({ memo, parentPage, onEdit, setDeleteDialo
   return {
     isInMemoDetailPage,
     handleTogglePinMemoBtnClick,
+    handleToggleCommentModerationClick,
     handleEditMemoClick,
     handleToggleMemoStatusClick,
     handleCopyLink,

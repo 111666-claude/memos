@@ -44,6 +44,9 @@ const (
 	MemoServiceUpdateMemoProcedure = "/memos.api.MemoService/UpdateMemo"
 	// MemoServiceDeleteMemoProcedure is the fully-qualified name of the MemoService's DeleteMemo RPC.
 	MemoServiceDeleteMemoProcedure = "/memos.api.MemoService/DeleteMemo"
+	// MemoServiceReviewMemoCommentProcedure is the fully-qualified name of the MemoService's
+	// ReviewMemoComment RPC.
+	MemoServiceReviewMemoCommentProcedure = "/memos.api.MemoService/ReviewMemoComment"
 	// MemoServiceListMemoAttachmentsProcedure is the fully-qualified name of the MemoService's
 	// ListMemoAttachments RPC.
 	MemoServiceListMemoAttachmentsProcedure = "/memos.api.MemoService/ListMemoAttachments"
@@ -105,6 +108,15 @@ type MemoServiceClient interface {
 	// replies and their owned resources. It removes incident relations for all
 	// deleted memos. Requires the memo creator or an instance administrator.
 	DeleteMemo(context.Context, *connect.Request[api.DeleteMemoRequest]) (*connect.Response[emptypb.Empty], error)
+	// ReviewMemoComment applies the parent memo author's approve or reject
+	// decision to a comment held in pending review. The request must carry the
+	// comment's current comment_review_version: the transition is a compare-and-
+	// set on (status, version), so concurrent or stale decisions fail with
+	// FAILED_PRECONDITION and never emit a notification. Approving a pending
+	// comment publishes it under its own audience and fires the comment
+	// notification exactly once, for the single winning transition. Requires the
+	// parent memo's creator or an instance administrator.
+	ReviewMemoComment(context.Context, *connect.Request[api.ReviewMemoCommentRequest]) (*connect.Response[api.Memo], error)
 	// ListMemoAttachments lists the attachments of a memo. Requires read access
 	// to the memo.
 	ListMemoAttachments(context.Context, *connect.Request[api.ListMemoAttachmentsRequest]) (*connect.Response[api.ListMemoAttachmentsResponse], error)
@@ -187,6 +199,12 @@ func NewMemoServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			httpClient,
 			baseURL+MemoServiceDeleteMemoProcedure,
 			connect.WithSchema(memoServiceMethods.ByName("DeleteMemo")),
+			connect.WithClientOptions(opts...),
+		),
+		reviewMemoComment: connect.NewClient[api.ReviewMemoCommentRequest, api.Memo](
+			httpClient,
+			baseURL+MemoServiceReviewMemoCommentProcedure,
+			connect.WithSchema(memoServiceMethods.ByName("ReviewMemoComment")),
 			connect.WithClientOptions(opts...),
 		),
 		listMemoAttachments: connect.NewClient[api.ListMemoAttachmentsRequest, api.ListMemoAttachmentsResponse](
@@ -277,6 +295,7 @@ type memoServiceClient struct {
 	createMemo           *connect.Client[api.CreateMemoRequest, api.Memo]
 	updateMemo           *connect.Client[api.UpdateMemoRequest, api.Memo]
 	deleteMemo           *connect.Client[api.DeleteMemoRequest, emptypb.Empty]
+	reviewMemoComment    *connect.Client[api.ReviewMemoCommentRequest, api.Memo]
 	listMemoAttachments  *connect.Client[api.ListMemoAttachmentsRequest, api.ListMemoAttachmentsResponse]
 	setMemoAttachments   *connect.Client[api.SetMemoAttachmentsRequest, emptypb.Empty]
 	listMemoRelations    *connect.Client[api.ListMemoRelationsRequest, api.ListMemoRelationsResponse]
@@ -315,6 +334,11 @@ func (c *memoServiceClient) UpdateMemo(ctx context.Context, req *connect.Request
 // DeleteMemo calls memos.api.MemoService.DeleteMemo.
 func (c *memoServiceClient) DeleteMemo(ctx context.Context, req *connect.Request[api.DeleteMemoRequest]) (*connect.Response[emptypb.Empty], error) {
 	return c.deleteMemo.CallUnary(ctx, req)
+}
+
+// ReviewMemoComment calls memos.api.MemoService.ReviewMemoComment.
+func (c *memoServiceClient) ReviewMemoComment(ctx context.Context, req *connect.Request[api.ReviewMemoCommentRequest]) (*connect.Response[api.Memo], error) {
+	return c.reviewMemoComment.CallUnary(ctx, req)
 }
 
 // ListMemoAttachments calls memos.api.MemoService.ListMemoAttachments.
@@ -402,6 +426,15 @@ type MemoServiceHandler interface {
 	// replies and their owned resources. It removes incident relations for all
 	// deleted memos. Requires the memo creator or an instance administrator.
 	DeleteMemo(context.Context, *connect.Request[api.DeleteMemoRequest]) (*connect.Response[emptypb.Empty], error)
+	// ReviewMemoComment applies the parent memo author's approve or reject
+	// decision to a comment held in pending review. The request must carry the
+	// comment's current comment_review_version: the transition is a compare-and-
+	// set on (status, version), so concurrent or stale decisions fail with
+	// FAILED_PRECONDITION and never emit a notification. Approving a pending
+	// comment publishes it under its own audience and fires the comment
+	// notification exactly once, for the single winning transition. Requires the
+	// parent memo's creator or an instance administrator.
+	ReviewMemoComment(context.Context, *connect.Request[api.ReviewMemoCommentRequest]) (*connect.Response[api.Memo], error)
 	// ListMemoAttachments lists the attachments of a memo. Requires read access
 	// to the memo.
 	ListMemoAttachments(context.Context, *connect.Request[api.ListMemoAttachmentsRequest]) (*connect.Response[api.ListMemoAttachmentsResponse], error)
@@ -480,6 +513,12 @@ func NewMemoServiceHandler(svc MemoServiceHandler, opts ...connect.HandlerOption
 		MemoServiceDeleteMemoProcedure,
 		svc.DeleteMemo,
 		connect.WithSchema(memoServiceMethods.ByName("DeleteMemo")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoServiceReviewMemoCommentHandler := connect.NewUnaryHandler(
+		MemoServiceReviewMemoCommentProcedure,
+		svc.ReviewMemoComment,
+		connect.WithSchema(memoServiceMethods.ByName("ReviewMemoComment")),
 		connect.WithHandlerOptions(opts...),
 	)
 	memoServiceListMemoAttachmentsHandler := connect.NewUnaryHandler(
@@ -572,6 +611,8 @@ func NewMemoServiceHandler(svc MemoServiceHandler, opts ...connect.HandlerOption
 			memoServiceUpdateMemoHandler.ServeHTTP(w, r)
 		case MemoServiceDeleteMemoProcedure:
 			memoServiceDeleteMemoHandler.ServeHTTP(w, r)
+		case MemoServiceReviewMemoCommentProcedure:
+			memoServiceReviewMemoCommentHandler.ServeHTTP(w, r)
 		case MemoServiceListMemoAttachmentsProcedure:
 			memoServiceListMemoAttachmentsHandler.ServeHTTP(w, r)
 		case MemoServiceSetMemoAttachmentsProcedure:
@@ -625,6 +666,10 @@ func (UnimplementedMemoServiceHandler) UpdateMemo(context.Context, *connect.Requ
 
 func (UnimplementedMemoServiceHandler) DeleteMemo(context.Context, *connect.Request[api.DeleteMemoRequest]) (*connect.Response[emptypb.Empty], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoService.DeleteMemo is not implemented"))
+}
+
+func (UnimplementedMemoServiceHandler) ReviewMemoComment(context.Context, *connect.Request[api.ReviewMemoCommentRequest]) (*connect.Response[api.Memo], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoService.ReviewMemoComment is not implemented"))
 }
 
 func (UnimplementedMemoServiceHandler) ListMemoAttachments(context.Context, *connect.Request[api.ListMemoAttachmentsRequest]) (*connect.Response[api.ListMemoAttachmentsResponse], error) {

@@ -25,6 +25,7 @@ const (
 	MemoService_CreateMemo_FullMethodName           = "/memos.api.MemoService/CreateMemo"
 	MemoService_UpdateMemo_FullMethodName           = "/memos.api.MemoService/UpdateMemo"
 	MemoService_DeleteMemo_FullMethodName           = "/memos.api.MemoService/DeleteMemo"
+	MemoService_ReviewMemoComment_FullMethodName    = "/memos.api.MemoService/ReviewMemoComment"
 	MemoService_ListMemoAttachments_FullMethodName  = "/memos.api.MemoService/ListMemoAttachments"
 	MemoService_SetMemoAttachments_FullMethodName   = "/memos.api.MemoService/SetMemoAttachments"
 	MemoService_ListMemoRelations_FullMethodName    = "/memos.api.MemoService/ListMemoRelations"
@@ -65,6 +66,15 @@ type MemoServiceClient interface {
 	// replies and their owned resources. It removes incident relations for all
 	// deleted memos. Requires the memo creator or an instance administrator.
 	DeleteMemo(ctx context.Context, in *DeleteMemoRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// ReviewMemoComment applies the parent memo author's approve or reject
+	// decision to a comment held in pending review. The request must carry the
+	// comment's current comment_review_version: the transition is a compare-and-
+	// set on (status, version), so concurrent or stale decisions fail with
+	// FAILED_PRECONDITION and never emit a notification. Approving a pending
+	// comment publishes it under its own audience and fires the comment
+	// notification exactly once, for the single winning transition. Requires the
+	// parent memo's creator or an instance administrator.
+	ReviewMemoComment(ctx context.Context, in *ReviewMemoCommentRequest, opts ...grpc.CallOption) (*Memo, error)
 	// ListMemoAttachments lists the attachments of a memo. Requires read access
 	// to the memo.
 	ListMemoAttachments(ctx context.Context, in *ListMemoAttachmentsRequest, opts ...grpc.CallOption) (*ListMemoAttachmentsResponse, error)
@@ -160,6 +170,16 @@ func (c *memoServiceClient) DeleteMemo(ctx context.Context, in *DeleteMemoReques
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
 	err := c.cc.Invoke(ctx, MemoService_DeleteMemo_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoServiceClient) ReviewMemoComment(ctx context.Context, in *ReviewMemoCommentRequest, opts ...grpc.CallOption) (*Memo, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Memo)
+	err := c.cc.Invoke(ctx, MemoService_ReviewMemoComment_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -321,6 +341,15 @@ type MemoServiceServer interface {
 	// replies and their owned resources. It removes incident relations for all
 	// deleted memos. Requires the memo creator or an instance administrator.
 	DeleteMemo(context.Context, *DeleteMemoRequest) (*emptypb.Empty, error)
+	// ReviewMemoComment applies the parent memo author's approve or reject
+	// decision to a comment held in pending review. The request must carry the
+	// comment's current comment_review_version: the transition is a compare-and-
+	// set on (status, version), so concurrent or stale decisions fail with
+	// FAILED_PRECONDITION and never emit a notification. Approving a pending
+	// comment publishes it under its own audience and fires the comment
+	// notification exactly once, for the single winning transition. Requires the
+	// parent memo's creator or an instance administrator.
+	ReviewMemoComment(context.Context, *ReviewMemoCommentRequest) (*Memo, error)
 	// ListMemoAttachments lists the attachments of a memo. Requires read access
 	// to the memo.
 	ListMemoAttachments(context.Context, *ListMemoAttachmentsRequest) (*ListMemoAttachmentsResponse, error)
@@ -386,6 +415,9 @@ func (UnimplementedMemoServiceServer) UpdateMemo(context.Context, *UpdateMemoReq
 }
 func (UnimplementedMemoServiceServer) DeleteMemo(context.Context, *DeleteMemoRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteMemo not implemented")
+}
+func (UnimplementedMemoServiceServer) ReviewMemoComment(context.Context, *ReviewMemoCommentRequest) (*Memo, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReviewMemoComment not implemented")
 }
 func (UnimplementedMemoServiceServer) ListMemoAttachments(context.Context, *ListMemoAttachmentsRequest) (*ListMemoAttachmentsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListMemoAttachments not implemented")
@@ -533,6 +565,24 @@ func _MemoService_DeleteMemo_Handler(srv interface{}, ctx context.Context, dec f
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(MemoServiceServer).DeleteMemo(ctx, req.(*DeleteMemoRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoService_ReviewMemoComment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReviewMemoCommentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoServiceServer).ReviewMemoComment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoService_ReviewMemoComment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoServiceServer).ReviewMemoComment(ctx, req.(*ReviewMemoCommentRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -797,6 +847,10 @@ var MemoService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteMemo",
 			Handler:    _MemoService_DeleteMemo_Handler,
+		},
+		{
+			MethodName: "ReviewMemoComment",
+			Handler:    _MemoService_ReviewMemoComment_Handler,
 		},
 		{
 			MethodName: "ListMemoAttachments",

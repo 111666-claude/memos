@@ -421,6 +421,14 @@ func (s *ConnectServiceHandler) DeleteMemo(ctx context.Context, req *connect.Req
 	return connect.NewResponse(resp), nil
 }
 
+func (s *ConnectServiceHandler) ReviewMemoComment(ctx context.Context, req *connect.Request[apipb.ReviewMemoCommentRequest]) (*connect.Response[apipb.Memo], error) {
+	resp, err := s.APIService.ReviewMemoComment(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
 func (s *ConnectServiceHandler) SetMemoAttachments(ctx context.Context, req *connect.Request[apipb.SetMemoAttachmentsRequest]) (*connect.Response[emptypb.Empty], error) {
 	resp, err := s.APIService.SetMemoAttachments(ctx, req.Msg)
 	if err != nil {

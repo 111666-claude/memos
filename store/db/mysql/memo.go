@@ -44,7 +44,14 @@ func insertMySQLMemo(ctx context.Context, tx *sql.Tx, create *store.Memo) (*stor
 		}
 		payload = string(payloadBytes)
 	}
-	args := []any{create.UID, create.CreatorID, create.Content, create.Visibility, payload, create.SpaceID}
+	reviewStatus := create.CommentReviewStatus
+	if reviewStatus == "" {
+		reviewStatus = store.CommentReviewNone
+	}
+	args := []any{create.UID, create.CreatorID, create.Content, create.Visibility, payload, create.SpaceID,
+		create.CommentModerationEnabled, reviewStatus.String(), create.CommentReviewVersion}
+	fields = append(fields, "`comment_moderation_enabled`", "`comment_review_status`", "`comment_review_version`")
+	placeholder = append(placeholder, "?", "?", "?")
 
 	// Add custom timestamps if provided
 	if create.CreatedTs != 0 {
@@ -72,9 +79,11 @@ func insertMySQLMemo(ctx context.Context, tx *sql.Tx, create *store.Memo) (*stor
 	memo := &store.Memo{}
 	var payloadBytes []byte
 	err = tx.QueryRowContext(ctx, `SELECT id, uid, creator_id, UNIX_TIMESTAMP(created_ts), UNIX_TIMESTAMP(updated_ts), row_status,
-		content, visibility, pinned, payload, space_id
+		content, visibility, pinned, payload, space_id,
+		comment_moderation_enabled, comment_review_status, comment_review_version
 		FROM memo WHERE id = ?`, id).Scan(&memo.ID, &memo.UID, &memo.CreatorID, &memo.CreatedTs, &memo.UpdatedTs, &memo.RowStatus,
-		&memo.Content, &memo.Visibility, &memo.Pinned, &payloadBytes, &memo.SpaceID)
+		&memo.Content, &memo.Visibility, &memo.Pinned, &payloadBytes, &memo.SpaceID,
+		&memo.CommentModerationEnabled, &memo.CommentReviewStatus, &memo.CommentReviewVersion)
 	if err != nil {
 		return nil, err
 	}
@@ -230,6 +239,9 @@ func (d *DB) ListMemos(ctx context.Context, find *store.FindMemo) ([]*store.Memo
 			JOIN memo AS parent_memo ON parent_memo.id = parent_relation.related_memo_id
 			WHERE parent_relation.memo_id = memo.id AND parent_relation.type = 'COMMENT'
 			ORDER BY parent_memo.id LIMIT 1) AS parent_uid`,
+		"`memo`.`comment_moderation_enabled` AS `comment_moderation_enabled`",
+		"`memo`.`comment_review_status` AS `comment_review_status`",
+		"`memo`.`comment_review_version` AS `comment_review_version`",
 	}
 	if !find.ExcludeContent {
 		fields = append(fields, "`memo`.`content` AS `content`")
@@ -270,6 +282,9 @@ func (d *DB) ListMemos(ctx context.Context, find *store.FindMemo) ([]*store.Memo
 			&payloadBytes,
 			&memo.SpaceID,
 			&memo.ParentUID,
+			&memo.CommentModerationEnabled,
+			&memo.CommentReviewStatus,
+			&memo.CommentReviewVersion,
 		}
 		if !find.ExcludeContent {
 			dests = append(dests, &memo.Content)

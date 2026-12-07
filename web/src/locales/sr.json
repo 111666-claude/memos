@@ -508,7 +508,21 @@
     "full-width": "Пуна ширина",
     "full-width-hint": "Користи целу ширину временске линије мемоа.",
     "include-comments": "Укључи коментаре",
-    "include-comments-hint": "Прикажи коментаре уз мемое на листама."
+    "include-comments-hint": "Прикажи коментаре уз мемое на листама.",
+    "comment-moderation": {
+      "enable-menu": "Require comment review",
+      "disable-menu": "Turn off comment review",
+      "enabled-toast": "Comment review is now on",
+      "disabled-toast": "Comment review is now off",
+      "pending-review": "Pending review",
+      "your-pending": "Your comment is awaiting the author's review",
+      "rejected-badge": "Rejected",
+      "your-rejected": "Your comment was rejected by the author",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approved-toast": "Comment approved",
+      "rejected-toast": "Comment rejected"
+    }
   },
   "message": {
     "archived-successfully": "Архивирано је успешно",

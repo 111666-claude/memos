@@ -46,6 +46,29 @@ func (v Visibility) String() string {
 	return string(v)
 }
 
+// CommentReviewStatus is the moderation state carried by a comment memo when
+// its parent memo has comment moderation enabled. The zero value and
+// CommentReviewNone cover ordinary memos, instant-mode comments, and legacy
+// rows.
+type CommentReviewStatus string
+
+const (
+	// CommentReviewNone means the comment is not subject to review.
+	CommentReviewNone CommentReviewStatus = "NONE"
+	// CommentReviewPending means the comment awaits the parent author's decision.
+	CommentReviewPending CommentReviewStatus = "PENDING"
+	// CommentReviewApproved means the author approved the comment.
+	CommentReviewApproved CommentReviewStatus = "APPROVED"
+	// CommentReviewRejected means the author rejected the comment.
+	CommentReviewRejected CommentReviewStatus = "REJECTED"
+)
+
+func (s CommentReviewStatus) String() string {
+	return string(s)
+}
+
+// Memo struct holds the persisted memo and its composed parent relation.
+
 type Memo struct {
 	// ID is the system generated unique identifier for the memo.
 	ID int32
@@ -64,6 +87,17 @@ type Memo struct {
 	Pinned     bool
 	Payload    *storepb.MemoPayload
 	SpaceID    *int32
+
+	// CommentModerationEnabled is the parent-memo author setting. It is read on
+	// context memos: when true, newly created COMMENT children start in
+	// CommentReviewPending instead of entering the visible comment set.
+	CommentModerationEnabled bool
+	// CommentReviewStatus is the moderation state of this memo when it is a
+	// comment. Empty is treated as CommentReviewNone by drivers.
+	CommentReviewStatus CommentReviewStatus
+	// CommentReviewVersion is the optimistic version of CommentReviewStatus;
+	// a pending comment starts at 1 and each review transition increments it.
+	CommentReviewVersion int32
 
 	// Composed fields
 	ParentUID *string
@@ -151,6 +185,8 @@ type UpdateMemo struct {
 	Payload    *storepb.MemoPayload
 	SpaceID    *int32
 	ClearSpace bool
+	// CommentModerationEnabled toggles the author's comment review mode.
+	CommentModerationEnabled *bool
 	// Policy is set by transport-facing author mutations. Drivers revalidate it
 	// in the same transaction as the update; nil preserves trusted internal and
 	// migration callers.
@@ -210,6 +246,10 @@ type MemoAccessScope struct {
 	UserID         *int32
 	AllowPublic    bool
 	AllowProtected bool
+	// IsAdmin marks an active instance administrator. It only widens the
+	// comment-review visibility gate (moderation queues); the audience
+	// predicate itself keeps its existing collection rules.
+	IsAdmin bool
 }
 
 type DeleteMemo struct {

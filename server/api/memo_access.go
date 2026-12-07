@@ -65,7 +65,11 @@ func memoAccessDecisionError(decision access.MemoReadDecision) error {
 // caller. Drivers apply it as a database predicate before LIMIT/OFFSET so
 // inaccessible rows can neither leak nor skew counts and pagination.
 func newMemoAccessScope(currentUser *store.User, allowPublic bool) *store.MemoAccessScope {
-	accessScope := &store.MemoAccessScope{AllowPublic: allowPublic, AllowProtected: currentUser != nil}
+	accessScope := &store.MemoAccessScope{
+		AllowPublic:    allowPublic,
+		AllowProtected: currentUser != nil,
+		IsAdmin:        access.IsInstanceAdmin(currentUser),
+	}
 	if currentUser != nil {
 		accessScope.UserID = &currentUser.ID
 	}

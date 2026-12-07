@@ -469,7 +469,21 @@
     "full-width": "全幅表示",
     "full-width-hint": "メモのタイムラインを幅いっぱいに表示します。",
     "include-comments": "コメントを含める",
-    "include-comments-hint": "一覧にメモと一緒にコメントを表示します。"
+    "include-comments-hint": "一覧にメモと一緒にコメントを表示します。",
+    "comment-moderation": {
+      "enable-menu": "Require comment review",
+      "disable-menu": "Turn off comment review",
+      "enabled-toast": "Comment review is now on",
+      "disabled-toast": "Comment review is now off",
+      "pending-review": "Pending review",
+      "your-pending": "Your comment is awaiting the author's review",
+      "rejected-badge": "Rejected",
+      "your-rejected": "Your comment was rejected by the author",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approved-toast": "Comment approved",
+      "rejected-toast": "Comment rejected"
+    }
   },
   "message": {
     "archived-successfully": "アーカイブが完了しました",

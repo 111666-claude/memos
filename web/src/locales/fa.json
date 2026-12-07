@@ -464,7 +464,21 @@
     "full-width": "تمام عرض",
     "full-width-hint": "از تمام عرض خط زمانی یادداشت‌ها استفاده کنید.",
     "include-comments": "شامل نظرات",
-    "include-comments-hint": "نمایش نظرات در کنار یادداشت‌ها در فهرست‌ها."
+    "include-comments-hint": "نمایش نظرات در کنار یادداشت‌ها در فهرست‌ها.",
+    "comment-moderation": {
+      "enable-menu": "Require comment review",
+      "disable-menu": "Turn off comment review",
+      "enabled-toast": "Comment review is now on",
+      "disabled-toast": "Comment review is now off",
+      "pending-review": "Pending review",
+      "your-pending": "Your comment is awaiting the author's review",
+      "rejected-badge": "Rejected",
+      "your-rejected": "Your comment was rejected by the author",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approved-toast": "Comment approved",
+      "rejected-toast": "Comment rejected"
+    }
   },
   "message": {
     "archived-successfully": "با موفقیت آرشیو شد",

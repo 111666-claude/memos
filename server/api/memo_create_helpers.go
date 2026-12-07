@@ -44,6 +44,10 @@ func (s *APIService) prepareMemoCreate(ctx context.Context, user *store.User, in
 		CreatorID:  user.ID,
 		Content:    input.Content,
 		Visibility: visibility,
+
+		// The author may turn on comment review while creating the memo; the
+		// setting otherwise changes later through UpdateMemo.
+		CommentModerationEnabled: input.CommentModerationEnabled,
 	}
 	if input.Space != nil && input.GetSpace() != "" {
 		space, err := s.resolveSpaceForMemoPlacement(ctx, input.GetSpace(), user)

@@ -21,6 +21,7 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	AIService_Transcribe_FullMethodName           = "/memos.api.AIService/Transcribe"
 	AIService_SuggestTags_FullMethodName          = "/memos.api.AIService/SuggestTags"
+	AIService_AnswerMemoQuestion_FullMethodName   = "/memos.api.AIService/AnswerMemoQuestion"
 	AIService_ListAIProviderTypes_FullMethodName  = "/memos.api.AIService/ListAIProviderTypes"
 	AIService_ListAIProviderModels_FullMethodName = "/memos.api.AIService/ListAIProviderModels"
 )
@@ -36,6 +37,16 @@ type AIServiceClient interface {
 	Transcribe(ctx context.Context, in *TranscribeRequest, opts ...grpc.CallOption) (*TranscribeResponse, error)
 	// SuggestTags recommends tags for a Markdown draft, preferring the caller's existing vocabulary.
 	SuggestTags(ctx context.Context, in *SuggestTagsRequest, opts ...grpc.CallOption) (*SuggestTagsResponse, error)
+	// AnswerMemoQuestion answers a natural-language question about memos in one Space.
+	// Candidates are first restricted to memos the caller may read and to the named Space;
+	// only ranked fragments inside the context budget are sent to the model. The model
+	// streams the answer as AnswerMemoQuestionEvent frames. Every citation marker is
+	// resolved against the authorized fragment set while the stream is guarded: a marker
+	// that names an unknown fragment or a fragment the caller can no longer read is withheld
+	// from the answer and reported as CitationRejection. When the budget cuts candidates,
+	// the Done frame sets truncated and a Notice explains the cut. The caller must be signed
+	// in, and requests are rate limited per user.
+	AnswerMemoQuestion(ctx context.Context, in *AnswerMemoQuestionRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[AnswerMemoQuestionEvent], error)
 	// ListAIProviderTypes describes the AI provider types this server supports: each type's default endpoint,
 	// key rules and capabilities. The caller must be an administrator.
 	ListAIProviderTypes(ctx context.Context, in *ListAIProviderTypesRequest, opts ...grpc.CallOption) (*ListAIProviderTypesResponse, error)
@@ -72,6 +83,25 @@ func (c *aIServiceClient) SuggestTags(ctx context.Context, in *SuggestTagsReques
 	return out, nil
 }
 
+func (c *aIServiceClient) AnswerMemoQuestion(ctx context.Context, in *AnswerMemoQuestionRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[AnswerMemoQuestionEvent], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &AIService_ServiceDesc.Streams[0], AIService_AnswerMemoQuestion_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[AnswerMemoQuestionRequest, AnswerMemoQuestionEvent]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type AIService_AnswerMemoQuestionClient = grpc.ServerStreamingClient[AnswerMemoQuestionEvent]
+
 func (c *aIServiceClient) ListAIProviderTypes(ctx context.Context, in *ListAIProviderTypesRequest, opts ...grpc.CallOption) (*ListAIProviderTypesResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListAIProviderTypesResponse)
@@ -103,6 +133,16 @@ type AIServiceServer interface {
 	Transcribe(context.Context, *TranscribeRequest) (*TranscribeResponse, error)
 	// SuggestTags recommends tags for a Markdown draft, preferring the caller's existing vocabulary.
 	SuggestTags(context.Context, *SuggestTagsRequest) (*SuggestTagsResponse, error)
+	// AnswerMemoQuestion answers a natural-language question about memos in one Space.
+	// Candidates are first restricted to memos the caller may read and to the named Space;
+	// only ranked fragments inside the context budget are sent to the model. The model
+	// streams the answer as AnswerMemoQuestionEvent frames. Every citation marker is
+	// resolved against the authorized fragment set while the stream is guarded: a marker
+	// that names an unknown fragment or a fragment the caller can no longer read is withheld
+	// from the answer and reported as CitationRejection. When the budget cuts candidates,
+	// the Done frame sets truncated and a Notice explains the cut. The caller must be signed
+	// in, and requests are rate limited per user.
+	AnswerMemoQuestion(*AnswerMemoQuestionRequest, grpc.ServerStreamingServer[AnswerMemoQuestionEvent]) error
 	// ListAIProviderTypes describes the AI provider types this server supports: each type's default endpoint,
 	// key rules and capabilities. The caller must be an administrator.
 	ListAIProviderTypes(context.Context, *ListAIProviderTypesRequest) (*ListAIProviderTypesResponse, error)
@@ -124,6 +164,9 @@ func (UnimplementedAIServiceServer) Transcribe(context.Context, *TranscribeReque
 }
 func (UnimplementedAIServiceServer) SuggestTags(context.Context, *SuggestTagsRequest) (*SuggestTagsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SuggestTags not implemented")
+}
+func (UnimplementedAIServiceServer) AnswerMemoQuestion(*AnswerMemoQuestionRequest, grpc.ServerStreamingServer[AnswerMemoQuestionEvent]) error {
+	return status.Error(codes.Unimplemented, "method AnswerMemoQuestion not implemented")
 }
 func (UnimplementedAIServiceServer) ListAIProviderTypes(context.Context, *ListAIProviderTypesRequest) (*ListAIProviderTypesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListAIProviderTypes not implemented")
@@ -188,6 +231,17 @@ func _AIService_SuggestTags_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AIService_AnswerMemoQuestion_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(AnswerMemoQuestionRequest)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(AIServiceServer).AnswerMemoQuestion(m, &grpc.GenericServerStream[AnswerMemoQuestionRequest, AnswerMemoQuestionEvent]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type AIService_AnswerMemoQuestionServer = grpc.ServerStreamingServer[AnswerMemoQuestionEvent]
+
 func _AIService_ListAIProviderTypes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListAIProviderTypesRequest)
 	if err := dec(in); err != nil {
@@ -248,6 +302,12 @@ var AIService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _AIService_ListAIProviderModels_Handler,
 		},
 	},
-	Streams:  []grpc.StreamDesc{},
+	Streams: []grpc.StreamDesc{
+		{
+			StreamName:    "AnswerMemoQuestion",
+			Handler:       _AIService_AnswerMemoQuestion_Handler,
+			ServerStreams: true,
+		},
+	},
 	Metadata: "api/ai_service.proto",
 }

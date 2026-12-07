@@ -15,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file api/ai_service.proto.
  */
 export const file_api_ai_service: GenFile = /*@__PURE__*/
-  fileDesc("ChRhcGkvYWlfc2VydmljZS5wcm90bxIJbWVtb3MuYXBpIhwKGkxpc3RBSVByb3ZpZGVyVHlwZXNSZXF1ZXN0IlQKG0xpc3RBSVByb3ZpZGVyVHlwZXNSZXNwb25zZRI1Cg5wcm92aWRlcl90eXBlcxgBIAMoCzIdLm1lbW9zLmFwaS5BSVByb3ZpZGVyVHlwZUluZm8i1AEKEkFJUHJvdmlkZXJUeXBlSW5mbxI3CgR0eXBlGAEgASgOMikubWVtb3MuYXBpLkluc3RhbmNlU2V0dGluZy5BSVByb3ZpZGVyVHlwZRIYChBkZWZhdWx0X2VuZHBvaW50GAIgASgJEhgKEGFwaV9rZXlfcmVxdWlyZWQYAyABKAgSEwoLYXBpX2tleV91cmwYBCABKAkSDQoFbG9jYWwYBSABKAgSLQoMY2FwYWJpbGl0aWVzGAYgAygLMhcubWVtb3MuYXBpLkFJQ2FwYWJpbGl0eSJSCgxBSUNhcGFiaWxpdHkSKQoEa2luZBgBIAEoDjIbLm1lbW9zLmFwaS5BSUNhcGFiaWxpdHlLaW5kEhcKD3N1Z2dlc3RlZF9tb2RlbBgCIAEoCSI3ChtMaXN0QUlQcm92aWRlck1vZGVsc1JlcXVlc3QSGAoLcHJvdmlkZXJfaWQYASABKAlCA+BBAiIuChxMaXN0QUlQcm92aWRlck1vZGVsc1Jlc3BvbnNlEg4KBm1vZGVscxgBIAMoCSJHChJTdWdnZXN0VGFnc1JlcXVlc3QSFAoHY29udGVudBgBIAEoCUID4EECEhsKDmNhbmRpZGF0ZV90YWdzGAIgAygJQgPgQQEiIwoTU3VnZ2VzdFRhZ3NSZXNwb25zZRIMCgR0YWdzGAEgAygJIkYKEVRyYW5zY3JpYmVSZXF1ZXN0EjEKBWF1ZGlvGAEgASgLMh0ubWVtb3MuYXBpLlRyYW5zY3JpcHRpb25BdWRpb0ID4EECIiIKElRyYW5zY3JpYmVSZXNwb25zZRIMCgR0ZXh0GAEgASgJIncKElRyYW5zY3JpcHRpb25BdWRpbxIWCgdjb250ZW50GAEgASgMQgPgQQRIABINCgN1cmkYAiABKAlIABIVCghmaWxlbmFtZRgDIAEoCUID4EEBEhkKDGNvbnRlbnRfdHlwZRgEIAEoCUID4EEBQggKBnNvdXJjZSpeChBBSUNhcGFiaWxpdHlLaW5kEiIKHkFJX0NBUEFCSUxJVFlfS0lORF9VTlNQRUNJRklFRBAAEhMKD1RFWFRfR0VORVJBVElPThABEhEKDVRSQU5TQ1JJUFRJT04QAjK9BAoJQUlTZXJ2aWNlEnAKClRyYW5zY3JpYmUSHC5tZW1vcy5hcGkuVHJhbnNjcmliZVJlcXVlc3QaHS5tZW1vcy5hcGkuVHJhbnNjcmliZVJlc3BvbnNlIiXaQQVhdWRpb4LT5JMCFzoBKiISL2FwaS9haTp0cmFuc2NyaWJlEo8BCgtTdWdnZXN0VGFncxIdLm1lbW9zLmFwaS5TdWdnZXN0VGFnc1JlcXVlc3QaHi5tZW1vcy5hcGkuU3VnZ2VzdFRhZ3NSZXNwb25zZSJB2kEWY29udGVudCxjYW5kaWRhdGVfdGFnc9pBB2NvbnRlbnSC0+STAhg6ASoiEy9hcGkvYWk6c3VnZ2VzdFRhZ3MSgwEKE0xpc3RBSVByb3ZpZGVyVHlwZXMSJS5tZW1vcy5hcGkuTGlzdEFJUHJvdmlkZXJUeXBlc1JlcXVlc3QaJi5tZW1vcy5hcGkuTGlzdEFJUHJvdmlkZXJUeXBlc1Jlc3BvbnNlIh2C0+STAhcSFS9hcGkvYWkvcHJvdmlkZXJUeXBlcxKlAQoUTGlzdEFJUHJvdmlkZXJNb2RlbHMSJi5tZW1vcy5hcGkuTGlzdEFJUHJvdmlkZXJNb2RlbHNSZXF1ZXN0GicubWVtb3MuYXBpLkxpc3RBSVByb3ZpZGVyTW9kZWxzUmVzcG9uc2UiPNpBC3Byb3ZpZGVyX2lkgtPkkwIoEiYvYXBpL2FpL3Byb3ZpZGVycy97cHJvdmlkZXJfaWR9L21vZGVsc0KNAQoNY29tLm1lbW9zLmFwaUIOQWlTZXJ2aWNlUHJvdG9QAVonZ2l0aHViLmNvbS91c2VtZW1vcy9tZW1vcy9wcm90by9nZW4vYXBpogIDTUFYqgIJTWVtb3MuQXBpygIJTWVtb3NcQXBp4gIVTWVtb3NcQXBpXEdQQk1ldGFkYXRh6gIKTWVtb3M6OkFwaWIGcHJvdG8z", [file_api_instance_service, file_google_api_annotations, file_google_api_client, file_google_api_field_behavior]);
+  fileDesc("ChRhcGkvYWlfc2VydmljZS5wcm90bxIJbWVtb3MuYXBpIhwKGkxpc3RBSVByb3ZpZGVyVHlwZXNSZXF1ZXN0IlQKG0xpc3RBSVByb3ZpZGVyVHlwZXNSZXNwb25zZRI1Cg5wcm92aWRlcl90eXBlcxgBIAMoCzIdLm1lbW9zLmFwaS5BSVByb3ZpZGVyVHlwZUluZm8i1AEKEkFJUHJvdmlkZXJUeXBlSW5mbxI3CgR0eXBlGAEgASgOMikubWVtb3MuYXBpLkluc3RhbmNlU2V0dGluZy5BSVByb3ZpZGVyVHlwZRIYChBkZWZhdWx0X2VuZHBvaW50GAIgASgJEhgKEGFwaV9rZXlfcmVxdWlyZWQYAyABKAgSEwoLYXBpX2tleV91cmwYBCABKAkSDQoFbG9jYWwYBSABKAgSLQoMY2FwYWJpbGl0aWVzGAYgAygLMhcubWVtb3MuYXBpLkFJQ2FwYWJpbGl0eSJSCgxBSUNhcGFiaWxpdHkSKQoEa2luZBgBIAEoDjIbLm1lbW9zLmFwaS5BSUNhcGFiaWxpdHlLaW5kEhcKD3N1Z2dlc3RlZF9tb2RlbBgCIAEoCSI3ChtMaXN0QUlQcm92aWRlck1vZGVsc1JlcXVlc3QSGAoLcHJvdmlkZXJfaWQYASABKAlCA+BBAiIuChxMaXN0QUlQcm92aWRlck1vZGVsc1Jlc3BvbnNlEg4KBm1vZGVscxgBIAMoCSJHChJTdWdnZXN0VGFnc1JlcXVlc3QSFAoHY29udGVudBgBIAEoCUID4EECEhsKDmNhbmRpZGF0ZV90YWdzGAIgAygJQgPgQQEiIwoTU3VnZ2VzdFRhZ3NSZXNwb25zZRIMCgR0YWdzGAEgAygJIkYKEVRyYW5zY3JpYmVSZXF1ZXN0EjEKBWF1ZGlvGAEgASgLMh0ubWVtb3MuYXBpLlRyYW5zY3JpcHRpb25BdWRpb0ID4EECIiIKElRyYW5zY3JpYmVSZXNwb25zZRIMCgR0ZXh0GAEgASgJIncKElRyYW5zY3JpcHRpb25BdWRpbxIWCgdjb250ZW50GAEgASgMQgPgQQRIABINCgN1cmkYAiABKAlIABIVCghmaWxlbmFtZRgDIAEoCUID4EEBEhkKDGNvbnRlbnRfdHlwZRgEIAEoCUID4EEBQggKBnNvdXJjZSJmChlBbnN3ZXJNZW1vUXVlc3Rpb25SZXF1ZXN0EhUKCHF1ZXN0aW9uGAEgASgJQgPgQQISEgoFc3BhY2UYAiABKAlCA+BBAhIeChFtYXhfY29udGV4dF9jaGFycxgDIAEoBUID4EEBIoICChdBbnN3ZXJNZW1vUXVlc3Rpb25FdmVudBIWCgxhbnN3ZXJfZGVsdGEYASABKAlIABIrCghjaXRhdGlvbhgCIAEoCzIXLm1lbW9zLmFwaS5NZW1vQ2l0YXRpb25IABI5ChFjaXRhdGlvbl9yZWplY3RlZBgDIAEoCzIcLm1lbW9zLmFwaS5DaXRhdGlvblJlamVjdGlvbkgAEikKBm5vdGljZRgEIAEoCzIXLm1lbW9zLmFwaS5NZW1vUUFOb3RpY2VIABIxCgRkb25lGAUgASgLMiEubWVtb3MuYXBpLkFuc3dlck1lbW9RdWVzdGlvbkRvbmVIAEIJCgdwYXlsb2FkImUKDE1lbW9DaXRhdGlvbhILCgNyZWYYASABKAkSDwoHbWVtb19pZBgCIAEoBRIMCgRtZW1vGAMgASgJEg0KBXN0YXJ0GAQgASgFEgsKA2VuZBgFIAEoBRINCgVxdW90ZRgGIAEoCSJAChFDaXRhdGlvblJlamVjdGlvbhILCgNyZWYYASABKAkSDgoGcmVhc29uGAIgASgJEg4KBmRldGFpbBgDIAEoCSItCgxNZW1vUUFOb3RpY2USDAoEY29kZRgBIAEoCRIPCgdtZXNzYWdlGAIgASgJInMKFkFuc3dlck1lbW9RdWVzdGlvbkRvbmUSFwoPY2FuZGlkYXRlX21lbW9zGAEgASgFEhEKCWZyYWdtZW50cxgCIAEoBRIRCgl0cnVuY2F0ZWQYAyABKAgSGgoScmVqZWN0ZWRfY2l0YXRpb25zGAQgASgFKl4KEEFJQ2FwYWJpbGl0eUtpbmQSIgoeQUlfQ0FQQUJJTElUWV9LSU5EX1VOU1BFQ0lGSUVEEAASEwoPVEVYVF9HRU5FUkFUSU9OEAESEQoNVFJBTlNDUklQVElPThACMscFCglBSVNlcnZpY2UScAoKVHJhbnNjcmliZRIcLm1lbW9zLmFwaS5UcmFuc2NyaWJlUmVxdWVzdBodLm1lbW9zLmFwaS5UcmFuc2NyaWJlUmVzcG9uc2UiJdpBBWF1ZGlvgtPkkwIXOgEqIhIvYXBpL2FpOnRyYW5zY3JpYmUSjwEKC1N1Z2dlc3RUYWdzEh0ubWVtb3MuYXBpLlN1Z2dlc3RUYWdzUmVxdWVzdBoeLm1lbW9zLmFwaS5TdWdnZXN0VGFnc1Jlc3BvbnNlIkHaQRZjb250ZW50LGNhbmRpZGF0ZV90YWdz2kEHY29udGVudILT5JMCGDoBKiITL2FwaS9haTpzdWdnZXN0VGFncxKHAQoSQW5zd2VyTWVtb1F1ZXN0aW9uEiQubWVtb3MuYXBpLkFuc3dlck1lbW9RdWVzdGlvblJlcXVlc3QaIi5tZW1vcy5hcGkuQW5zd2VyTWVtb1F1ZXN0aW9uRXZlbnQiJYLT5JMCHzoBKiIaL2FwaS9haTphbnN3ZXJNZW1vUXVlc3Rpb24wARKDAQoTTGlzdEFJUHJvdmlkZXJUeXBlcxIlLm1lbW9zLmFwaS5MaXN0QUlQcm92aWRlclR5cGVzUmVxdWVzdBomLm1lbW9zLmFwaS5MaXN0QUlQcm92aWRlclR5cGVzUmVzcG9uc2UiHYLT5JMCFxIVL2FwaS9haS9wcm92aWRlclR5cGVzEqUBChRMaXN0QUlQcm92aWRlck1vZGVscxImLm1lbW9zLmFwaS5MaXN0QUlQcm92aWRlck1vZGVsc1JlcXVlc3QaJy5tZW1vcy5hcGkuTGlzdEFJUHJvdmlkZXJNb2RlbHNSZXNwb25zZSI82kELcHJvdmlkZXJfaWSC0+STAigSJi9hcGkvYWkvcHJvdmlkZXJzL3twcm92aWRlcl9pZH0vbW9kZWxzQo0BCg1jb20ubWVtb3MuYXBpQg5BaVNlcnZpY2VQcm90b1ABWidnaXRodWIuY29tL3VzZW1lbW9zL21lbW9zL3Byb3RvL2dlbi9hcGmiAgNNQViqAglNZW1vcy5BcGnKAglNZW1vc1xBcGniAhVNZW1vc1xBcGlcR1BCTWV0YWRhdGHqAgpNZW1vczo6QXBpYgZwcm90bzM", [file_api_instance_service, file_google_api_annotations, file_google_api_client, file_google_api_field_behavior]);
 
 /**
  * Request message for AIService.ListAIProviderTypes.
@@ -324,6 +324,276 @@ export const TranscriptionAudioSchema: GenMessage<TranscriptionAudio> = /*@__PUR
   messageDesc(file_api_ai_service, 10);
 
 /**
+ * Request message for AIService.AnswerMemoQuestion.
+ *
+ * @generated from message memos.api.AnswerMemoQuestionRequest
+ */
+export type AnswerMemoQuestionRequest = Message<"memos.api.AnswerMemoQuestionRequest"> & {
+  /**
+   * Required. The natural-language question, trimmed and at most 2000 characters.
+   *
+   * @generated from field: string question = 1;
+   */
+  question: string;
+
+  /**
+   * Required. The Space to answer over, as the resource name "spaces/{space UID}"
+   * or the bare Space UID. Candidate memos are the normal-lifecycle memos placed in
+   * this Space that the caller is allowed to read.
+   *
+   * @generated from field: string space = 2;
+   */
+  space: string;
+
+  /**
+   * Optional. Maximum total length of the fragments sent to the model, in Unicode
+   * code points. The server clamps it to [512, 64000]; zero selects the default
+   * (12000). When the ranked fragments do not fit, the least relevant ones are cut
+   * and the stream reports the truncation.
+   *
+   * @generated from field: int32 max_context_chars = 3;
+   */
+  maxContextChars: number;
+};
+
+/**
+ * Describes the message memos.api.AnswerMemoQuestionRequest.
+ * Use `create(AnswerMemoQuestionRequestSchema)` to create a new message.
+ */
+export const AnswerMemoQuestionRequestSchema: GenMessage<AnswerMemoQuestionRequest> = /*@__PURE__*/
+  messageDesc(file_api_ai_service, 11);
+
+/**
+ * One streamed frame of an AnswerMemoQuestion response. Exactly one payload is set.
+ *
+ * @generated from message memos.api.AnswerMemoQuestionEvent
+ */
+export type AnswerMemoQuestionEvent = Message<"memos.api.AnswerMemoQuestionEvent"> & {
+  /**
+   * @generated from oneof memos.api.AnswerMemoQuestionEvent.payload
+   */
+  payload: {
+    /**
+     * A chunk of the guarded answer text. Accepted citation markers are passed
+     * through as their stable labels; markers that fail validation are omitted.
+     *
+     * @generated from field: string answer_delta = 1;
+     */
+    value: string;
+    case: "answerDelta";
+  } | {
+    /**
+     * A citation the guard bound to an authorized fragment. Sent once when the
+     * model's marker completes, in the order the markers appear.
+     *
+     * @generated from field: memos.api.MemoCitation citation = 2;
+     */
+    value: MemoCitation;
+    case: "citation";
+  } | {
+    /**
+     * A model citation that could not be bound to an authorized, still-readable
+     * fragment. Its marker is withheld from answer_delta.
+     *
+     * @generated from field: memos.api.CitationRejection citation_rejected = 3;
+     */
+    value: CitationRejection;
+    case: "citationRejected";
+  } | {
+    /**
+     * A server notice, such as a budget truncation or an empty result set.
+     *
+     * @generated from field: memos.api.MemoQANotice notice = 4;
+     */
+    value: MemoQANotice;
+    case: "notice";
+  } | {
+    /**
+     * The terminal frame with the bounded run's counts.
+     *
+     * @generated from field: memos.api.AnswerMemoQuestionDone done = 5;
+     */
+    value: AnswerMemoQuestionDone;
+    case: "done";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message memos.api.AnswerMemoQuestionEvent.
+ * Use `create(AnswerMemoQuestionEventSchema)` to create a new message.
+ */
+export const AnswerMemoQuestionEventSchema: GenMessage<AnswerMemoQuestionEvent> = /*@__PURE__*/
+  messageDesc(file_api_ai_service, 12);
+
+/**
+ * MemoCitation points at the exact source span an answer claim is grounded in.
+ * Positions are zero-based Unicode code-point offsets into the memo's Markdown
+ * content, and quote is the authoritative fragment text at those positions.
+ *
+ * @generated from message memos.api.MemoCitation
+ */
+export type MemoCitation = Message<"memos.api.MemoCitation"> & {
+  /**
+   * The marker label the model emitted, e.g. "1" for the first offered fragment
+   * or "memo:12:0:48" for an explicit position reference.
+   *
+   * @generated from field: string ref = 1;
+   */
+  ref: string;
+
+  /**
+   * The memo's stable internal ID.
+   *
+   * @generated from field: int32 memo_id = 2;
+   */
+  memoId: number;
+
+  /**
+   * The memo's public resource name, "memos/{memo UID}".
+   *
+   * @generated from field: string memo = 3;
+   */
+  memo: string;
+
+  /**
+   * Start offset (inclusive) in the memo content, in runes.
+   *
+   * @generated from field: int32 start = 4;
+   */
+  start: number;
+
+  /**
+   * End offset (exclusive) in the memo content, in runes.
+   *
+   * @generated from field: int32 end = 5;
+   */
+  end: number;
+
+  /**
+   * The exact source text of the cited span.
+   *
+   * @generated from field: string quote = 6;
+   */
+  quote: string;
+};
+
+/**
+ * Describes the message memos.api.MemoCitation.
+ * Use `create(MemoCitationSchema)` to create a new message.
+ */
+export const MemoCitationSchema: GenMessage<MemoCitation> = /*@__PURE__*/
+  messageDesc(file_api_ai_service, 13);
+
+/**
+ * CitationRejection explains why a model citation was not delivered.
+ *
+ * @generated from message memos.api.CitationRejection
+ */
+export type CitationRejection = Message<"memos.api.CitationRejection"> & {
+  /**
+   * The reference text the model emitted.
+   *
+   * @generated from field: string ref = 1;
+   */
+  ref: string;
+
+  /**
+   * Machine-readable reason:
+   * "unknown_ref" — the reference does not match any offered fragment or memo;
+   * "access_revoked" — the referenced memo exists but the caller may not read it
+   * at validation time;
+   * "malformed_ref" — the reference could not be parsed.
+   *
+   * @generated from field: string reason = 2;
+   */
+  reason: string;
+
+  /**
+   * A short safe detail without memo content.
+   *
+   * @generated from field: string detail = 3;
+   */
+  detail: string;
+};
+
+/**
+ * Describes the message memos.api.CitationRejection.
+ * Use `create(CitationRejectionSchema)` to create a new message.
+ */
+export const CitationRejectionSchema: GenMessage<CitationRejection> = /*@__PURE__*/
+  messageDesc(file_api_ai_service, 14);
+
+/**
+ * MemoQANotice is a non-answer server message.
+ *
+ * @generated from message memos.api.MemoQANotice
+ */
+export type MemoQANotice = Message<"memos.api.MemoQANotice"> & {
+  /**
+   * Machine-readable code, e.g. "CONTEXT_TRUNCATED" or "NO_RELEVANT_MEMOS".
+   *
+   * @generated from field: string code = 1;
+   */
+  code: string;
+
+  /**
+   * A human-readable English explanation; clients may localize on code.
+   *
+   * @generated from field: string message = 2;
+   */
+  message: string;
+};
+
+/**
+ * Describes the message memos.api.MemoQANotice.
+ * Use `create(MemoQANoticeSchema)` to create a new message.
+ */
+export const MemoQANoticeSchema: GenMessage<MemoQANotice> = /*@__PURE__*/
+  messageDesc(file_api_ai_service, 15);
+
+/**
+ * AnswerMemoQuestionDone is the terminal event.
+ *
+ * @generated from message memos.api.AnswerMemoQuestionDone
+ */
+export type AnswerMemoQuestionDone = Message<"memos.api.AnswerMemoQuestionDone"> & {
+  /**
+   * Number of authorized Space memos scanned for relevance.
+   *
+   * @generated from field: int32 candidate_memos = 1;
+   */
+  candidateMemos: number;
+
+  /**
+   * Number of fragments offered to the model after windowing and budget packing.
+   *
+   * @generated from field: int32 fragments = 2;
+   */
+  fragments: number;
+
+  /**
+   * True when the context budget cut ranked fragments.
+   *
+   * @generated from field: bool truncated = 3;
+   */
+  truncated: boolean;
+
+  /**
+   * Number of citation markers the guard rejected.
+   *
+   * @generated from field: int32 rejected_citations = 4;
+   */
+  rejectedCitations: number;
+};
+
+/**
+ * Describes the message memos.api.AnswerMemoQuestionDone.
+ * Use `create(AnswerMemoQuestionDoneSchema)` to create a new message.
+ */
+export const AnswerMemoQuestionDoneSchema: GenMessage<AnswerMemoQuestionDone> = /*@__PURE__*/
+  messageDesc(file_api_ai_service, 16);
+
+/**
  * AICapabilityKind is a task the instance can hand to an AI provider.
  *
  * @generated from enum memos.api.AICapabilityKind
@@ -381,6 +651,24 @@ export const AIService: GenService<{
     methodKind: "unary";
     input: typeof SuggestTagsRequestSchema;
     output: typeof SuggestTagsResponseSchema;
+  },
+  /**
+   * AnswerMemoQuestion answers a natural-language question about memos in one Space.
+   * Candidates are first restricted to memos the caller may read and to the named Space;
+   * only ranked fragments inside the context budget are sent to the model. The model
+   * streams the answer as AnswerMemoQuestionEvent frames. Every citation marker is
+   * resolved against the authorized fragment set while the stream is guarded: a marker
+   * that names an unknown fragment or a fragment the caller can no longer read is withheld
+   * from the answer and reported as CitationRejection. When the budget cuts candidates,
+   * the Done frame sets truncated and a Notice explains the cut. The caller must be signed
+   * in, and requests are rate limited per user.
+   *
+   * @generated from rpc memos.api.AIService.AnswerMemoQuestion
+   */
+  answerMemoQuestion: {
+    methodKind: "server_streaming";
+    input: typeof AnswerMemoQuestionRequestSchema;
+    output: typeof AnswerMemoQuestionEventSchema;
   },
   /**
    * ListAIProviderTypes describes the AI provider types this server supports: each type's default endpoint,

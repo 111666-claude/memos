@@ -37,6 +37,9 @@ const (
 	AIServiceTranscribeProcedure = "/memos.api.AIService/Transcribe"
 	// AIServiceSuggestTagsProcedure is the fully-qualified name of the AIService's SuggestTags RPC.
 	AIServiceSuggestTagsProcedure = "/memos.api.AIService/SuggestTags"
+	// AIServiceAnswerMemoQuestionProcedure is the fully-qualified name of the AIService's
+	// AnswerMemoQuestion RPC.
+	AIServiceAnswerMemoQuestionProcedure = "/memos.api.AIService/AnswerMemoQuestion"
 	// AIServiceListAIProviderTypesProcedure is the fully-qualified name of the AIService's
 	// ListAIProviderTypes RPC.
 	AIServiceListAIProviderTypesProcedure = "/memos.api.AIService/ListAIProviderTypes"
@@ -52,6 +55,16 @@ type AIServiceClient interface {
 	Transcribe(context.Context, *connect.Request[api.TranscribeRequest]) (*connect.Response[api.TranscribeResponse], error)
 	// SuggestTags recommends tags for a Markdown draft, preferring the caller's existing vocabulary.
 	SuggestTags(context.Context, *connect.Request[api.SuggestTagsRequest]) (*connect.Response[api.SuggestTagsResponse], error)
+	// AnswerMemoQuestion answers a natural-language question about memos in one Space.
+	// Candidates are first restricted to memos the caller may read and to the named Space;
+	// only ranked fragments inside the context budget are sent to the model. The model
+	// streams the answer as AnswerMemoQuestionEvent frames. Every citation marker is
+	// resolved against the authorized fragment set while the stream is guarded: a marker
+	// that names an unknown fragment or a fragment the caller can no longer read is withheld
+	// from the answer and reported as CitationRejection. When the budget cuts candidates,
+	// the Done frame sets truncated and a Notice explains the cut. The caller must be signed
+	// in, and requests are rate limited per user.
+	AnswerMemoQuestion(context.Context, *connect.Request[api.AnswerMemoQuestionRequest]) (*connect.ServerStreamForClient[api.AnswerMemoQuestionEvent], error)
 	// ListAIProviderTypes describes the AI provider types this server supports: each type's default endpoint,
 	// key rules and capabilities. The caller must be an administrator.
 	ListAIProviderTypes(context.Context, *connect.Request[api.ListAIProviderTypesRequest]) (*connect.Response[api.ListAIProviderTypesResponse], error)
@@ -83,6 +96,12 @@ func NewAIServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...c
 			connect.WithSchema(aIServiceMethods.ByName("SuggestTags")),
 			connect.WithClientOptions(opts...),
 		),
+		answerMemoQuestion: connect.NewClient[api.AnswerMemoQuestionRequest, api.AnswerMemoQuestionEvent](
+			httpClient,
+			baseURL+AIServiceAnswerMemoQuestionProcedure,
+			connect.WithSchema(aIServiceMethods.ByName("AnswerMemoQuestion")),
+			connect.WithClientOptions(opts...),
+		),
 		listAIProviderTypes: connect.NewClient[api.ListAIProviderTypesRequest, api.ListAIProviderTypesResponse](
 			httpClient,
 			baseURL+AIServiceListAIProviderTypesProcedure,
@@ -102,6 +121,7 @@ func NewAIServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...c
 type aIServiceClient struct {
 	transcribe           *connect.Client[api.TranscribeRequest, api.TranscribeResponse]
 	suggestTags          *connect.Client[api.SuggestTagsRequest, api.SuggestTagsResponse]
+	answerMemoQuestion   *connect.Client[api.AnswerMemoQuestionRequest, api.AnswerMemoQuestionEvent]
 	listAIProviderTypes  *connect.Client[api.ListAIProviderTypesRequest, api.ListAIProviderTypesResponse]
 	listAIProviderModels *connect.Client[api.ListAIProviderModelsRequest, api.ListAIProviderModelsResponse]
 }
@@ -114,6 +134,11 @@ func (c *aIServiceClient) Transcribe(ctx context.Context, req *connect.Request[a
 // SuggestTags calls memos.api.AIService.SuggestTags.
 func (c *aIServiceClient) SuggestTags(ctx context.Context, req *connect.Request[api.SuggestTagsRequest]) (*connect.Response[api.SuggestTagsResponse], error) {
 	return c.suggestTags.CallUnary(ctx, req)
+}
+
+// AnswerMemoQuestion calls memos.api.AIService.AnswerMemoQuestion.
+func (c *aIServiceClient) AnswerMemoQuestion(ctx context.Context, req *connect.Request[api.AnswerMemoQuestionRequest]) (*connect.ServerStreamForClient[api.AnswerMemoQuestionEvent], error) {
+	return c.answerMemoQuestion.CallServerStream(ctx, req)
 }
 
 // ListAIProviderTypes calls memos.api.AIService.ListAIProviderTypes.
@@ -133,6 +158,16 @@ type AIServiceHandler interface {
 	Transcribe(context.Context, *connect.Request[api.TranscribeRequest]) (*connect.Response[api.TranscribeResponse], error)
 	// SuggestTags recommends tags for a Markdown draft, preferring the caller's existing vocabulary.
 	SuggestTags(context.Context, *connect.Request[api.SuggestTagsRequest]) (*connect.Response[api.SuggestTagsResponse], error)
+	// AnswerMemoQuestion answers a natural-language question about memos in one Space.
+	// Candidates are first restricted to memos the caller may read and to the named Space;
+	// only ranked fragments inside the context budget are sent to the model. The model
+	// streams the answer as AnswerMemoQuestionEvent frames. Every citation marker is
+	// resolved against the authorized fragment set while the stream is guarded: a marker
+	// that names an unknown fragment or a fragment the caller can no longer read is withheld
+	// from the answer and reported as CitationRejection. When the budget cuts candidates,
+	// the Done frame sets truncated and a Notice explains the cut. The caller must be signed
+	// in, and requests are rate limited per user.
+	AnswerMemoQuestion(context.Context, *connect.Request[api.AnswerMemoQuestionRequest], *connect.ServerStream[api.AnswerMemoQuestionEvent]) error
 	// ListAIProviderTypes describes the AI provider types this server supports: each type's default endpoint,
 	// key rules and capabilities. The caller must be an administrator.
 	ListAIProviderTypes(context.Context, *connect.Request[api.ListAIProviderTypesRequest]) (*connect.Response[api.ListAIProviderTypesResponse], error)
@@ -160,6 +195,12 @@ func NewAIServiceHandler(svc AIServiceHandler, opts ...connect.HandlerOption) (s
 		connect.WithSchema(aIServiceMethods.ByName("SuggestTags")),
 		connect.WithHandlerOptions(opts...),
 	)
+	aIServiceAnswerMemoQuestionHandler := connect.NewServerStreamHandler(
+		AIServiceAnswerMemoQuestionProcedure,
+		svc.AnswerMemoQuestion,
+		connect.WithSchema(aIServiceMethods.ByName("AnswerMemoQuestion")),
+		connect.WithHandlerOptions(opts...),
+	)
 	aIServiceListAIProviderTypesHandler := connect.NewUnaryHandler(
 		AIServiceListAIProviderTypesProcedure,
 		svc.ListAIProviderTypes,
@@ -178,6 +219,8 @@ func NewAIServiceHandler(svc AIServiceHandler, opts ...connect.HandlerOption) (s
 			aIServiceTranscribeHandler.ServeHTTP(w, r)
 		case AIServiceSuggestTagsProcedure:
 			aIServiceSuggestTagsHandler.ServeHTTP(w, r)
+		case AIServiceAnswerMemoQuestionProcedure:
+			aIServiceAnswerMemoQuestionHandler.ServeHTTP(w, r)
 		case AIServiceListAIProviderTypesProcedure:
 			aIServiceListAIProviderTypesHandler.ServeHTTP(w, r)
 		case AIServiceListAIProviderModelsProcedure:
@@ -197,6 +240,10 @@ func (UnimplementedAIServiceHandler) Transcribe(context.Context, *connect.Reques
 
 func (UnimplementedAIServiceHandler) SuggestTags(context.Context, *connect.Request[api.SuggestTagsRequest]) (*connect.Response[api.SuggestTagsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.AIService.SuggestTags is not implemented"))
+}
+
+func (UnimplementedAIServiceHandler) AnswerMemoQuestion(context.Context, *connect.Request[api.AnswerMemoQuestionRequest], *connect.ServerStream[api.AnswerMemoQuestionEvent]) error {
+	return connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.AIService.AnswerMemoQuestion is not implemented"))
 }
 
 func (UnimplementedAIServiceHandler) ListAIProviderTypes(context.Context, *connect.Request[api.ListAIProviderTypesRequest]) (*connect.Response[api.ListAIProviderTypesResponse], error) {

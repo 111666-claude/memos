@@ -55,6 +55,40 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Status'
+    /api/ai:answerMemoQuestion:
+        post:
+            tags:
+                - AIService
+            description: |-
+                AnswerMemoQuestion answers a natural-language question about memos in one Space.
+                 Candidates are first restricted to memos the caller may read and to the named Space;
+                 only ranked fragments inside the context budget are sent to the model. The model
+                 streams the answer as AnswerMemoQuestionEvent frames. Every citation marker is
+                 resolved against the authorized fragment set while the stream is guarded: a marker
+                 that names an unknown fragment or a fragment the caller can no longer read is withheld
+                 from the answer and reported as CitationRejection. When the budget cuts candidates,
+                 the Done frame sets truncated and a Notice explains the cut. The caller must be signed
+                 in, and requests are rate limited per user.
+            operationId: AIService_AnswerMemoQuestion
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/AnswerMemoQuestionRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AnswerMemoQuestionEvent'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
     /api/ai:suggestTags:
         post:
             tags:
@@ -3291,6 +3325,78 @@ components:
                         Required. The resource name of the invitation.
                          Format: spaces/{space}/invitations/{invitation}
             description: Request message for SpaceService.AcceptSpaceInvitation.
+        AnswerMemoQuestionDone:
+            type: object
+            properties:
+                candidateMemos:
+                    type: integer
+                    description: Number of authorized Space memos scanned for relevance.
+                    format: int32
+                fragments:
+                    type: integer
+                    description: Number of fragments offered to the model after windowing and budget packing.
+                    format: int32
+                truncated:
+                    type: boolean
+                    description: True when the context budget cut ranked fragments.
+                rejectedCitations:
+                    type: integer
+                    description: Number of citation markers the guard rejected.
+                    format: int32
+            description: AnswerMemoQuestionDone is the terminal event.
+        AnswerMemoQuestionEvent:
+            type: object
+            properties:
+                answerDelta:
+                    type: string
+                    description: |-
+                        A chunk of the guarded answer text. Accepted citation markers are passed
+                         through as their stable labels; markers that fail validation are omitted.
+                citation:
+                    allOf:
+                        - $ref: '#/components/schemas/MemoCitation'
+                    description: |-
+                        A citation the guard bound to an authorized fragment. Sent once when the
+                         model's marker completes, in the order the markers appear.
+                citationRejected:
+                    allOf:
+                        - $ref: '#/components/schemas/CitationRejection'
+                    description: |-
+                        A model citation that could not be bound to an authorized, still-readable
+                         fragment. Its marker is withheld from answer_delta.
+                notice:
+                    allOf:
+                        - $ref: '#/components/schemas/MemoQANotice'
+                    description: A server notice, such as a budget truncation or an empty result set.
+                done:
+                    allOf:
+                        - $ref: '#/components/schemas/AnswerMemoQuestionDone'
+                    description: The terminal frame with the bounded run's counts.
+            description: One streamed frame of an AnswerMemoQuestion response. Exactly one payload is set.
+        AnswerMemoQuestionRequest:
+            required:
+                - question
+                - space
+            type: object
+            properties:
+                question:
+                    type: string
+                    description: Required. The natural-language question, trimmed and at most 2000 characters.
+                space:
+                    type: string
+                    description: |-
+                        Required. The Space to answer over, as the resource name "spaces/{space UID}"
+                         or the bare Space UID. Candidate memos are the normal-lifecycle memos placed in
+                         this Space that the caller is allowed to read.
+                maxContextChars:
+                    type: integer
+                    description: |-
+                        Optional. Maximum total length of the fragments sent to the model, in Unicode
+                         code points. The server clamps it to [512, 64000]; zero selects the default
+                         (12000). When the ranked fragments do not fit, the least relevant ones are cut
+                         and the stream reports the truncation.
+                    format: int32
+            description: Request message for AIService.AnswerMemoQuestion.
         Attachment:
             required:
                 - filename
@@ -3427,6 +3533,24 @@ components:
                         $ref: '#/components/schemas/User'
                     description: The active users that match the requested names.
             description: Response message for UserService.BatchGetUsers.
+        CitationRejection:
+            type: object
+            properties:
+                ref:
+                    type: string
+                    description: The reference text the model emitted.
+                reason:
+                    type: string
+                    description: |-
+                        Machine-readable reason:
+                         "unknown_ref" — the reference does not match any offered fragment or memo;
+                         "access_revoked" — the referenced memo exists but the caller may not read it
+                         at validation time;
+                         "malformed_ref" — the reference could not be parsed.
+                detail:
+                    type: string
+                    description: A short safe detail without memo content.
+            description: CitationRejection explains why a model citation was not delivered.
         Color:
             type: object
             properties:
@@ -4786,6 +4910,46 @@ components:
                          can read.
                     format: int32
             description: Memo is a Markdown note written by a user.
+        MemoCitation:
+            type: object
+            properties:
+                ref:
+                    type: string
+                    description: |-
+                        The marker label the model emitted, e.g. "1" for the first offered fragment
+                         or "memo:12:0:48" for an explicit position reference.
+                memoId:
+                    type: integer
+                    description: The memo's stable internal ID.
+                    format: int32
+                memo:
+                    type: string
+                    description: The memo's public resource name, "memos/{memo UID}".
+                start:
+                    type: integer
+                    description: Start offset (inclusive) in the memo content, in runes.
+                    format: int32
+                end:
+                    type: integer
+                    description: End offset (exclusive) in the memo content, in runes.
+                    format: int32
+                quote:
+                    type: string
+                    description: The exact source text of the cited span.
+            description: |-
+                MemoCitation points at the exact source span an answer claim is grounded in.
+                 Positions are zero-based Unicode code-point offsets into the memo's Markdown
+                 content, and quote is the authoritative fragment text at those positions.
+        MemoQANotice:
+            type: object
+            properties:
+                code:
+                    type: string
+                    description: Machine-readable code, e.g. "CONTEXT_TRUNCATED" or "NO_RELEVANT_MEMOS".
+                message:
+                    type: string
+                    description: A human-readable English explanation; clients may localize on code.
+            description: MemoQANotice is a non-answer server message.
         MemoRelation:
             required:
                 - memo

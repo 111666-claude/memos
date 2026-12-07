@@ -695,6 +695,504 @@ func (*TranscriptionAudio_Content) isTranscriptionAudio_Source() {}
 
 func (*TranscriptionAudio_Uri) isTranscriptionAudio_Source() {}
 
+// Request message for AIService.AnswerMemoQuestion.
+type AnswerMemoQuestionRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The natural-language question, trimmed and at most 2000 characters.
+	Question string `protobuf:"bytes,1,opt,name=question,proto3" json:"question,omitempty"`
+	// Required. The Space to answer over, as the resource name "spaces/{space UID}"
+	// or the bare Space UID. Candidate memos are the normal-lifecycle memos placed in
+	// this Space that the caller is allowed to read.
+	Space string `protobuf:"bytes,2,opt,name=space,proto3" json:"space,omitempty"`
+	// Optional. Maximum total length of the fragments sent to the model, in Unicode
+	// code points. The server clamps it to [512, 64000]; zero selects the default
+	// (12000). When the ranked fragments do not fit, the least relevant ones are cut
+	// and the stream reports the truncation.
+	MaxContextChars int32 `protobuf:"varint,3,opt,name=max_context_chars,json=maxContextChars,proto3" json:"max_context_chars,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *AnswerMemoQuestionRequest) Reset() {
+	*x = AnswerMemoQuestionRequest{}
+	mi := &file_api_ai_service_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnswerMemoQuestionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnswerMemoQuestionRequest) ProtoMessage() {}
+
+func (x *AnswerMemoQuestionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ai_service_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnswerMemoQuestionRequest.ProtoReflect.Descriptor instead.
+func (*AnswerMemoQuestionRequest) Descriptor() ([]byte, []int) {
+	return file_api_ai_service_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *AnswerMemoQuestionRequest) GetQuestion() string {
+	if x != nil {
+		return x.Question
+	}
+	return ""
+}
+
+func (x *AnswerMemoQuestionRequest) GetSpace() string {
+	if x != nil {
+		return x.Space
+	}
+	return ""
+}
+
+func (x *AnswerMemoQuestionRequest) GetMaxContextChars() int32 {
+	if x != nil {
+		return x.MaxContextChars
+	}
+	return 0
+}
+
+// One streamed frame of an AnswerMemoQuestion response. Exactly one payload is set.
+type AnswerMemoQuestionEvent struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Payload:
+	//
+	//	*AnswerMemoQuestionEvent_AnswerDelta
+	//	*AnswerMemoQuestionEvent_Citation
+	//	*AnswerMemoQuestionEvent_CitationRejected
+	//	*AnswerMemoQuestionEvent_Notice
+	//	*AnswerMemoQuestionEvent_Done
+	Payload       isAnswerMemoQuestionEvent_Payload `protobuf_oneof:"payload"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AnswerMemoQuestionEvent) Reset() {
+	*x = AnswerMemoQuestionEvent{}
+	mi := &file_api_ai_service_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnswerMemoQuestionEvent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnswerMemoQuestionEvent) ProtoMessage() {}
+
+func (x *AnswerMemoQuestionEvent) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ai_service_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnswerMemoQuestionEvent.ProtoReflect.Descriptor instead.
+func (*AnswerMemoQuestionEvent) Descriptor() ([]byte, []int) {
+	return file_api_ai_service_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *AnswerMemoQuestionEvent) GetPayload() isAnswerMemoQuestionEvent_Payload {
+	if x != nil {
+		return x.Payload
+	}
+	return nil
+}
+
+func (x *AnswerMemoQuestionEvent) GetAnswerDelta() string {
+	if x != nil {
+		if x, ok := x.Payload.(*AnswerMemoQuestionEvent_AnswerDelta); ok {
+			return x.AnswerDelta
+		}
+	}
+	return ""
+}
+
+func (x *AnswerMemoQuestionEvent) GetCitation() *MemoCitation {
+	if x != nil {
+		if x, ok := x.Payload.(*AnswerMemoQuestionEvent_Citation); ok {
+			return x.Citation
+		}
+	}
+	return nil
+}
+
+func (x *AnswerMemoQuestionEvent) GetCitationRejected() *CitationRejection {
+	if x != nil {
+		if x, ok := x.Payload.(*AnswerMemoQuestionEvent_CitationRejected); ok {
+			return x.CitationRejected
+		}
+	}
+	return nil
+}
+
+func (x *AnswerMemoQuestionEvent) GetNotice() *MemoQANotice {
+	if x != nil {
+		if x, ok := x.Payload.(*AnswerMemoQuestionEvent_Notice); ok {
+			return x.Notice
+		}
+	}
+	return nil
+}
+
+func (x *AnswerMemoQuestionEvent) GetDone() *AnswerMemoQuestionDone {
+	if x != nil {
+		if x, ok := x.Payload.(*AnswerMemoQuestionEvent_Done); ok {
+			return x.Done
+		}
+	}
+	return nil
+}
+
+type isAnswerMemoQuestionEvent_Payload interface {
+	isAnswerMemoQuestionEvent_Payload()
+}
+
+type AnswerMemoQuestionEvent_AnswerDelta struct {
+	// A chunk of the guarded answer text. Accepted citation markers are passed
+	// through as their stable labels; markers that fail validation are omitted.
+	AnswerDelta string `protobuf:"bytes,1,opt,name=answer_delta,json=answerDelta,proto3,oneof"`
+}
+
+type AnswerMemoQuestionEvent_Citation struct {
+	// A citation the guard bound to an authorized fragment. Sent once when the
+	// model's marker completes, in the order the markers appear.
+	Citation *MemoCitation `protobuf:"bytes,2,opt,name=citation,proto3,oneof"`
+}
+
+type AnswerMemoQuestionEvent_CitationRejected struct {
+	// A model citation that could not be bound to an authorized, still-readable
+	// fragment. Its marker is withheld from answer_delta.
+	CitationRejected *CitationRejection `protobuf:"bytes,3,opt,name=citation_rejected,json=citationRejected,proto3,oneof"`
+}
+
+type AnswerMemoQuestionEvent_Notice struct {
+	// A server notice, such as a budget truncation or an empty result set.
+	Notice *MemoQANotice `protobuf:"bytes,4,opt,name=notice,proto3,oneof"`
+}
+
+type AnswerMemoQuestionEvent_Done struct {
+	// The terminal frame with the bounded run's counts.
+	Done *AnswerMemoQuestionDone `protobuf:"bytes,5,opt,name=done,proto3,oneof"`
+}
+
+func (*AnswerMemoQuestionEvent_AnswerDelta) isAnswerMemoQuestionEvent_Payload() {}
+
+func (*AnswerMemoQuestionEvent_Citation) isAnswerMemoQuestionEvent_Payload() {}
+
+func (*AnswerMemoQuestionEvent_CitationRejected) isAnswerMemoQuestionEvent_Payload() {}
+
+func (*AnswerMemoQuestionEvent_Notice) isAnswerMemoQuestionEvent_Payload() {}
+
+func (*AnswerMemoQuestionEvent_Done) isAnswerMemoQuestionEvent_Payload() {}
+
+// MemoCitation points at the exact source span an answer claim is grounded in.
+// Positions are zero-based Unicode code-point offsets into the memo's Markdown
+// content, and quote is the authoritative fragment text at those positions.
+type MemoCitation struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The marker label the model emitted, e.g. "1" for the first offered fragment
+	// or "memo:12:0:48" for an explicit position reference.
+	Ref string `protobuf:"bytes,1,opt,name=ref,proto3" json:"ref,omitempty"`
+	// The memo's stable internal ID.
+	MemoId int32 `protobuf:"varint,2,opt,name=memo_id,json=memoId,proto3" json:"memo_id,omitempty"`
+	// The memo's public resource name, "memos/{memo UID}".
+	Memo string `protobuf:"bytes,3,opt,name=memo,proto3" json:"memo,omitempty"`
+	// Start offset (inclusive) in the memo content, in runes.
+	Start int32 `protobuf:"varint,4,opt,name=start,proto3" json:"start,omitempty"`
+	// End offset (exclusive) in the memo content, in runes.
+	End int32 `protobuf:"varint,5,opt,name=end,proto3" json:"end,omitempty"`
+	// The exact source text of the cited span.
+	Quote         string `protobuf:"bytes,6,opt,name=quote,proto3" json:"quote,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemoCitation) Reset() {
+	*x = MemoCitation{}
+	mi := &file_api_ai_service_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoCitation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoCitation) ProtoMessage() {}
+
+func (x *MemoCitation) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ai_service_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoCitation.ProtoReflect.Descriptor instead.
+func (*MemoCitation) Descriptor() ([]byte, []int) {
+	return file_api_ai_service_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *MemoCitation) GetRef() string {
+	if x != nil {
+		return x.Ref
+	}
+	return ""
+}
+
+func (x *MemoCitation) GetMemoId() int32 {
+	if x != nil {
+		return x.MemoId
+	}
+	return 0
+}
+
+func (x *MemoCitation) GetMemo() string {
+	if x != nil {
+		return x.Memo
+	}
+	return ""
+}
+
+func (x *MemoCitation) GetStart() int32 {
+	if x != nil {
+		return x.Start
+	}
+	return 0
+}
+
+func (x *MemoCitation) GetEnd() int32 {
+	if x != nil {
+		return x.End
+	}
+	return 0
+}
+
+func (x *MemoCitation) GetQuote() string {
+	if x != nil {
+		return x.Quote
+	}
+	return ""
+}
+
+// CitationRejection explains why a model citation was not delivered.
+type CitationRejection struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The reference text the model emitted.
+	Ref string `protobuf:"bytes,1,opt,name=ref,proto3" json:"ref,omitempty"`
+	// Machine-readable reason:
+	// "unknown_ref" — the reference does not match any offered fragment or memo;
+	// "access_revoked" — the referenced memo exists but the caller may not read it
+	// at validation time;
+	// "malformed_ref" — the reference could not be parsed.
+	Reason string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	// A short safe detail without memo content.
+	Detail        string `protobuf:"bytes,3,opt,name=detail,proto3" json:"detail,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CitationRejection) Reset() {
+	*x = CitationRejection{}
+	mi := &file_api_ai_service_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CitationRejection) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CitationRejection) ProtoMessage() {}
+
+func (x *CitationRejection) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ai_service_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CitationRejection.ProtoReflect.Descriptor instead.
+func (*CitationRejection) Descriptor() ([]byte, []int) {
+	return file_api_ai_service_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *CitationRejection) GetRef() string {
+	if x != nil {
+		return x.Ref
+	}
+	return ""
+}
+
+func (x *CitationRejection) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *CitationRejection) GetDetail() string {
+	if x != nil {
+		return x.Detail
+	}
+	return ""
+}
+
+// MemoQANotice is a non-answer server message.
+type MemoQANotice struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Machine-readable code, e.g. "CONTEXT_TRUNCATED" or "NO_RELEVANT_MEMOS".
+	Code string `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	// A human-readable English explanation; clients may localize on code.
+	Message       string `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemoQANotice) Reset() {
+	*x = MemoQANotice{}
+	mi := &file_api_ai_service_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoQANotice) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoQANotice) ProtoMessage() {}
+
+func (x *MemoQANotice) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ai_service_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoQANotice.ProtoReflect.Descriptor instead.
+func (*MemoQANotice) Descriptor() ([]byte, []int) {
+	return file_api_ai_service_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *MemoQANotice) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *MemoQANotice) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+// AnswerMemoQuestionDone is the terminal event.
+type AnswerMemoQuestionDone struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Number of authorized Space memos scanned for relevance.
+	CandidateMemos int32 `protobuf:"varint,1,opt,name=candidate_memos,json=candidateMemos,proto3" json:"candidate_memos,omitempty"`
+	// Number of fragments offered to the model after windowing and budget packing.
+	Fragments int32 `protobuf:"varint,2,opt,name=fragments,proto3" json:"fragments,omitempty"`
+	// True when the context budget cut ranked fragments.
+	Truncated bool `protobuf:"varint,3,opt,name=truncated,proto3" json:"truncated,omitempty"`
+	// Number of citation markers the guard rejected.
+	RejectedCitations int32 `protobuf:"varint,4,opt,name=rejected_citations,json=rejectedCitations,proto3" json:"rejected_citations,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *AnswerMemoQuestionDone) Reset() {
+	*x = AnswerMemoQuestionDone{}
+	mi := &file_api_ai_service_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnswerMemoQuestionDone) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnswerMemoQuestionDone) ProtoMessage() {}
+
+func (x *AnswerMemoQuestionDone) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ai_service_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnswerMemoQuestionDone.ProtoReflect.Descriptor instead.
+func (*AnswerMemoQuestionDone) Descriptor() ([]byte, []int) {
+	return file_api_ai_service_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *AnswerMemoQuestionDone) GetCandidateMemos() int32 {
+	if x != nil {
+		return x.CandidateMemos
+	}
+	return 0
+}
+
+func (x *AnswerMemoQuestionDone) GetFragments() int32 {
+	if x != nil {
+		return x.Fragments
+	}
+	return 0
+}
+
+func (x *AnswerMemoQuestionDone) GetTruncated() bool {
+	if x != nil {
+		return x.Truncated
+	}
+	return false
+}
+
+func (x *AnswerMemoQuestionDone) GetRejectedCitations() int32 {
+	if x != nil {
+		return x.RejectedCitations
+	}
+	return 0
+}
+
 var File_api_ai_service_proto protoreflect.FileDescriptor
 
 const file_api_ai_service_proto_rawDesc = "" +
@@ -732,15 +1230,46 @@ const file_api_ai_service_proto_rawDesc = "" +
 	"\x03uri\x18\x02 \x01(\tH\x00R\x03uri\x12\x1f\n" +
 	"\bfilename\x18\x03 \x01(\tB\x03\xe0A\x01R\bfilename\x12&\n" +
 	"\fcontent_type\x18\x04 \x01(\tB\x03\xe0A\x01R\vcontentTypeB\b\n" +
-	"\x06source*^\n" +
+	"\x06source\"\x88\x01\n" +
+	"\x19AnswerMemoQuestionRequest\x12\x1f\n" +
+	"\bquestion\x18\x01 \x01(\tB\x03\xe0A\x02R\bquestion\x12\x19\n" +
+	"\x05space\x18\x02 \x01(\tB\x03\xe0A\x02R\x05space\x12/\n" +
+	"\x11max_context_chars\x18\x03 \x01(\x05B\x03\xe0A\x01R\x0fmaxContextChars\"\xb9\x02\n" +
+	"\x17AnswerMemoQuestionEvent\x12#\n" +
+	"\fanswer_delta\x18\x01 \x01(\tH\x00R\vanswerDelta\x125\n" +
+	"\bcitation\x18\x02 \x01(\v2\x17.memos.api.MemoCitationH\x00R\bcitation\x12K\n" +
+	"\x11citation_rejected\x18\x03 \x01(\v2\x1c.memos.api.CitationRejectionH\x00R\x10citationRejected\x121\n" +
+	"\x06notice\x18\x04 \x01(\v2\x17.memos.api.MemoQANoticeH\x00R\x06notice\x127\n" +
+	"\x04done\x18\x05 \x01(\v2!.memos.api.AnswerMemoQuestionDoneH\x00R\x04doneB\t\n" +
+	"\apayload\"\x8b\x01\n" +
+	"\fMemoCitation\x12\x10\n" +
+	"\x03ref\x18\x01 \x01(\tR\x03ref\x12\x17\n" +
+	"\amemo_id\x18\x02 \x01(\x05R\x06memoId\x12\x12\n" +
+	"\x04memo\x18\x03 \x01(\tR\x04memo\x12\x14\n" +
+	"\x05start\x18\x04 \x01(\x05R\x05start\x12\x10\n" +
+	"\x03end\x18\x05 \x01(\x05R\x03end\x12\x14\n" +
+	"\x05quote\x18\x06 \x01(\tR\x05quote\"U\n" +
+	"\x11CitationRejection\x12\x10\n" +
+	"\x03ref\x18\x01 \x01(\tR\x03ref\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\x12\x16\n" +
+	"\x06detail\x18\x03 \x01(\tR\x06detail\"<\n" +
+	"\fMemoQANotice\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\"\xac\x01\n" +
+	"\x16AnswerMemoQuestionDone\x12'\n" +
+	"\x0fcandidate_memos\x18\x01 \x01(\x05R\x0ecandidateMemos\x12\x1c\n" +
+	"\tfragments\x18\x02 \x01(\x05R\tfragments\x12\x1c\n" +
+	"\ttruncated\x18\x03 \x01(\bR\ttruncated\x12-\n" +
+	"\x12rejected_citations\x18\x04 \x01(\x05R\x11rejectedCitations*^\n" +
 	"\x10AICapabilityKind\x12\"\n" +
 	"\x1eAI_CAPABILITY_KIND_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fTEXT_GENERATION\x10\x01\x12\x11\n" +
-	"\rTRANSCRIPTION\x10\x022\xbd\x04\n" +
+	"\rTRANSCRIPTION\x10\x022\xc7\x05\n" +
 	"\tAIService\x12p\n" +
 	"\n" +
 	"Transcribe\x12\x1c.memos.api.TranscribeRequest\x1a\x1d.memos.api.TranscribeResponse\"%\xdaA\x05audio\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/api/ai:transcribe\x12\x8f\x01\n" +
-	"\vSuggestTags\x12\x1d.memos.api.SuggestTagsRequest\x1a\x1e.memos.api.SuggestTagsResponse\"A\xdaA\x16content,candidate_tags\xdaA\acontent\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/ai:suggestTags\x12\x83\x01\n" +
+	"\vSuggestTags\x12\x1d.memos.api.SuggestTagsRequest\x1a\x1e.memos.api.SuggestTagsResponse\"A\xdaA\x16content,candidate_tags\xdaA\acontent\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/ai:suggestTags\x12\x87\x01\n" +
+	"\x12AnswerMemoQuestion\x12$.memos.api.AnswerMemoQuestionRequest\x1a\".memos.api.AnswerMemoQuestionEvent\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/ai:answerMemoQuestion0\x01\x12\x83\x01\n" +
 	"\x13ListAIProviderTypes\x12%.memos.api.ListAIProviderTypesRequest\x1a&.memos.api.ListAIProviderTypesResponse\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/api/ai/providerTypes\x12\xa5\x01\n" +
 	"\x14ListAIProviderModels\x12&.memos.api.ListAIProviderModelsRequest\x1a'.memos.api.ListAIProviderModelsResponse\"<\xdaA\vprovider_id\x82\xd3\xe4\x93\x02(\x12&/api/ai/providers/{provider_id}/modelsB\x8d\x01\n" +
 	"\rcom.memos.apiB\x0eAiServiceProtoP\x01Z'github.com/usememos/memos/proto/gen/api\xa2\x02\x03MAX\xaa\x02\tMemos.Api\xca\x02\tMemos\\Api\xe2\x02\x15Memos\\Api\\GPBMetadata\xea\x02\n" +
@@ -759,7 +1288,7 @@ func file_api_ai_service_proto_rawDescGZIP() []byte {
 }
 
 var file_api_ai_service_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_api_ai_service_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_api_ai_service_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_api_ai_service_proto_goTypes = []any{
 	(AICapabilityKind)(0),                // 0: memos.api.AICapabilityKind
 	(*ListAIProviderTypesRequest)(nil),   // 1: memos.api.ListAIProviderTypesRequest
@@ -773,27 +1302,39 @@ var file_api_ai_service_proto_goTypes = []any{
 	(*TranscribeRequest)(nil),            // 9: memos.api.TranscribeRequest
 	(*TranscribeResponse)(nil),           // 10: memos.api.TranscribeResponse
 	(*TranscriptionAudio)(nil),           // 11: memos.api.TranscriptionAudio
-	(InstanceSetting_AIProviderType)(0),  // 12: memos.api.InstanceSetting.AIProviderType
+	(*AnswerMemoQuestionRequest)(nil),    // 12: memos.api.AnswerMemoQuestionRequest
+	(*AnswerMemoQuestionEvent)(nil),      // 13: memos.api.AnswerMemoQuestionEvent
+	(*MemoCitation)(nil),                 // 14: memos.api.MemoCitation
+	(*CitationRejection)(nil),            // 15: memos.api.CitationRejection
+	(*MemoQANotice)(nil),                 // 16: memos.api.MemoQANotice
+	(*AnswerMemoQuestionDone)(nil),       // 17: memos.api.AnswerMemoQuestionDone
+	(InstanceSetting_AIProviderType)(0),  // 18: memos.api.InstanceSetting.AIProviderType
 }
 var file_api_ai_service_proto_depIdxs = []int32{
 	3,  // 0: memos.api.ListAIProviderTypesResponse.provider_types:type_name -> memos.api.AIProviderTypeInfo
-	12, // 1: memos.api.AIProviderTypeInfo.type:type_name -> memos.api.InstanceSetting.AIProviderType
+	18, // 1: memos.api.AIProviderTypeInfo.type:type_name -> memos.api.InstanceSetting.AIProviderType
 	4,  // 2: memos.api.AIProviderTypeInfo.capabilities:type_name -> memos.api.AICapability
 	0,  // 3: memos.api.AICapability.kind:type_name -> memos.api.AICapabilityKind
 	11, // 4: memos.api.TranscribeRequest.audio:type_name -> memos.api.TranscriptionAudio
-	9,  // 5: memos.api.AIService.Transcribe:input_type -> memos.api.TranscribeRequest
-	7,  // 6: memos.api.AIService.SuggestTags:input_type -> memos.api.SuggestTagsRequest
-	1,  // 7: memos.api.AIService.ListAIProviderTypes:input_type -> memos.api.ListAIProviderTypesRequest
-	5,  // 8: memos.api.AIService.ListAIProviderModels:input_type -> memos.api.ListAIProviderModelsRequest
-	10, // 9: memos.api.AIService.Transcribe:output_type -> memos.api.TranscribeResponse
-	8,  // 10: memos.api.AIService.SuggestTags:output_type -> memos.api.SuggestTagsResponse
-	2,  // 11: memos.api.AIService.ListAIProviderTypes:output_type -> memos.api.ListAIProviderTypesResponse
-	6,  // 12: memos.api.AIService.ListAIProviderModels:output_type -> memos.api.ListAIProviderModelsResponse
-	9,  // [9:13] is the sub-list for method output_type
-	5,  // [5:9] is the sub-list for method input_type
-	5,  // [5:5] is the sub-list for extension type_name
-	5,  // [5:5] is the sub-list for extension extendee
-	0,  // [0:5] is the sub-list for field type_name
+	14, // 5: memos.api.AnswerMemoQuestionEvent.citation:type_name -> memos.api.MemoCitation
+	15, // 6: memos.api.AnswerMemoQuestionEvent.citation_rejected:type_name -> memos.api.CitationRejection
+	16, // 7: memos.api.AnswerMemoQuestionEvent.notice:type_name -> memos.api.MemoQANotice
+	17, // 8: memos.api.AnswerMemoQuestionEvent.done:type_name -> memos.api.AnswerMemoQuestionDone
+	9,  // 9: memos.api.AIService.Transcribe:input_type -> memos.api.TranscribeRequest
+	7,  // 10: memos.api.AIService.SuggestTags:input_type -> memos.api.SuggestTagsRequest
+	12, // 11: memos.api.AIService.AnswerMemoQuestion:input_type -> memos.api.AnswerMemoQuestionRequest
+	1,  // 12: memos.api.AIService.ListAIProviderTypes:input_type -> memos.api.ListAIProviderTypesRequest
+	5,  // 13: memos.api.AIService.ListAIProviderModels:input_type -> memos.api.ListAIProviderModelsRequest
+	10, // 14: memos.api.AIService.Transcribe:output_type -> memos.api.TranscribeResponse
+	8,  // 15: memos.api.AIService.SuggestTags:output_type -> memos.api.SuggestTagsResponse
+	13, // 16: memos.api.AIService.AnswerMemoQuestion:output_type -> memos.api.AnswerMemoQuestionEvent
+	2,  // 17: memos.api.AIService.ListAIProviderTypes:output_type -> memos.api.ListAIProviderTypesResponse
+	6,  // 18: memos.api.AIService.ListAIProviderModels:output_type -> memos.api.ListAIProviderModelsResponse
+	14, // [14:19] is the sub-list for method output_type
+	9,  // [9:14] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_api_ai_service_proto_init() }
@@ -806,13 +1347,20 @@ func file_api_ai_service_proto_init() {
 		(*TranscriptionAudio_Content)(nil),
 		(*TranscriptionAudio_Uri)(nil),
 	}
+	file_api_ai_service_proto_msgTypes[12].OneofWrappers = []any{
+		(*AnswerMemoQuestionEvent_AnswerDelta)(nil),
+		(*AnswerMemoQuestionEvent_Citation)(nil),
+		(*AnswerMemoQuestionEvent_CitationRejected)(nil),
+		(*AnswerMemoQuestionEvent_Notice)(nil),
+		(*AnswerMemoQuestionEvent_Done)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_ai_service_proto_rawDesc), len(file_api_ai_service_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   11,
+			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

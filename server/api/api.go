@@ -246,6 +246,11 @@ func (s *APIService) NewHandler(ctx context.Context) (http.Handler, error) {
 		switch {
 		case requestPath == "/api/sse" && r.Method == http.MethodGet:
 			sseMux.ServeHTTP(w, r)
+		case requestPath == "/api/ai:answerMemoQuestion" && r.Method == http.MethodPost:
+			// Streaming RPC: the in-process grpc-gateway HandlerServer cannot
+			// stream, so this NDJSON route serves it directly (the Connect
+			// endpoint under /memos.api. serves the same RPC natively).
+			s.ServeAnswerMemoQuestionHTTP(w, r)
 		case strings.HasPrefix(requestPath, "/api/v1/"):
 			removedAPIVersionHandler(false).ServeHTTP(w, r)
 		case strings.HasPrefix(requestPath, "/memos.api.v1."):

@@ -29,6 +29,21 @@ service AIService {
     option (google.api.method_signature) = "content,candidate_tags";
     option (google.api.method_signature) = "content";
   }
+  // AnswerMemoQuestion answers a natural-language question about memos in one Space.
+  // Candidates are first restricted to memos the caller may read and to the named Space;
+  // only ranked fragments inside the context budget are sent to the model. The model
+  // streams the answer as AnswerMemoQuestionEvent frames. Every citation marker is
+  // resolved against the authorized fragment set while the stream is guarded: a marker
+  // that names an unknown fragment or a fragment the caller can no longer read is withheld
+  // from the answer and reported as CitationRejection. When the budget cuts candidates,
+  // the Done frame sets truncated and a Notice explains the cut. The caller must be signed
+  // in, and requests are rate limited per user.
+  rpc AnswerMemoQuestion(AnswerMemoQuestionRequest) returns (stream AnswerMemoQuestionEvent) {
+    option (google.api.http) = {
+      post: "/api/ai:answerMemoQuestion"
+      body: "*"
+    };
+  }
   // ListAIProviderTypes describes the AI provider types this server supports: each type's default endpoint,
   // key rules and capabilities. The caller must be an administrator.
   rpc ListAIProviderTypes(ListAIProviderTypesRequest) returns (ListAIProviderTypesResponse) {
@@ -146,4 +161,108 @@ message TranscriptionAudio {
 
   // Optional. The MIME type of the audio. If empty, the service detects it from the content.
   string content_type = 4 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request message for AIService.AnswerMemoQuestion.
+message AnswerMemoQuestionRequest {
+  // Required. The natural-language question, trimmed and at most 2000 characters.
+  string question = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Required. The Space to answer over, as the resource name "spaces/{space UID}"
+  // or the bare Space UID. Candidate memos are the normal-lifecycle memos placed in
+  // this Space that the caller is allowed to read.
+  string space = 2 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. Maximum total length of the fragments sent to the model, in Unicode
+  // code points. The server clamps it to [512, 64000]; zero selects the default
+  // (12000). When the ranked fragments do not fit, the least relevant ones are cut
+  // and the stream reports the truncation.
+  int32 max_context_chars = 3 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// One streamed frame of an AnswerMemoQuestion response. Exactly one payload is set.
+message AnswerMemoQuestionEvent {
+  oneof payload {
+    // A chunk of the guarded answer text. Accepted citation markers are passed
+    // through as their stable labels; markers that fail validation are omitted.
+    string answer_delta = 1;
+
+    // A citation the guard bound to an authorized fragment. Sent once when the
+    // model's marker completes, in the order the markers appear.
+    MemoCitation citation = 2;
+
+    // A model citation that could not be bound to an authorized, still-readable
+    // fragment. Its marker is withheld from answer_delta.
+    CitationRejection citation_rejected = 3;
+
+    // A server notice, such as a budget truncation or an empty result set.
+    MemoQANotice notice = 4;
+
+    // The terminal frame with the bounded run's counts.
+    AnswerMemoQuestionDone done = 5;
+  }
+}
+
+// MemoCitation points at the exact source span an answer claim is grounded in.
+// Positions are zero-based Unicode code-point offsets into the memo's Markdown
+// content, and quote is the authoritative fragment text at those positions.
+message MemoCitation {
+  // The marker label the model emitted, e.g. "1" for the first offered fragment
+  // or "memo:12:0:48" for an explicit position reference.
+  string ref = 1;
+
+  // The memo's stable internal ID.
+  int32 memo_id = 2;
+
+  // The memo's public resource name, "memos/{memo UID}".
+  string memo = 3;
+
+  // Start offset (inclusive) in the memo content, in runes.
+  int32 start = 4;
+
+  // End offset (exclusive) in the memo content, in runes.
+  int32 end = 5;
+
+  // The exact source text of the cited span.
+  string quote = 6;
+}
+
+// CitationRejection explains why a model citation was not delivered.
+message CitationRejection {
+  // The reference text the model emitted.
+  string ref = 1;
+
+  // Machine-readable reason:
+  // "unknown_ref" — the reference does not match any offered fragment or memo;
+  // "access_revoked" — the referenced memo exists but the caller may not read it
+  // at validation time;
+  // "malformed_ref" — the reference could not be parsed.
+  string reason = 2;
+
+  // A short safe detail without memo content.
+  string detail = 3;
+}
+
+// MemoQANotice is a non-answer server message.
+message MemoQANotice {
+  // Machine-readable code, e.g. "CONTEXT_TRUNCATED" or "NO_RELEVANT_MEMOS".
+  string code = 1;
+
+  // A human-readable English explanation; clients may localize on code.
+  string message = 2;
+}
+
+// AnswerMemoQuestionDone is the terminal event.
+message AnswerMemoQuestionDone {
+  // Number of authorized Space memos scanned for relevance.
+  int32 candidate_memos = 1;
+
+  // Number of fragments offered to the model after windowing and budget packing.
+  int32 fragments = 2;
+
+  // True when the context budget cut ranked fragments.
+  bool truncated = 3;
+
+  // Number of citation markers the guard rejected.
+  int32 rejected_citations = 4;
 }

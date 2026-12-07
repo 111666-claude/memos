@@ -20,24 +20,31 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	MemoService_ListMemos_FullMethodName            = "/memos.api.MemoService/ListMemos"
-	MemoService_GetMemo_FullMethodName              = "/memos.api.MemoService/GetMemo"
-	MemoService_CreateMemo_FullMethodName           = "/memos.api.MemoService/CreateMemo"
-	MemoService_UpdateMemo_FullMethodName           = "/memos.api.MemoService/UpdateMemo"
-	MemoService_DeleteMemo_FullMethodName           = "/memos.api.MemoService/DeleteMemo"
-	MemoService_ListMemoAttachments_FullMethodName  = "/memos.api.MemoService/ListMemoAttachments"
-	MemoService_SetMemoAttachments_FullMethodName   = "/memos.api.MemoService/SetMemoAttachments"
-	MemoService_ListMemoRelations_FullMethodName    = "/memos.api.MemoService/ListMemoRelations"
-	MemoService_SetMemoRelations_FullMethodName     = "/memos.api.MemoService/SetMemoRelations"
-	MemoService_ListMemoReactions_FullMethodName    = "/memos.api.MemoService/ListMemoReactions"
-	MemoService_DeleteMemoReaction_FullMethodName   = "/memos.api.MemoService/DeleteMemoReaction"
-	MemoService_UpsertMemoReaction_FullMethodName   = "/memos.api.MemoService/UpsertMemoReaction"
-	MemoService_ListMemoShares_FullMethodName       = "/memos.api.MemoService/ListMemoShares"
-	MemoService_CreateMemoShare_FullMethodName      = "/memos.api.MemoService/CreateMemoShare"
-	MemoService_DeleteMemoShare_FullMethodName      = "/memos.api.MemoService/DeleteMemoShare"
-	MemoService_GetSharedMemo_FullMethodName        = "/memos.api.MemoService/GetSharedMemo"
-	MemoService_GetLinkMetadata_FullMethodName      = "/memos.api.MemoService/GetLinkMetadata"
-	MemoService_BatchGetLinkMetadata_FullMethodName = "/memos.api.MemoService/BatchGetLinkMetadata"
+	MemoService_ListMemos_FullMethodName                = "/memos.api.MemoService/ListMemos"
+	MemoService_GetMemo_FullMethodName                  = "/memos.api.MemoService/GetMemo"
+	MemoService_CreateMemo_FullMethodName               = "/memos.api.MemoService/CreateMemo"
+	MemoService_UpdateMemo_FullMethodName               = "/memos.api.MemoService/UpdateMemo"
+	MemoService_DeleteMemo_FullMethodName               = "/memos.api.MemoService/DeleteMemo"
+	MemoService_ListMemoAttachments_FullMethodName      = "/memos.api.MemoService/ListMemoAttachments"
+	MemoService_SetMemoAttachments_FullMethodName       = "/memos.api.MemoService/SetMemoAttachments"
+	MemoService_ListMemoRelations_FullMethodName        = "/memos.api.MemoService/ListMemoRelations"
+	MemoService_SetMemoRelations_FullMethodName         = "/memos.api.MemoService/SetMemoRelations"
+	MemoService_ListMemoReactions_FullMethodName        = "/memos.api.MemoService/ListMemoReactions"
+	MemoService_DeleteMemoReaction_FullMethodName       = "/memos.api.MemoService/DeleteMemoReaction"
+	MemoService_UpsertMemoReaction_FullMethodName       = "/memos.api.MemoService/UpsertMemoReaction"
+	MemoService_ListMemoActionCheckboxes_FullMethodName = "/memos.api.MemoService/ListMemoActionCheckboxes"
+	MemoService_CreateMemoActionItem_FullMethodName     = "/memos.api.MemoService/CreateMemoActionItem"
+	MemoService_ListMemoActionItems_FullMethodName      = "/memos.api.MemoService/ListMemoActionItems"
+	MemoService_GetMemoActionItem_FullMethodName        = "/memos.api.MemoService/GetMemoActionItem"
+	MemoService_UpdateMemoActionItem_FullMethodName     = "/memos.api.MemoService/UpdateMemoActionItem"
+	MemoService_DeleteMemoActionItem_FullMethodName     = "/memos.api.MemoService/DeleteMemoActionItem"
+	MemoService_ConfirmMemoActionItem_FullMethodName    = "/memos.api.MemoService/ConfirmMemoActionItem"
+	MemoService_ListMemoShares_FullMethodName           = "/memos.api.MemoService/ListMemoShares"
+	MemoService_CreateMemoShare_FullMethodName          = "/memos.api.MemoService/CreateMemoShare"
+	MemoService_DeleteMemoShare_FullMethodName          = "/memos.api.MemoService/DeleteMemoShare"
+	MemoService_GetSharedMemo_FullMethodName            = "/memos.api.MemoService/GetSharedMemo"
+	MemoService_GetLinkMetadata_FullMethodName          = "/memos.api.MemoService/GetLinkMetadata"
+	MemoService_BatchGetLinkMetadata_FullMethodName     = "/memos.api.MemoService/BatchGetLinkMetadata"
 )
 
 // MemoServiceClient is the client API for MemoService service.
@@ -89,6 +96,39 @@ type MemoServiceClient interface {
 	// UpsertMemoReaction adds or updates the authenticated user's reaction on a
 	// memo. Requires read access to the memo.
 	UpsertMemoReaction(ctx context.Context, in *UpsertMemoReactionRequest, opts ...grpc.CallOption) (*Reaction, error)
+	// ListMemoActionCheckboxes lists the Markdown task checkboxes currently in a
+	// Space memo, each with the stable anchor used to bind action items. The
+	// caller must be an active member of the memo's Space. Unassociated
+	// checkboxes are returned too, exactly as parsed from the current body.
+	ListMemoActionCheckboxes(ctx context.Context, in *ListMemoActionCheckboxesRequest, opts ...grpc.CallOption) (*ListMemoActionCheckboxesResponse, error)
+	// CreateMemoActionItem binds one checkbox of a Space memo to a Space member.
+	// The binding records the checkbox's content version and stable structural
+	// position. The assignee can then update completion independently of the memo
+	// body. Requires active Space membership, and the assignee must be an active
+	// member of the same Space.
+	CreateMemoActionItem(ctx context.Context, in *CreateMemoActionItemRequest, opts ...grpc.CallOption) (*MemoActionItem, error)
+	// ListMemoActionItems lists the action item associations of a Space memo.
+	// Each item carries its anchor resolution against the current body; links
+	// that can no longer be uniquely located are PENDING_CONFIRMATION. Requires
+	// active Space membership.
+	ListMemoActionItems(ctx context.Context, in *ListMemoActionItemsRequest, opts ...grpc.CallOption) (*ListMemoActionItemsResponse, error)
+	// GetMemoActionItem gets one action item association with its current
+	// resolution. Requires active Space membership.
+	GetMemoActionItem(ctx context.Context, in *GetMemoActionItemRequest, opts ...grpc.CallOption) (*MemoActionItem, error)
+	// UpdateMemoActionItem updates the completion state or assignee of an action
+	// item. Completion updates never rewrite the memo body, so concurrent edits
+	// to the memo cannot be overwritten. The assignee may update their own item;
+	// a Space administrator or instance administrator may update any item.
+	UpdateMemoActionItem(ctx context.Context, in *UpdateMemoActionItemRequest, opts ...grpc.CallOption) (*MemoActionItem, error)
+	// DeleteMemoActionItem removes the association without changing the Markdown
+	// checkbox. Allowed for the link creator, the assignee, a Space
+	// administrator, or an instance administrator.
+	DeleteMemoActionItem(ctx context.Context, in *DeleteMemoActionItemRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// ConfirmMemoActionItem re-binds a pending association to an explicitly
+	// chosen current checkbox after a rearrangement made its location ambiguous.
+	// The server validates the selector against the current body and never
+	// guesses a same-named checkbox.
+	ConfirmMemoActionItem(ctx context.Context, in *ConfirmMemoActionItemRequest, opts ...grpc.CallOption) (*MemoActionItem, error)
 	// ListMemoShares lists all share links for a memo. Requires the memo creator
 	// or an instance administrator.
 	ListMemoShares(ctx context.Context, in *ListMemoSharesRequest, opts ...grpc.CallOption) (*ListMemoSharesResponse, error)
@@ -236,6 +276,76 @@ func (c *memoServiceClient) UpsertMemoReaction(ctx context.Context, in *UpsertMe
 	return out, nil
 }
 
+func (c *memoServiceClient) ListMemoActionCheckboxes(ctx context.Context, in *ListMemoActionCheckboxesRequest, opts ...grpc.CallOption) (*ListMemoActionCheckboxesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListMemoActionCheckboxesResponse)
+	err := c.cc.Invoke(ctx, MemoService_ListMemoActionCheckboxes_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoServiceClient) CreateMemoActionItem(ctx context.Context, in *CreateMemoActionItemRequest, opts ...grpc.CallOption) (*MemoActionItem, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MemoActionItem)
+	err := c.cc.Invoke(ctx, MemoService_CreateMemoActionItem_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoServiceClient) ListMemoActionItems(ctx context.Context, in *ListMemoActionItemsRequest, opts ...grpc.CallOption) (*ListMemoActionItemsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListMemoActionItemsResponse)
+	err := c.cc.Invoke(ctx, MemoService_ListMemoActionItems_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoServiceClient) GetMemoActionItem(ctx context.Context, in *GetMemoActionItemRequest, opts ...grpc.CallOption) (*MemoActionItem, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MemoActionItem)
+	err := c.cc.Invoke(ctx, MemoService_GetMemoActionItem_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoServiceClient) UpdateMemoActionItem(ctx context.Context, in *UpdateMemoActionItemRequest, opts ...grpc.CallOption) (*MemoActionItem, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MemoActionItem)
+	err := c.cc.Invoke(ctx, MemoService_UpdateMemoActionItem_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoServiceClient) DeleteMemoActionItem(ctx context.Context, in *DeleteMemoActionItemRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, MemoService_DeleteMemoActionItem_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memoServiceClient) ConfirmMemoActionItem(ctx context.Context, in *ConfirmMemoActionItemRequest, opts ...grpc.CallOption) (*MemoActionItem, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MemoActionItem)
+	err := c.cc.Invoke(ctx, MemoService_ConfirmMemoActionItem_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *memoServiceClient) ListMemoShares(ctx context.Context, in *ListMemoSharesRequest, opts ...grpc.CallOption) (*ListMemoSharesResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListMemoSharesResponse)
@@ -345,6 +455,39 @@ type MemoServiceServer interface {
 	// UpsertMemoReaction adds or updates the authenticated user's reaction on a
 	// memo. Requires read access to the memo.
 	UpsertMemoReaction(context.Context, *UpsertMemoReactionRequest) (*Reaction, error)
+	// ListMemoActionCheckboxes lists the Markdown task checkboxes currently in a
+	// Space memo, each with the stable anchor used to bind action items. The
+	// caller must be an active member of the memo's Space. Unassociated
+	// checkboxes are returned too, exactly as parsed from the current body.
+	ListMemoActionCheckboxes(context.Context, *ListMemoActionCheckboxesRequest) (*ListMemoActionCheckboxesResponse, error)
+	// CreateMemoActionItem binds one checkbox of a Space memo to a Space member.
+	// The binding records the checkbox's content version and stable structural
+	// position. The assignee can then update completion independently of the memo
+	// body. Requires active Space membership, and the assignee must be an active
+	// member of the same Space.
+	CreateMemoActionItem(context.Context, *CreateMemoActionItemRequest) (*MemoActionItem, error)
+	// ListMemoActionItems lists the action item associations of a Space memo.
+	// Each item carries its anchor resolution against the current body; links
+	// that can no longer be uniquely located are PENDING_CONFIRMATION. Requires
+	// active Space membership.
+	ListMemoActionItems(context.Context, *ListMemoActionItemsRequest) (*ListMemoActionItemsResponse, error)
+	// GetMemoActionItem gets one action item association with its current
+	// resolution. Requires active Space membership.
+	GetMemoActionItem(context.Context, *GetMemoActionItemRequest) (*MemoActionItem, error)
+	// UpdateMemoActionItem updates the completion state or assignee of an action
+	// item. Completion updates never rewrite the memo body, so concurrent edits
+	// to the memo cannot be overwritten. The assignee may update their own item;
+	// a Space administrator or instance administrator may update any item.
+	UpdateMemoActionItem(context.Context, *UpdateMemoActionItemRequest) (*MemoActionItem, error)
+	// DeleteMemoActionItem removes the association without changing the Markdown
+	// checkbox. Allowed for the link creator, the assignee, a Space
+	// administrator, or an instance administrator.
+	DeleteMemoActionItem(context.Context, *DeleteMemoActionItemRequest) (*emptypb.Empty, error)
+	// ConfirmMemoActionItem re-binds a pending association to an explicitly
+	// chosen current checkbox after a rearrangement made its location ambiguous.
+	// The server validates the selector against the current body and never
+	// guesses a same-named checkbox.
+	ConfirmMemoActionItem(context.Context, *ConfirmMemoActionItemRequest) (*MemoActionItem, error)
 	// ListMemoShares lists all share links for a memo. Requires the memo creator
 	// or an instance administrator.
 	ListMemoShares(context.Context, *ListMemoSharesRequest) (*ListMemoSharesResponse, error)
@@ -407,6 +550,27 @@ func (UnimplementedMemoServiceServer) DeleteMemoReaction(context.Context, *Delet
 }
 func (UnimplementedMemoServiceServer) UpsertMemoReaction(context.Context, *UpsertMemoReactionRequest) (*Reaction, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpsertMemoReaction not implemented")
+}
+func (UnimplementedMemoServiceServer) ListMemoActionCheckboxes(context.Context, *ListMemoActionCheckboxesRequest) (*ListMemoActionCheckboxesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListMemoActionCheckboxes not implemented")
+}
+func (UnimplementedMemoServiceServer) CreateMemoActionItem(context.Context, *CreateMemoActionItemRequest) (*MemoActionItem, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateMemoActionItem not implemented")
+}
+func (UnimplementedMemoServiceServer) ListMemoActionItems(context.Context, *ListMemoActionItemsRequest) (*ListMemoActionItemsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListMemoActionItems not implemented")
+}
+func (UnimplementedMemoServiceServer) GetMemoActionItem(context.Context, *GetMemoActionItemRequest) (*MemoActionItem, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetMemoActionItem not implemented")
+}
+func (UnimplementedMemoServiceServer) UpdateMemoActionItem(context.Context, *UpdateMemoActionItemRequest) (*MemoActionItem, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateMemoActionItem not implemented")
+}
+func (UnimplementedMemoServiceServer) DeleteMemoActionItem(context.Context, *DeleteMemoActionItemRequest) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteMemoActionItem not implemented")
+}
+func (UnimplementedMemoServiceServer) ConfirmMemoActionItem(context.Context, *ConfirmMemoActionItemRequest) (*MemoActionItem, error) {
+	return nil, status.Error(codes.Unimplemented, "method ConfirmMemoActionItem not implemented")
 }
 func (UnimplementedMemoServiceServer) ListMemoShares(context.Context, *ListMemoSharesRequest) (*ListMemoSharesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListMemoShares not implemented")
@@ -663,6 +827,132 @@ func _MemoService_UpsertMemoReaction_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MemoService_ListMemoActionCheckboxes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListMemoActionCheckboxesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoServiceServer).ListMemoActionCheckboxes(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoService_ListMemoActionCheckboxes_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoServiceServer).ListMemoActionCheckboxes(ctx, req.(*ListMemoActionCheckboxesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoService_CreateMemoActionItem_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateMemoActionItemRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoServiceServer).CreateMemoActionItem(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoService_CreateMemoActionItem_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoServiceServer).CreateMemoActionItem(ctx, req.(*CreateMemoActionItemRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoService_ListMemoActionItems_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListMemoActionItemsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoServiceServer).ListMemoActionItems(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoService_ListMemoActionItems_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoServiceServer).ListMemoActionItems(ctx, req.(*ListMemoActionItemsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoService_GetMemoActionItem_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetMemoActionItemRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoServiceServer).GetMemoActionItem(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoService_GetMemoActionItem_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoServiceServer).GetMemoActionItem(ctx, req.(*GetMemoActionItemRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoService_UpdateMemoActionItem_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateMemoActionItemRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoServiceServer).UpdateMemoActionItem(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoService_UpdateMemoActionItem_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoServiceServer).UpdateMemoActionItem(ctx, req.(*UpdateMemoActionItemRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoService_DeleteMemoActionItem_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteMemoActionItemRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoServiceServer).DeleteMemoActionItem(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoService_DeleteMemoActionItem_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoServiceServer).DeleteMemoActionItem(ctx, req.(*DeleteMemoActionItemRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemoService_ConfirmMemoActionItem_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ConfirmMemoActionItemRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemoServiceServer).ConfirmMemoActionItem(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemoService_ConfirmMemoActionItem_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemoServiceServer).ConfirmMemoActionItem(ctx, req.(*ConfirmMemoActionItemRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _MemoService_ListMemoShares_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListMemoSharesRequest)
 	if err := dec(in); err != nil {
@@ -825,6 +1115,34 @@ var MemoService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpsertMemoReaction",
 			Handler:    _MemoService_UpsertMemoReaction_Handler,
+		},
+		{
+			MethodName: "ListMemoActionCheckboxes",
+			Handler:    _MemoService_ListMemoActionCheckboxes_Handler,
+		},
+		{
+			MethodName: "CreateMemoActionItem",
+			Handler:    _MemoService_CreateMemoActionItem_Handler,
+		},
+		{
+			MethodName: "ListMemoActionItems",
+			Handler:    _MemoService_ListMemoActionItems_Handler,
+		},
+		{
+			MethodName: "GetMemoActionItem",
+			Handler:    _MemoService_GetMemoActionItem_Handler,
+		},
+		{
+			MethodName: "UpdateMemoActionItem",
+			Handler:    _MemoService_UpdateMemoActionItem_Handler,
+		},
+		{
+			MethodName: "DeleteMemoActionItem",
+			Handler:    _MemoService_DeleteMemoActionItem_Handler,
+		},
+		{
+			MethodName: "ConfirmMemoActionItem",
+			Handler:    _MemoService_ConfirmMemoActionItem_Handler,
 		},
 		{
 			MethodName: "ListMemoShares",

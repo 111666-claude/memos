@@ -24,6 +24,7 @@ const (
 	MemoShareNamePrefix        = "shares/"
 	AttachmentNamePrefix       = "attachments/"
 	ReactionNamePrefix         = "reactions/"
+	ActionItemNamePrefix       = "actionItems/"
 	InboxNamePrefix            = "inboxes/"
 	IdentityProviderNamePrefix = identityprovider.NamePrefix
 	WebhookNamePrefix          = "webhooks/"
@@ -151,6 +152,24 @@ func ExtractMemoReactionIDFromName(name string) (string, int32, error) {
 		return "", 0, errors.Errorf("invalid reaction ID %q", tokens[1])
 	}
 	return memoUID, reactionID, nil
+}
+
+// ExtractMemoActionItemNameFromName returns the memo UID and action item UID
+// from a resource name.
+// e.g., "memos/abc/actionItems/xyz" -> ("abc", "xyz").
+func ExtractMemoActionItemNameFromName(name string) (string, string, error) {
+	tokens, err := GetNameParentTokens(name, MemoNamePrefix, ActionItemNamePrefix)
+	if err != nil {
+		return "", "", err
+	}
+	if tokens[1] == "" {
+		return "", "", errors.Errorf("invalid action item name %q", name)
+	}
+	return tokens[0], tokens[1], nil
+}
+
+func buildActionItemName(memoUID, actionItemUID string) string {
+	return buildMemoName(memoUID) + "/" + ActionItemNamePrefix + actionItemUID
 }
 
 // ExtractInboxIDFromName returns the inbox ID from a resource name.

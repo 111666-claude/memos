@@ -65,6 +65,27 @@ const (
 	// MemoServiceUpsertMemoReactionProcedure is the fully-qualified name of the MemoService's
 	// UpsertMemoReaction RPC.
 	MemoServiceUpsertMemoReactionProcedure = "/memos.api.MemoService/UpsertMemoReaction"
+	// MemoServiceListMemoActionCheckboxesProcedure is the fully-qualified name of the MemoService's
+	// ListMemoActionCheckboxes RPC.
+	MemoServiceListMemoActionCheckboxesProcedure = "/memos.api.MemoService/ListMemoActionCheckboxes"
+	// MemoServiceCreateMemoActionItemProcedure is the fully-qualified name of the MemoService's
+	// CreateMemoActionItem RPC.
+	MemoServiceCreateMemoActionItemProcedure = "/memos.api.MemoService/CreateMemoActionItem"
+	// MemoServiceListMemoActionItemsProcedure is the fully-qualified name of the MemoService's
+	// ListMemoActionItems RPC.
+	MemoServiceListMemoActionItemsProcedure = "/memos.api.MemoService/ListMemoActionItems"
+	// MemoServiceGetMemoActionItemProcedure is the fully-qualified name of the MemoService's
+	// GetMemoActionItem RPC.
+	MemoServiceGetMemoActionItemProcedure = "/memos.api.MemoService/GetMemoActionItem"
+	// MemoServiceUpdateMemoActionItemProcedure is the fully-qualified name of the MemoService's
+	// UpdateMemoActionItem RPC.
+	MemoServiceUpdateMemoActionItemProcedure = "/memos.api.MemoService/UpdateMemoActionItem"
+	// MemoServiceDeleteMemoActionItemProcedure is the fully-qualified name of the MemoService's
+	// DeleteMemoActionItem RPC.
+	MemoServiceDeleteMemoActionItemProcedure = "/memos.api.MemoService/DeleteMemoActionItem"
+	// MemoServiceConfirmMemoActionItemProcedure is the fully-qualified name of the MemoService's
+	// ConfirmMemoActionItem RPC.
+	MemoServiceConfirmMemoActionItemProcedure = "/memos.api.MemoService/ConfirmMemoActionItem"
 	// MemoServiceListMemoSharesProcedure is the fully-qualified name of the MemoService's
 	// ListMemoShares RPC.
 	MemoServiceListMemoSharesProcedure = "/memos.api.MemoService/ListMemoShares"
@@ -129,6 +150,39 @@ type MemoServiceClient interface {
 	// UpsertMemoReaction adds or updates the authenticated user's reaction on a
 	// memo. Requires read access to the memo.
 	UpsertMemoReaction(context.Context, *connect.Request[api.UpsertMemoReactionRequest]) (*connect.Response[api.Reaction], error)
+	// ListMemoActionCheckboxes lists the Markdown task checkboxes currently in a
+	// Space memo, each with the stable anchor used to bind action items. The
+	// caller must be an active member of the memo's Space. Unassociated
+	// checkboxes are returned too, exactly as parsed from the current body.
+	ListMemoActionCheckboxes(context.Context, *connect.Request[api.ListMemoActionCheckboxesRequest]) (*connect.Response[api.ListMemoActionCheckboxesResponse], error)
+	// CreateMemoActionItem binds one checkbox of a Space memo to a Space member.
+	// The binding records the checkbox's content version and stable structural
+	// position. The assignee can then update completion independently of the memo
+	// body. Requires active Space membership, and the assignee must be an active
+	// member of the same Space.
+	CreateMemoActionItem(context.Context, *connect.Request[api.CreateMemoActionItemRequest]) (*connect.Response[api.MemoActionItem], error)
+	// ListMemoActionItems lists the action item associations of a Space memo.
+	// Each item carries its anchor resolution against the current body; links
+	// that can no longer be uniquely located are PENDING_CONFIRMATION. Requires
+	// active Space membership.
+	ListMemoActionItems(context.Context, *connect.Request[api.ListMemoActionItemsRequest]) (*connect.Response[api.ListMemoActionItemsResponse], error)
+	// GetMemoActionItem gets one action item association with its current
+	// resolution. Requires active Space membership.
+	GetMemoActionItem(context.Context, *connect.Request[api.GetMemoActionItemRequest]) (*connect.Response[api.MemoActionItem], error)
+	// UpdateMemoActionItem updates the completion state or assignee of an action
+	// item. Completion updates never rewrite the memo body, so concurrent edits
+	// to the memo cannot be overwritten. The assignee may update their own item;
+	// a Space administrator or instance administrator may update any item.
+	UpdateMemoActionItem(context.Context, *connect.Request[api.UpdateMemoActionItemRequest]) (*connect.Response[api.MemoActionItem], error)
+	// DeleteMemoActionItem removes the association without changing the Markdown
+	// checkbox. Allowed for the link creator, the assignee, a Space
+	// administrator, or an instance administrator.
+	DeleteMemoActionItem(context.Context, *connect.Request[api.DeleteMemoActionItemRequest]) (*connect.Response[emptypb.Empty], error)
+	// ConfirmMemoActionItem re-binds a pending association to an explicitly
+	// chosen current checkbox after a rearrangement made its location ambiguous.
+	// The server validates the selector against the current body and never
+	// guesses a same-named checkbox.
+	ConfirmMemoActionItem(context.Context, *connect.Request[api.ConfirmMemoActionItemRequest]) (*connect.Response[api.MemoActionItem], error)
 	// ListMemoShares lists all share links for a memo. Requires the memo creator
 	// or an instance administrator.
 	ListMemoShares(context.Context, *connect.Request[api.ListMemoSharesRequest]) (*connect.Response[api.ListMemoSharesResponse], error)
@@ -231,6 +285,48 @@ func NewMemoServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithSchema(memoServiceMethods.ByName("UpsertMemoReaction")),
 			connect.WithClientOptions(opts...),
 		),
+		listMemoActionCheckboxes: connect.NewClient[api.ListMemoActionCheckboxesRequest, api.ListMemoActionCheckboxesResponse](
+			httpClient,
+			baseURL+MemoServiceListMemoActionCheckboxesProcedure,
+			connect.WithSchema(memoServiceMethods.ByName("ListMemoActionCheckboxes")),
+			connect.WithClientOptions(opts...),
+		),
+		createMemoActionItem: connect.NewClient[api.CreateMemoActionItemRequest, api.MemoActionItem](
+			httpClient,
+			baseURL+MemoServiceCreateMemoActionItemProcedure,
+			connect.WithSchema(memoServiceMethods.ByName("CreateMemoActionItem")),
+			connect.WithClientOptions(opts...),
+		),
+		listMemoActionItems: connect.NewClient[api.ListMemoActionItemsRequest, api.ListMemoActionItemsResponse](
+			httpClient,
+			baseURL+MemoServiceListMemoActionItemsProcedure,
+			connect.WithSchema(memoServiceMethods.ByName("ListMemoActionItems")),
+			connect.WithClientOptions(opts...),
+		),
+		getMemoActionItem: connect.NewClient[api.GetMemoActionItemRequest, api.MemoActionItem](
+			httpClient,
+			baseURL+MemoServiceGetMemoActionItemProcedure,
+			connect.WithSchema(memoServiceMethods.ByName("GetMemoActionItem")),
+			connect.WithClientOptions(opts...),
+		),
+		updateMemoActionItem: connect.NewClient[api.UpdateMemoActionItemRequest, api.MemoActionItem](
+			httpClient,
+			baseURL+MemoServiceUpdateMemoActionItemProcedure,
+			connect.WithSchema(memoServiceMethods.ByName("UpdateMemoActionItem")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteMemoActionItem: connect.NewClient[api.DeleteMemoActionItemRequest, emptypb.Empty](
+			httpClient,
+			baseURL+MemoServiceDeleteMemoActionItemProcedure,
+			connect.WithSchema(memoServiceMethods.ByName("DeleteMemoActionItem")),
+			connect.WithClientOptions(opts...),
+		),
+		confirmMemoActionItem: connect.NewClient[api.ConfirmMemoActionItemRequest, api.MemoActionItem](
+			httpClient,
+			baseURL+MemoServiceConfirmMemoActionItemProcedure,
+			connect.WithSchema(memoServiceMethods.ByName("ConfirmMemoActionItem")),
+			connect.WithClientOptions(opts...),
+		),
 		listMemoShares: connect.NewClient[api.ListMemoSharesRequest, api.ListMemoSharesResponse](
 			httpClient,
 			baseURL+MemoServiceListMemoSharesProcedure,
@@ -272,24 +368,31 @@ func NewMemoServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 
 // memoServiceClient implements MemoServiceClient.
 type memoServiceClient struct {
-	listMemos            *connect.Client[api.ListMemosRequest, api.ListMemosResponse]
-	getMemo              *connect.Client[api.GetMemoRequest, api.Memo]
-	createMemo           *connect.Client[api.CreateMemoRequest, api.Memo]
-	updateMemo           *connect.Client[api.UpdateMemoRequest, api.Memo]
-	deleteMemo           *connect.Client[api.DeleteMemoRequest, emptypb.Empty]
-	listMemoAttachments  *connect.Client[api.ListMemoAttachmentsRequest, api.ListMemoAttachmentsResponse]
-	setMemoAttachments   *connect.Client[api.SetMemoAttachmentsRequest, emptypb.Empty]
-	listMemoRelations    *connect.Client[api.ListMemoRelationsRequest, api.ListMemoRelationsResponse]
-	setMemoRelations     *connect.Client[api.SetMemoRelationsRequest, emptypb.Empty]
-	listMemoReactions    *connect.Client[api.ListMemoReactionsRequest, api.ListMemoReactionsResponse]
-	deleteMemoReaction   *connect.Client[api.DeleteMemoReactionRequest, emptypb.Empty]
-	upsertMemoReaction   *connect.Client[api.UpsertMemoReactionRequest, api.Reaction]
-	listMemoShares       *connect.Client[api.ListMemoSharesRequest, api.ListMemoSharesResponse]
-	createMemoShare      *connect.Client[api.CreateMemoShareRequest, api.MemoShare]
-	deleteMemoShare      *connect.Client[api.DeleteMemoShareRequest, emptypb.Empty]
-	getSharedMemo        *connect.Client[api.GetSharedMemoRequest, api.Memo]
-	getLinkMetadata      *connect.Client[api.GetLinkMetadataRequest, api.LinkMetadata]
-	batchGetLinkMetadata *connect.Client[api.BatchGetLinkMetadataRequest, api.BatchGetLinkMetadataResponse]
+	listMemos                *connect.Client[api.ListMemosRequest, api.ListMemosResponse]
+	getMemo                  *connect.Client[api.GetMemoRequest, api.Memo]
+	createMemo               *connect.Client[api.CreateMemoRequest, api.Memo]
+	updateMemo               *connect.Client[api.UpdateMemoRequest, api.Memo]
+	deleteMemo               *connect.Client[api.DeleteMemoRequest, emptypb.Empty]
+	listMemoAttachments      *connect.Client[api.ListMemoAttachmentsRequest, api.ListMemoAttachmentsResponse]
+	setMemoAttachments       *connect.Client[api.SetMemoAttachmentsRequest, emptypb.Empty]
+	listMemoRelations        *connect.Client[api.ListMemoRelationsRequest, api.ListMemoRelationsResponse]
+	setMemoRelations         *connect.Client[api.SetMemoRelationsRequest, emptypb.Empty]
+	listMemoReactions        *connect.Client[api.ListMemoReactionsRequest, api.ListMemoReactionsResponse]
+	deleteMemoReaction       *connect.Client[api.DeleteMemoReactionRequest, emptypb.Empty]
+	upsertMemoReaction       *connect.Client[api.UpsertMemoReactionRequest, api.Reaction]
+	listMemoActionCheckboxes *connect.Client[api.ListMemoActionCheckboxesRequest, api.ListMemoActionCheckboxesResponse]
+	createMemoActionItem     *connect.Client[api.CreateMemoActionItemRequest, api.MemoActionItem]
+	listMemoActionItems      *connect.Client[api.ListMemoActionItemsRequest, api.ListMemoActionItemsResponse]
+	getMemoActionItem        *connect.Client[api.GetMemoActionItemRequest, api.MemoActionItem]
+	updateMemoActionItem     *connect.Client[api.UpdateMemoActionItemRequest, api.MemoActionItem]
+	deleteMemoActionItem     *connect.Client[api.DeleteMemoActionItemRequest, emptypb.Empty]
+	confirmMemoActionItem    *connect.Client[api.ConfirmMemoActionItemRequest, api.MemoActionItem]
+	listMemoShares           *connect.Client[api.ListMemoSharesRequest, api.ListMemoSharesResponse]
+	createMemoShare          *connect.Client[api.CreateMemoShareRequest, api.MemoShare]
+	deleteMemoShare          *connect.Client[api.DeleteMemoShareRequest, emptypb.Empty]
+	getSharedMemo            *connect.Client[api.GetSharedMemoRequest, api.Memo]
+	getLinkMetadata          *connect.Client[api.GetLinkMetadataRequest, api.LinkMetadata]
+	batchGetLinkMetadata     *connect.Client[api.BatchGetLinkMetadataRequest, api.BatchGetLinkMetadataResponse]
 }
 
 // ListMemos calls memos.api.MemoService.ListMemos.
@@ -350,6 +453,41 @@ func (c *memoServiceClient) DeleteMemoReaction(ctx context.Context, req *connect
 // UpsertMemoReaction calls memos.api.MemoService.UpsertMemoReaction.
 func (c *memoServiceClient) UpsertMemoReaction(ctx context.Context, req *connect.Request[api.UpsertMemoReactionRequest]) (*connect.Response[api.Reaction], error) {
 	return c.upsertMemoReaction.CallUnary(ctx, req)
+}
+
+// ListMemoActionCheckboxes calls memos.api.MemoService.ListMemoActionCheckboxes.
+func (c *memoServiceClient) ListMemoActionCheckboxes(ctx context.Context, req *connect.Request[api.ListMemoActionCheckboxesRequest]) (*connect.Response[api.ListMemoActionCheckboxesResponse], error) {
+	return c.listMemoActionCheckboxes.CallUnary(ctx, req)
+}
+
+// CreateMemoActionItem calls memos.api.MemoService.CreateMemoActionItem.
+func (c *memoServiceClient) CreateMemoActionItem(ctx context.Context, req *connect.Request[api.CreateMemoActionItemRequest]) (*connect.Response[api.MemoActionItem], error) {
+	return c.createMemoActionItem.CallUnary(ctx, req)
+}
+
+// ListMemoActionItems calls memos.api.MemoService.ListMemoActionItems.
+func (c *memoServiceClient) ListMemoActionItems(ctx context.Context, req *connect.Request[api.ListMemoActionItemsRequest]) (*connect.Response[api.ListMemoActionItemsResponse], error) {
+	return c.listMemoActionItems.CallUnary(ctx, req)
+}
+
+// GetMemoActionItem calls memos.api.MemoService.GetMemoActionItem.
+func (c *memoServiceClient) GetMemoActionItem(ctx context.Context, req *connect.Request[api.GetMemoActionItemRequest]) (*connect.Response[api.MemoActionItem], error) {
+	return c.getMemoActionItem.CallUnary(ctx, req)
+}
+
+// UpdateMemoActionItem calls memos.api.MemoService.UpdateMemoActionItem.
+func (c *memoServiceClient) UpdateMemoActionItem(ctx context.Context, req *connect.Request[api.UpdateMemoActionItemRequest]) (*connect.Response[api.MemoActionItem], error) {
+	return c.updateMemoActionItem.CallUnary(ctx, req)
+}
+
+// DeleteMemoActionItem calls memos.api.MemoService.DeleteMemoActionItem.
+func (c *memoServiceClient) DeleteMemoActionItem(ctx context.Context, req *connect.Request[api.DeleteMemoActionItemRequest]) (*connect.Response[emptypb.Empty], error) {
+	return c.deleteMemoActionItem.CallUnary(ctx, req)
+}
+
+// ConfirmMemoActionItem calls memos.api.MemoService.ConfirmMemoActionItem.
+func (c *memoServiceClient) ConfirmMemoActionItem(ctx context.Context, req *connect.Request[api.ConfirmMemoActionItemRequest]) (*connect.Response[api.MemoActionItem], error) {
+	return c.confirmMemoActionItem.CallUnary(ctx, req)
 }
 
 // ListMemoShares calls memos.api.MemoService.ListMemoShares.
@@ -426,6 +564,39 @@ type MemoServiceHandler interface {
 	// UpsertMemoReaction adds or updates the authenticated user's reaction on a
 	// memo. Requires read access to the memo.
 	UpsertMemoReaction(context.Context, *connect.Request[api.UpsertMemoReactionRequest]) (*connect.Response[api.Reaction], error)
+	// ListMemoActionCheckboxes lists the Markdown task checkboxes currently in a
+	// Space memo, each with the stable anchor used to bind action items. The
+	// caller must be an active member of the memo's Space. Unassociated
+	// checkboxes are returned too, exactly as parsed from the current body.
+	ListMemoActionCheckboxes(context.Context, *connect.Request[api.ListMemoActionCheckboxesRequest]) (*connect.Response[api.ListMemoActionCheckboxesResponse], error)
+	// CreateMemoActionItem binds one checkbox of a Space memo to a Space member.
+	// The binding records the checkbox's content version and stable structural
+	// position. The assignee can then update completion independently of the memo
+	// body. Requires active Space membership, and the assignee must be an active
+	// member of the same Space.
+	CreateMemoActionItem(context.Context, *connect.Request[api.CreateMemoActionItemRequest]) (*connect.Response[api.MemoActionItem], error)
+	// ListMemoActionItems lists the action item associations of a Space memo.
+	// Each item carries its anchor resolution against the current body; links
+	// that can no longer be uniquely located are PENDING_CONFIRMATION. Requires
+	// active Space membership.
+	ListMemoActionItems(context.Context, *connect.Request[api.ListMemoActionItemsRequest]) (*connect.Response[api.ListMemoActionItemsResponse], error)
+	// GetMemoActionItem gets one action item association with its current
+	// resolution. Requires active Space membership.
+	GetMemoActionItem(context.Context, *connect.Request[api.GetMemoActionItemRequest]) (*connect.Response[api.MemoActionItem], error)
+	// UpdateMemoActionItem updates the completion state or assignee of an action
+	// item. Completion updates never rewrite the memo body, so concurrent edits
+	// to the memo cannot be overwritten. The assignee may update their own item;
+	// a Space administrator or instance administrator may update any item.
+	UpdateMemoActionItem(context.Context, *connect.Request[api.UpdateMemoActionItemRequest]) (*connect.Response[api.MemoActionItem], error)
+	// DeleteMemoActionItem removes the association without changing the Markdown
+	// checkbox. Allowed for the link creator, the assignee, a Space
+	// administrator, or an instance administrator.
+	DeleteMemoActionItem(context.Context, *connect.Request[api.DeleteMemoActionItemRequest]) (*connect.Response[emptypb.Empty], error)
+	// ConfirmMemoActionItem re-binds a pending association to an explicitly
+	// chosen current checkbox after a rearrangement made its location ambiguous.
+	// The server validates the selector against the current body and never
+	// guesses a same-named checkbox.
+	ConfirmMemoActionItem(context.Context, *connect.Request[api.ConfirmMemoActionItemRequest]) (*connect.Response[api.MemoActionItem], error)
 	// ListMemoShares lists all share links for a memo. Requires the memo creator
 	// or an instance administrator.
 	ListMemoShares(context.Context, *connect.Request[api.ListMemoSharesRequest]) (*connect.Response[api.ListMemoSharesResponse], error)
@@ -524,6 +695,48 @@ func NewMemoServiceHandler(svc MemoServiceHandler, opts ...connect.HandlerOption
 		connect.WithSchema(memoServiceMethods.ByName("UpsertMemoReaction")),
 		connect.WithHandlerOptions(opts...),
 	)
+	memoServiceListMemoActionCheckboxesHandler := connect.NewUnaryHandler(
+		MemoServiceListMemoActionCheckboxesProcedure,
+		svc.ListMemoActionCheckboxes,
+		connect.WithSchema(memoServiceMethods.ByName("ListMemoActionCheckboxes")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoServiceCreateMemoActionItemHandler := connect.NewUnaryHandler(
+		MemoServiceCreateMemoActionItemProcedure,
+		svc.CreateMemoActionItem,
+		connect.WithSchema(memoServiceMethods.ByName("CreateMemoActionItem")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoServiceListMemoActionItemsHandler := connect.NewUnaryHandler(
+		MemoServiceListMemoActionItemsProcedure,
+		svc.ListMemoActionItems,
+		connect.WithSchema(memoServiceMethods.ByName("ListMemoActionItems")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoServiceGetMemoActionItemHandler := connect.NewUnaryHandler(
+		MemoServiceGetMemoActionItemProcedure,
+		svc.GetMemoActionItem,
+		connect.WithSchema(memoServiceMethods.ByName("GetMemoActionItem")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoServiceUpdateMemoActionItemHandler := connect.NewUnaryHandler(
+		MemoServiceUpdateMemoActionItemProcedure,
+		svc.UpdateMemoActionItem,
+		connect.WithSchema(memoServiceMethods.ByName("UpdateMemoActionItem")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoServiceDeleteMemoActionItemHandler := connect.NewUnaryHandler(
+		MemoServiceDeleteMemoActionItemProcedure,
+		svc.DeleteMemoActionItem,
+		connect.WithSchema(memoServiceMethods.ByName("DeleteMemoActionItem")),
+		connect.WithHandlerOptions(opts...),
+	)
+	memoServiceConfirmMemoActionItemHandler := connect.NewUnaryHandler(
+		MemoServiceConfirmMemoActionItemProcedure,
+		svc.ConfirmMemoActionItem,
+		connect.WithSchema(memoServiceMethods.ByName("ConfirmMemoActionItem")),
+		connect.WithHandlerOptions(opts...),
+	)
 	memoServiceListMemoSharesHandler := connect.NewUnaryHandler(
 		MemoServiceListMemoSharesProcedure,
 		svc.ListMemoShares,
@@ -586,6 +799,20 @@ func NewMemoServiceHandler(svc MemoServiceHandler, opts ...connect.HandlerOption
 			memoServiceDeleteMemoReactionHandler.ServeHTTP(w, r)
 		case MemoServiceUpsertMemoReactionProcedure:
 			memoServiceUpsertMemoReactionHandler.ServeHTTP(w, r)
+		case MemoServiceListMemoActionCheckboxesProcedure:
+			memoServiceListMemoActionCheckboxesHandler.ServeHTTP(w, r)
+		case MemoServiceCreateMemoActionItemProcedure:
+			memoServiceCreateMemoActionItemHandler.ServeHTTP(w, r)
+		case MemoServiceListMemoActionItemsProcedure:
+			memoServiceListMemoActionItemsHandler.ServeHTTP(w, r)
+		case MemoServiceGetMemoActionItemProcedure:
+			memoServiceGetMemoActionItemHandler.ServeHTTP(w, r)
+		case MemoServiceUpdateMemoActionItemProcedure:
+			memoServiceUpdateMemoActionItemHandler.ServeHTTP(w, r)
+		case MemoServiceDeleteMemoActionItemProcedure:
+			memoServiceDeleteMemoActionItemHandler.ServeHTTP(w, r)
+		case MemoServiceConfirmMemoActionItemProcedure:
+			memoServiceConfirmMemoActionItemHandler.ServeHTTP(w, r)
 		case MemoServiceListMemoSharesProcedure:
 			memoServiceListMemoSharesHandler.ServeHTTP(w, r)
 		case MemoServiceCreateMemoShareProcedure:
@@ -653,6 +880,34 @@ func (UnimplementedMemoServiceHandler) DeleteMemoReaction(context.Context, *conn
 
 func (UnimplementedMemoServiceHandler) UpsertMemoReaction(context.Context, *connect.Request[api.UpsertMemoReactionRequest]) (*connect.Response[api.Reaction], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoService.UpsertMemoReaction is not implemented"))
+}
+
+func (UnimplementedMemoServiceHandler) ListMemoActionCheckboxes(context.Context, *connect.Request[api.ListMemoActionCheckboxesRequest]) (*connect.Response[api.ListMemoActionCheckboxesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoService.ListMemoActionCheckboxes is not implemented"))
+}
+
+func (UnimplementedMemoServiceHandler) CreateMemoActionItem(context.Context, *connect.Request[api.CreateMemoActionItemRequest]) (*connect.Response[api.MemoActionItem], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoService.CreateMemoActionItem is not implemented"))
+}
+
+func (UnimplementedMemoServiceHandler) ListMemoActionItems(context.Context, *connect.Request[api.ListMemoActionItemsRequest]) (*connect.Response[api.ListMemoActionItemsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoService.ListMemoActionItems is not implemented"))
+}
+
+func (UnimplementedMemoServiceHandler) GetMemoActionItem(context.Context, *connect.Request[api.GetMemoActionItemRequest]) (*connect.Response[api.MemoActionItem], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoService.GetMemoActionItem is not implemented"))
+}
+
+func (UnimplementedMemoServiceHandler) UpdateMemoActionItem(context.Context, *connect.Request[api.UpdateMemoActionItemRequest]) (*connect.Response[api.MemoActionItem], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoService.UpdateMemoActionItem is not implemented"))
+}
+
+func (UnimplementedMemoServiceHandler) DeleteMemoActionItem(context.Context, *connect.Request[api.DeleteMemoActionItemRequest]) (*connect.Response[emptypb.Empty], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoService.DeleteMemoActionItem is not implemented"))
+}
+
+func (UnimplementedMemoServiceHandler) ConfirmMemoActionItem(context.Context, *connect.Request[api.ConfirmMemoActionItemRequest]) (*connect.Response[api.MemoActionItem], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.MemoService.ConfirmMemoActionItem is not implemented"))
 }
 
 func (UnimplementedMemoServiceHandler) ListMemoShares(context.Context, *connect.Request[api.ListMemoSharesRequest]) (*connect.Response[api.ListMemoSharesResponse], error) {

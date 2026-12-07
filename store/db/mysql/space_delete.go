@@ -105,6 +105,9 @@ func deleteMySQLMemoSetTx(ctx context.Context, tx *sql.Tx, memoIDs []int32) ([]*
 	if err := deleteReactionsByMemoIDsTx(ctx, tx, memoIDs); err != nil {
 		return nil, errors.Wrap(err, "failed to delete memo reactions")
 	}
+	if err := deleteMemoActionItemsByMemoIDsTx(ctx, tx, memoIDs); err != nil {
+		return nil, errors.Wrap(err, "failed to delete memo action items")
+	}
 	if err := deleteAttachmentsByIDsTx(ctx, tx, attachmentIDsFromList(attachments)); err != nil {
 		return nil, errors.Wrap(err, "failed to delete memo attachments")
 	}

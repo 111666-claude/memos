@@ -4,6 +4,7 @@ package memos.api;
 
 import "api/attachment_service.proto";
 import "api/common.proto";
+import "api/user_service.proto";
 import "google/api/annotations.proto";
 import "google/api/client.proto";
 import "google/api/field_behavior.proto";
@@ -120,6 +121,76 @@ service MemoService {
       body: "*"
     };
     option (google.api.method_signature) = "parent";
+  }
+
+  // ListMemoActionCheckboxes lists the Markdown task checkboxes currently in a
+  // Space memo, each with the stable anchor used to bind action items. The
+  // caller must be an active member of the memo's Space. Unassociated
+  // checkboxes are returned too, exactly as parsed from the current body.
+  rpc ListMemoActionCheckboxes(ListMemoActionCheckboxesRequest) returns (ListMemoActionCheckboxesResponse) {
+    option (google.api.http) = {get: "/api/{parent=memos/*}/actionCheckboxes"};
+    option (google.api.method_signature) = "parent";
+  }
+
+  // CreateMemoActionItem binds one checkbox of a Space memo to a Space member.
+  // The binding records the checkbox's content version and stable structural
+  // position. The assignee can then update completion independently of the memo
+  // body. Requires active Space membership, and the assignee must be an active
+  // member of the same Space.
+  rpc CreateMemoActionItem(CreateMemoActionItemRequest) returns (MemoActionItem) {
+    option (google.api.http) = {
+      post: "/api/{parent=memos/*}/actionItems"
+      body: "action_item"
+    };
+    option (google.api.method_signature) = "parent,action_item";
+  }
+
+  // ListMemoActionItems lists the action item associations of a Space memo.
+  // Each item carries its anchor resolution against the current body; links
+  // that can no longer be uniquely located are PENDING_CONFIRMATION. Requires
+  // active Space membership.
+  rpc ListMemoActionItems(ListMemoActionItemsRequest) returns (ListMemoActionItemsResponse) {
+    option (google.api.http) = {get: "/api/{parent=memos/*}/actionItems"};
+    option (google.api.method_signature) = "parent";
+  }
+
+  // GetMemoActionItem gets one action item association with its current
+  // resolution. Requires active Space membership.
+  rpc GetMemoActionItem(GetMemoActionItemRequest) returns (MemoActionItem) {
+    option (google.api.http) = {get: "/api/{name=memos/*/actionItems/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // UpdateMemoActionItem updates the completion state or assignee of an action
+  // item. Completion updates never rewrite the memo body, so concurrent edits
+  // to the memo cannot be overwritten. The assignee may update their own item;
+  // a Space administrator or instance administrator may update any item.
+  rpc UpdateMemoActionItem(UpdateMemoActionItemRequest) returns (MemoActionItem) {
+    option (google.api.http) = {
+      patch: "/api/{action_item.name=memos/*/actionItems/*}"
+      body: "action_item"
+    };
+    option (google.api.method_signature) = "action_item,update_mask";
+  }
+
+  // DeleteMemoActionItem removes the association without changing the Markdown
+  // checkbox. Allowed for the link creator, the assignee, a Space
+  // administrator, or an instance administrator.
+  rpc DeleteMemoActionItem(DeleteMemoActionItemRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {delete: "/api/{name=memos/*/actionItems/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // ConfirmMemoActionItem re-binds a pending association to an explicitly
+  // chosen current checkbox after a rearrangement made its location ambiguous.
+  // The server validates the selector against the current body and never
+  // guesses a same-named checkbox.
+  rpc ConfirmMemoActionItem(ConfirmMemoActionItemRequest) returns (MemoActionItem) {
+    option (google.api.http) = {
+      post: "/api/{name=memos/*/actionItems/*}:confirm"
+      body: "*"
+    };
+    option (google.api.method_signature) = "name,checkbox";
   }
 
   // ListMemoShares lists all share links for a memo. Requires the memo creator
@@ -606,6 +677,215 @@ message UpsertMemoReactionRequest {
 
   // Required. The reaction to upsert. Only reaction_type is used.
   Reaction reaction = 2 [(google.api.field_behavior) = REQUIRED];
+}
+
+// MemoActionItemStatus is the resolution state of an action item's checkbox
+// anchor against the memo's current content.
+enum MemoActionItemStatus {
+  MEMO_ACTION_ITEM_STATUS_UNSPECIFIED = 0;
+  // The anchor uniquely identifies exactly one current checkbox.
+  MEMO_ACTION_ITEM_STATUS_ACTIVE = 1;
+  // The bound checkbox was removed, its content version changed, or the anchor
+  // matches more than one same-named checkbox after a rearrangement. The link
+  // is not attached to a guess and must be confirmed by a member.
+  MEMO_ACTION_ITEM_STATUS_PENDING_CONFIRMATION = 2;
+}
+
+// MemoCheckbox is one Markdown task checkbox parsed from a memo's content.
+// It carries the stable position and content version used by action item links.
+message MemoCheckbox {
+  // Stable structural position of the owning list item: the child ordinal at
+  // every level from the document root to the list item, for example [1,0] is
+  // the first list item inside the second top-level block. The path is unique
+  // within one parsed document and stays valid across text-only edits.
+  repeated int32 path = 1;
+
+  // Document-order ordinal of this checkbox among every task checkbox in the
+  // content.
+  int32 index = 2;
+
+  // Zero-based ordinal among checkboxes whose normalized label has the same
+  // content hash. This distinguishes two identically named checkboxes at bind
+  // time.
+  int32 same_label_ordinal = 3;
+
+  // SHA-256 hex digest of the whitespace-normalized label: the checkbox's
+  // content version at bind time.
+  string content_hash = 4;
+
+  // Plain-text label currently rendered for the checkbox.
+  string label = 5;
+
+  // Whether the checkbox is checked in the current Markdown content.
+  bool checked = 6;
+
+  // Output only. Resource name of the action item bound to this checkbox,
+  // empty when the checkbox has no association.
+  string action_item = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// MemoActionItem associates one Markdown checkbox of a Space memo with the
+// member responsible for it. Completion state is stored on the association and
+// updated independently of the memo body.
+message MemoActionItem {
+  option (google.api.resource) = {
+    type: "memos.api/MemoActionItem"
+    pattern: "memos/{memo}/actionItems/{action_item}"
+    singular: "memoActionItem"
+    plural: "memoActionItems"
+  };
+
+  // Identifier. The resource name of the action item.
+  // Format: memos/{memo}/actionItems/{action_item}
+  string name = 1 [
+    (google.api.field_behavior) = IDENTIFIER,
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  // Output only. The memo that owns the checkbox.
+  // Format: memos/{memo}
+  string memo = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Required. The Space member responsible for completing the item.
+  // Format: users/{user}
+  string assignee = 3 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api/User"}
+  ];
+
+  // Output only. The assignee's user profile when it still resolves.
+  User assignee_user = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The member who created the association.
+  // Format: users/{user}
+  string creator = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Whether the assignee has completed the action item. This state is
+  // independent of the Markdown checkbox's checked marker; updating it never
+  // rewrites the memo body.
+  bool completed = 6;
+
+  // Output only. When the item was last marked completed; unset while open.
+  google.protobuf.Timestamp completed_time = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. Creation time.
+  google.protobuf.Timestamp create_time = 8 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. Last update time.
+  google.protobuf.Timestamp update_time = 9 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Required on create. A checkbox selector taken from the current memo
+  // content, typically from ListMemoActionCheckboxes. The server re-parses the
+  // memo and stores the authoritative anchor; client-supplied path and hash
+  // are validated, not trusted.
+  MemoCheckbox checkbox = 10 [(google.api.field_behavior) = REQUIRED];
+
+  // Output only. The binding anchor recorded when the link was created or last
+  // confirmed: the checkbox content version and stable position at that time.
+  MemoCheckbox anchor = 11 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. How the stored anchor resolves against the memo's current
+  // content.
+  MemoActionItemStatus status = 12 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The current checkbox uniquely located by the anchor when
+  // status is ACTIVE. Empty when status is PENDING_CONFIRMATION; the link is
+  // never resolved to an ambiguous same-named checkbox.
+  MemoCheckbox resolved_checkbox = 13 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Request message for MemoService.ListMemoActionCheckboxes.
+message ListMemoActionCheckboxesRequest {
+  // Required. The resource name of the memo.
+  // Format: memos/{memo}
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api/Memo"}
+  ];
+}
+
+// Response message for MemoService.ListMemoActionCheckboxes.
+message ListMemoActionCheckboxesResponse {
+  // The task checkboxes in document order.
+  repeated MemoCheckbox checkboxes = 1;
+}
+
+// Request message for MemoService.CreateMemoActionItem.
+message CreateMemoActionItemRequest {
+  // Required. The resource name of the memo containing the checkbox.
+  // Format: memos/{memo}
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api/Memo"}
+  ];
+
+  // Required. The association to create. Its checkbox selector identifies the
+  // target in the current content and its assignee must be a Space member.
+  MemoActionItem action_item = 2 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. The UID to use for the action item segment of the resource name.
+  // Must match the public UID pattern. If empty, a UUID is generated.
+  string action_item_id = 3 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request message for MemoService.ListMemoActionItems.
+message ListMemoActionItemsRequest {
+  // Required. The resource name of the memo.
+  // Format: memos/{memo}
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api/Memo"}
+  ];
+}
+
+// Response message for MemoService.ListMemoActionItems.
+message ListMemoActionItemsResponse {
+  // The action item associations in creation order.
+  repeated MemoActionItem action_items = 1;
+}
+
+// Request message for MemoService.GetMemoActionItem.
+message GetMemoActionItemRequest {
+  // Required. The resource name of the action item.
+  // Format: memos/{memo}/actionItems/{action_item}
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api/MemoActionItem"}
+  ];
+}
+
+// Request message for MemoService.UpdateMemoActionItem.
+message UpdateMemoActionItemRequest {
+  // Required. The action item with updated values. Its name identifies the
+  // association to update.
+  MemoActionItem action_item = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Required. The fields to update. Supported paths: completed, assignee.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = REQUIRED];
+}
+
+// Request message for MemoService.DeleteMemoActionItem.
+message DeleteMemoActionItemRequest {
+  // Required. The resource name of the action item to delete.
+  // Format: memos/{memo}/actionItems/{action_item}
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api/MemoActionItem"}
+  ];
+}
+
+// Request message for MemoService.ConfirmMemoActionItem.
+message ConfirmMemoActionItemRequest {
+  // Required. The resource name of the pending action item.
+  // Format: memos/{memo}/actionItems/{action_item}
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api/MemoActionItem"}
+  ];
+
+  // Required. The current checkbox the association should bind to. The selector
+  // must match a checkbox in the memo's current content.
+  MemoCheckbox checkbox = 2 [(google.api.field_behavior) = REQUIRED];
 }
 
 // MemoShare is an access grant that permits read-only access to a memo via an

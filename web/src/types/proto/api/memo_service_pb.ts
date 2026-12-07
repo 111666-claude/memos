@@ -8,6 +8,8 @@ import type { Attachment } from "./attachment_service_pb";
 import { file_api_attachment_service } from "./attachment_service_pb";
 import type { State } from "./common_pb";
 import { file_api_common } from "./common_pb";
+import type { User } from "./user_service_pb";
+import { file_api_user_service } from "./user_service_pb";
 import { file_google_api_annotations } from "../google/api/annotations_pb";
 import { file_google_api_client } from "../google/api/client_pb";
 import { file_google_api_field_behavior } from "../google/api/field_behavior_pb";
@@ -20,7 +22,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file api/memo_service.proto.
  */
 export const file_api_memo_service: GenFile = /*@__PURE__*/
-  fileDesc("ChZhcGkvbWVtb19zZXJ2aWNlLnByb3RvEgltZW1vcy5hcGkiowcKBE1lbW8SEQoEbmFtZRgBIAEoCUID4EEIEicKB2NyZWF0b3IYAiABKAlCFuBBA/pBEAoObWVtb3MuYXBpL1VzZXISKwoFc3BhY2UYAyABKAlCF+BBAfpBEQoPbWVtb3MuYXBpL1NwYWNlSACIAQESFAoHY29udGVudBgEIAEoCUID4EECEi8KCGxvY2F0aW9uGAUgASgLMhMubWVtb3MuYXBpLkxvY2F0aW9uQgPgQQFIAYgBARIuCgp2aXNpYmlsaXR5GAYgASgOMhUubWVtb3MuYXBpLlZpc2liaWxpdHlCA+BBAhIkCgVzdGF0ZRgHIAEoDjIQLm1lbW9zLmFwaS5TdGF0ZUID4EECEhMKBnBpbm5lZBgIIAEoCEID4EEBEi8KC2F0dGFjaG1lbnRzGAkgAygLMhUubWVtb3MuYXBpLkF0dGFjaG1lbnRCA+BBARIvCglyZWxhdGlvbnMYCiADKAsyFy5tZW1vcy5hcGkuTWVtb1JlbGF0aW9uQgPgQQESKwoJcmVhY3Rpb25zGAsgAygLMhMubWVtb3MuYXBpLlJlYWN0aW9uQgPgQQMSLgoGcGFyZW50GAwgASgJQhngQQHgQQX6QRAKDm1lbW9zLmFwaS9NZW1vSAKIAQESEQoEdGFncxgNIAMoCUID4EEDEi8KCHByb3BlcnR5GA4gASgLMhgubWVtb3MuYXBpLk1lbW8uUHJvcGVydHlCA+BBAxIUCgdzbmlwcGV0GA8gASgJQgPgQQMSNAoLY3JlYXRlX3RpbWUYECABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgPgQQESNAoLdXBkYXRlX3RpbWUYESABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgPgQQESGgoNY29tbWVudF9jb3VudBgSIAEoBUID4EEDGowBCghQcm9wZXJ0eRINCgV0aXRsZRgBIAEoCRIQCghoYXNfbGluaxgCIAEoCBIQCghoYXNfY29kZRgDIAEoCBIVCg1oYXNfdGFza19saXN0GAQgASgIEhwKFGhhc19pbmNvbXBsZXRlX3Rhc2tzGAUgASgIEhgKEGhhc19pbmxpbmVfaW1hZ2UYBiABKAg6LupBKwoObWVtb3MuYXBpL01lbW8SDG1lbW9zL3ttZW1vfSoFbWVtb3MyBG1lbW9CCAoGX3NwYWNlQgsKCV9sb2NhdGlvbkIJCgdfcGFyZW50IrABChBMaXN0TWVtb3NSZXF1ZXN0EhYKCXBhZ2Vfc2l6ZRgBIAEoBUID4EEBEhcKCnBhZ2VfdG9rZW4YAiABKAlCA+BBARITCgZmaWx0ZXIYAyABKAlCA+BBARIVCghvcmRlcl9ieRgEIAEoCUID4EEBEhkKDHNob3dfZGVsZXRlZBgFIAEoCEID4EEBEiQKBXN0YXRlGAYgASgOMhAubWVtb3MuYXBpLlN0YXRlQgPgQQEiTAoRTGlzdE1lbW9zUmVzcG9uc2USHgoFbWVtb3MYASADKAsyDy5tZW1vcy5hcGkuTWVtbxIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiNgoOR2V0TWVtb1JlcXVlc3QSJAoEbmFtZRgBIAEoCUIW4EEC+kEQCg5tZW1vcy5hcGkvTWVtbyJNChFDcmVhdGVNZW1vUmVxdWVzdBIiCgRtZW1vGAEgASgLMg8ubWVtb3MuYXBpLk1lbW9CA+BBAhIUCgdtZW1vX2lkGAIgASgJQgPgQQEibQoRVXBkYXRlTWVtb1JlcXVlc3QSIgoEbWVtbxgBIAEoCzIPLm1lbW9zLmFwaS5NZW1vQgPgQQISNAoLdXBkYXRlX21hc2sYAiABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrQgPgQQIiTQoRRGVsZXRlTWVtb1JlcXVlc3QSJAoEbmFtZRgBIAEoCUIW4EEC+kEQCg5tZW1vcy5hcGkvTWVtbxISCgVmb3JjZRgCIAEoCEID4EEBIlMKCExvY2F0aW9uEhgKC3BsYWNlaG9sZGVyGAEgASgJQgPgQQESFQoIbGF0aXR1ZGUYAiABKAFCA+BBARIWCglsb25naXR1ZGUYAyABKAFCA+BBASJ1ChpMaXN0TWVtb0F0dGFjaG1lbnRzUmVxdWVzdBImCgZwYXJlbnQYASABKAlCFuBBAvpBEAoObWVtb3MuYXBpL01lbW8SFgoJcGFnZV9zaXplGAIgASgFQgPgQQESFwoKcGFnZV90b2tlbhgDIAEoCUID4EEBImIKG0xpc3RNZW1vQXR0YWNobWVudHNSZXNwb25zZRIqCgthdHRhY2htZW50cxgBIAMoCzIVLm1lbW9zLmFwaS5BdHRhY2htZW50EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSJyChlTZXRNZW1vQXR0YWNobWVudHNSZXF1ZXN0EiQKBG5hbWUYASABKAlCFuBBAvpBEAoObWVtb3MuYXBpL01lbW8SLwoLYXR0YWNobWVudHMYAiADKAsyFS5tZW1vcy5hcGkuQXR0YWNobWVudEID4EECIrICCgxNZW1vUmVsYXRpb24SMgoEbWVtbxgBIAEoCzIfLm1lbW9zLmFwaS5NZW1vUmVsYXRpb24uTWVtb1JlZkID4EECEjoKDHJlbGF0ZWRfbWVtbxgCIAEoCzIfLm1lbW9zLmFwaS5NZW1vUmVsYXRpb24uTWVtb1JlZkID4EECEi8KBHR5cGUYAyABKA4yHC5tZW1vcy5hcGkuTWVtb1JlbGF0aW9uLlR5cGVCA+BBAhpFCgdNZW1vUmVmEiQKBG5hbWUYASABKAlCFuBBAvpBEAoObWVtb3MuYXBpL01lbW8SFAoHc25pcHBldBgCIAEoCUID4EEDIjoKBFR5cGUSFAoQVFlQRV9VTlNQRUNJRklFRBAAEg0KCVJFRkVSRU5DRRABIgQIAhACKgdDT01NRU5UInMKGExpc3RNZW1vUmVsYXRpb25zUmVxdWVzdBImCgZwYXJlbnQYASABKAlCFuBBAvpBEAoObWVtb3MuYXBpL01lbW8SFgoJcGFnZV9zaXplGAIgASgFQgPgQQESFwoKcGFnZV90b2tlbhgDIAEoCUID4EEBImAKGUxpc3RNZW1vUmVsYXRpb25zUmVzcG9uc2USKgoJcmVsYXRpb25zGAEgAygLMhcubWVtb3MuYXBpLk1lbW9SZWxhdGlvbhIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkicAoXU2V0TWVtb1JlbGF0aW9uc1JlcXVlc3QSJAoEbmFtZRgBIAEoCUIW4EEC+kEQCg5tZW1vcy5hcGkvTWVtbxIvCglyZWxhdGlvbnMYAiADKAsyFy5tZW1vcy5hcGkuTWVtb1JlbGF0aW9uQgPgQQIi7AEKCFJlYWN0aW9uEhQKBG5hbWUYASABKAlCBuBBA+BBCBInCgdjcmVhdG9yGAIgASgJQhbgQQP6QRAKDm1lbW9zLmFwaS9Vc2VyEhoKDXJlYWN0aW9uX3R5cGUYAyABKAlCA+BBAhI0CgtjcmVhdGVfdGltZRgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCA+BBAzpP6kFMChJtZW1vcy5hcGkvUmVhY3Rpb24SIW1lbW9zL3ttZW1vfS9yZWFjdGlvbnMve3JlYWN0aW9ufSoJcmVhY3Rpb25zMghyZWFjdGlvbiJzChhMaXN0TWVtb1JlYWN0aW9uc1JlcXVlc3QSJgoGcGFyZW50GAEgASgJQhbgQQL6QRAKDm1lbW9zLmFwaS9NZW1vEhYKCXBhZ2Vfc2l6ZRgCIAEoBUID4EEBEhcKCnBhZ2VfdG9rZW4YAyABKAlCA+BBASJcChlMaXN0TWVtb1JlYWN0aW9uc1Jlc3BvbnNlEiYKCXJlYWN0aW9ucxgBIAMoCzITLm1lbW9zLmFwaS5SZWFjdGlvbhIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiRQoZRGVsZXRlTWVtb1JlYWN0aW9uUmVxdWVzdBIoCgRuYW1lGAEgASgJQhrgQQL6QRQKEm1lbW9zLmFwaS9SZWFjdGlvbiJvChlVcHNlcnRNZW1vUmVhY3Rpb25SZXF1ZXN0EiYKBnBhcmVudBgBIAEoCUIW4EEC+kEQCg5tZW1vcy5hcGkvTWVtbxIqCghyZWFjdGlvbhgCIAEoCzITLm1lbW9zLmFwaS5SZWFjdGlvbkID4EECIu0BCglNZW1vU2hhcmUSEQoEbmFtZRgBIAEoCUID4EEIEjQKC2NyZWF0ZV90aW1lGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEID4EEDEjkKC2V4cGlyZV90aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEID4EEBSACIAQE6TOpBSQoTbWVtb3MuYXBpL01lbW9TaGFyZRIbbWVtb3Mve21lbW99L3NoYXJlcy97c2hhcmV9KgptZW1vU2hhcmVzMgltZW1vU2hhcmVCDgoMX2V4cGlyZV90aW1lIj8KFUxpc3RNZW1vU2hhcmVzUmVxdWVzdBImCgZwYXJlbnQYASABKAlCFuBBAvpBEAoObWVtb3MuYXBpL01lbW8iQwoWTGlzdE1lbW9TaGFyZXNSZXNwb25zZRIpCgttZW1vX3NoYXJlcxgBIAMoCzIULm1lbW9zLmFwaS5NZW1vU2hhcmUibwoWQ3JlYXRlTWVtb1NoYXJlUmVxdWVzdBImCgZwYXJlbnQYASABKAlCFuBBAvpBEAoObWVtb3MuYXBpL01lbW8SLQoKbWVtb19zaGFyZRgCIAEoCzIULm1lbW9zLmFwaS5NZW1vU2hhcmVCA+BBAiJDChZEZWxldGVNZW1vU2hhcmVSZXF1ZXN0EikKBG5hbWUYASABKAlCG+BBAvpBFQoTbWVtb3MuYXBpL01lbW9TaGFyZSIwChRHZXRTaGFyZWRNZW1vUmVxdWVzdBIYCgtzaGFyZV90b2tlbhgBIAEoCUID4EECIk4KDExpbmtNZXRhZGF0YRILCgN1cmwYASABKAkSDQoFdGl0bGUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSDQoFaW1hZ2UYBCABKAkiKgoWR2V0TGlua01ldGFkYXRhUmVxdWVzdBIQCgN1cmwYASABKAlCA+BBAiIwChtCYXRjaEdldExpbmtNZXRhZGF0YVJlcXVlc3QSEQoEdXJscxgBIAMoCUID4EECIk4KHEJhdGNoR2V0TGlua01ldGFkYXRhUmVzcG9uc2USLgoNbGlua19tZXRhZGF0YRgBIAMoCzIXLm1lbW9zLmFwaS5MaW5rTWV0YWRhdGEqWwoKVmlzaWJpbGl0eRIaChZWSVNJQklMSVRZX1VOU1BFQ0lGSUVEEAASCwoHUFJJVkFURRABEg0KCVBST1RFQ1RFRBACEgoKBlBVQkxJQxADEgkKBVNQQUNFEAQy5hEKC01lbW9TZXJ2aWNlEl0KCUxpc3RNZW1vcxIbLm1lbW9zLmFwaS5MaXN0TWVtb3NSZXF1ZXN0GhwubWVtb3MuYXBpLkxpc3RNZW1vc1Jlc3BvbnNlIhXaQQCC0+STAgwSCi9hcGkvbWVtb3MSWQoHR2V0TWVtbxIZLm1lbW9zLmFwaS5HZXRNZW1vUmVxdWVzdBoPLm1lbW9zLmFwaS5NZW1vIiLaQQRuYW1lgtPkkwIVEhMvYXBpL3tuYW1lPW1lbW9zLyp9ElwKCkNyZWF0ZU1lbW8SHC5tZW1vcy5hcGkuQ3JlYXRlTWVtb1JlcXVlc3QaDy5tZW1vcy5hcGkuTWVtbyIf2kEEbWVtb4LT5JMCEjoEbWVtbyIKL2FwaS9tZW1vcxJ2CgpVcGRhdGVNZW1vEhwubWVtb3MuYXBpLlVwZGF0ZU1lbW9SZXF1ZXN0Gg8ubWVtb3MuYXBpLk1lbW8iOdpBEG1lbW8sdXBkYXRlX21hc2uC0+STAiA6BG1lbW8yGC9hcGkve21lbW8ubmFtZT1tZW1vcy8qfRJmCgpEZWxldGVNZW1vEhwubWVtb3MuYXBpLkRlbGV0ZU1lbW9SZXF1ZXN0GhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5IiLaQQRuYW1lgtPkkwIVKhMvYXBpL3tuYW1lPW1lbW9zLyp9EpgBChNMaXN0TWVtb0F0dGFjaG1lbnRzEiUubWVtb3MuYXBpLkxpc3RNZW1vQXR0YWNobWVudHNSZXF1ZXN0GiYubWVtb3MuYXBpLkxpc3RNZW1vQXR0YWNobWVudHNSZXNwb25zZSIy2kEGcGFyZW50gtPkkwIjEiEvYXBpL3twYXJlbnQ9bWVtb3MvKn0vYXR0YWNobWVudHMShQEKElNldE1lbW9BdHRhY2htZW50cxIkLm1lbW9zLmFwaS5TZXRNZW1vQXR0YWNobWVudHNSZXF1ZXN0GhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5IjHaQQRuYW1lgtPkkwIkOgEqMh8vYXBpL3tuYW1lPW1lbW9zLyp9L2F0dGFjaG1lbnRzEpABChFMaXN0TWVtb1JlbGF0aW9ucxIjLm1lbW9zLmFwaS5MaXN0TWVtb1JlbGF0aW9uc1JlcXVlc3QaJC5tZW1vcy5hcGkuTGlzdE1lbW9SZWxhdGlvbnNSZXNwb25zZSIw2kEGcGFyZW50gtPkkwIhEh8vYXBpL3twYXJlbnQ9bWVtb3MvKn0vcmVsYXRpb25zEn8KEFNldE1lbW9SZWxhdGlvbnMSIi5tZW1vcy5hcGkuU2V0TWVtb1JlbGF0aW9uc1JlcXVlc3QaFi5nb29nbGUucHJvdG9idWYuRW1wdHkiL9pBBG5hbWWC0+STAiI6ASoyHS9hcGkve25hbWU9bWVtb3MvKn0vcmVsYXRpb25zEpABChFMaXN0TWVtb1JlYWN0aW9ucxIjLm1lbW9zLmFwaS5MaXN0TWVtb1JlYWN0aW9uc1JlcXVlc3QaJC5tZW1vcy5hcGkuTGlzdE1lbW9SZWFjdGlvbnNSZXNwb25zZSIw2kEGcGFyZW50gtPkkwIhEh8vYXBpL3twYXJlbnQ9bWVtb3MvKn0vcmVhY3Rpb25zEoIBChJEZWxldGVNZW1vUmVhY3Rpb24SJC5tZW1vcy5hcGkuRGVsZXRlTWVtb1JlYWN0aW9uUmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eSIu2kEEbmFtZYLT5JMCISofL2FwaS97bmFtZT1tZW1vcy8qL3JlYWN0aW9ucy8qfRKEAQoSVXBzZXJ0TWVtb1JlYWN0aW9uEiQubWVtb3MuYXBpLlVwc2VydE1lbW9SZWFjdGlvblJlcXVlc3QaEy5tZW1vcy5hcGkuUmVhY3Rpb24iM9pBBnBhcmVudILT5JMCJDoBKiIfL2FwaS97cGFyZW50PW1lbW9zLyp9L3JlYWN0aW9ucxKEAQoOTGlzdE1lbW9TaGFyZXMSIC5tZW1vcy5hcGkuTGlzdE1lbW9TaGFyZXNSZXF1ZXN0GiEubWVtb3MuYXBpLkxpc3RNZW1vU2hhcmVzUmVzcG9uc2UiLdpBBnBhcmVudILT5JMCHhIcL2FwaS97cGFyZW50PW1lbW9zLyp9L3NoYXJlcxKQAQoPQ3JlYXRlTWVtb1NoYXJlEiEubWVtb3MuYXBpLkNyZWF0ZU1lbW9TaGFyZVJlcXVlc3QaFC5tZW1vcy5hcGkuTWVtb1NoYXJlIkTaQRFwYXJlbnQsbWVtb19zaGFyZYLT5JMCKjoKbWVtb19zaGFyZSIcL2FwaS97cGFyZW50PW1lbW9zLyp9L3NoYXJlcxJ5Cg9EZWxldGVNZW1vU2hhcmUSIS5tZW1vcy5hcGkuRGVsZXRlTWVtb1NoYXJlUmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eSIr2kEEbmFtZYLT5JMCHiocL2FwaS97bmFtZT1tZW1vcy8qL3NoYXJlcy8qfRJpCg1HZXRTaGFyZWRNZW1vEh8ubWVtb3MuYXBpLkdldFNoYXJlZE1lbW9SZXF1ZXN0Gg8ubWVtb3MuYXBpLk1lbW8iJoLT5JMCIBIeL2FwaS9zaGFyZXMve3NoYXJlX3Rva2VufS9tZW1vEnAKD0dldExpbmtNZXRhZGF0YRIhLm1lbW9zLmFwaS5HZXRMaW5rTWV0YWRhdGFSZXF1ZXN0GhcubWVtb3MuYXBpLkxpbmtNZXRhZGF0YSIhgtPkkwIbEhkvYXBpL21lbW9zLy0vbGlua01ldGFkYXRhEpYBChRCYXRjaEdldExpbmtNZXRhZGF0YRImLm1lbW9zLmFwaS5CYXRjaEdldExpbmtNZXRhZGF0YVJlcXVlc3QaJy5tZW1vcy5hcGkuQmF0Y2hHZXRMaW5rTWV0YWRhdGFSZXNwb25zZSItgtPkkwInOgEqIiIvYXBpL21lbW9zLy0vbGlua01ldGFkYXRhOmJhdGNoR2V0Qo8BCg1jb20ubWVtb3MuYXBpQhBNZW1vU2VydmljZVByb3RvUAFaJ2dpdGh1Yi5jb20vdXNlbWVtb3MvbWVtb3MvcHJvdG8vZ2VuL2FwaaICA01BWKoCCU1lbW9zLkFwacoCCU1lbW9zXEFwaeICFU1lbW9zXEFwaVxHUEJNZXRhZGF0YeoCCk1lbW9zOjpBcGliBnByb3RvMw", [file_api_attachment_service, file_api_common, file_google_api_annotations, file_google_api_client, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_empty, file_google_protobuf_field_mask, file_google_protobuf_timestamp]);
+  fileDesc("ChZhcGkvbWVtb19zZXJ2aWNlLnByb3RvEgltZW1vcy5hcGkiowcKBE1lbW8SEQoEbmFtZRgBIAEoCUID4EEIEicKB2NyZWF0b3IYAiABKAlCFuBBA/pBEAoObWVtb3MuYXBpL1VzZXISKwoFc3BhY2UYAyABKAlCF+BBAfpBEQoPbWVtb3MuYXBpL1NwYWNlSACIAQESFAoHY29udGVudBgEIAEoCUID4EECEi8KCGxvY2F0aW9uGAUgASgLMhMubWVtb3MuYXBpLkxvY2F0aW9uQgPgQQFIAYgBARIuCgp2aXNpYmlsaXR5GAYgASgOMhUubWVtb3MuYXBpLlZpc2liaWxpdHlCA+BBAhIkCgVzdGF0ZRgHIAEoDjIQLm1lbW9zLmFwaS5TdGF0ZUID4EECEhMKBnBpbm5lZBgIIAEoCEID4EEBEi8KC2F0dGFjaG1lbnRzGAkgAygLMhUubWVtb3MuYXBpLkF0dGFjaG1lbnRCA+BBARIvCglyZWxhdGlvbnMYCiADKAsyFy5tZW1vcy5hcGkuTWVtb1JlbGF0aW9uQgPgQQESKwoJcmVhY3Rpb25zGAsgAygLMhMubWVtb3MuYXBpLlJlYWN0aW9uQgPgQQMSLgoGcGFyZW50GAwgASgJQhngQQHgQQX6QRAKDm1lbW9zLmFwaS9NZW1vSAKIAQESEQoEdGFncxgNIAMoCUID4EEDEi8KCHByb3BlcnR5GA4gASgLMhgubWVtb3MuYXBpLk1lbW8uUHJvcGVydHlCA+BBAxIUCgdzbmlwcGV0GA8gASgJQgPgQQMSNAoLY3JlYXRlX3RpbWUYECABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgPgQQESNAoLdXBkYXRlX3RpbWUYESABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgPgQQESGgoNY29tbWVudF9jb3VudBgSIAEoBUID4EEDGowBCghQcm9wZXJ0eRINCgV0aXRsZRgBIAEoCRIQCghoYXNfbGluaxgCIAEoCBIQCghoYXNfY29kZRgDIAEoCBIVCg1oYXNfdGFza19saXN0GAQgASgIEhwKFGhhc19pbmNvbXBsZXRlX3Rhc2tzGAUgASgIEhgKEGhhc19pbmxpbmVfaW1hZ2UYBiABKAg6LupBKwoObWVtb3MuYXBpL01lbW8SDG1lbW9zL3ttZW1vfSoFbWVtb3MyBG1lbW9CCAoGX3NwYWNlQgsKCV9sb2NhdGlvbkIJCgdfcGFyZW50IrABChBMaXN0TWVtb3NSZXF1ZXN0EhYKCXBhZ2Vfc2l6ZRgBIAEoBUID4EEBEhcKCnBhZ2VfdG9rZW4YAiABKAlCA+BBARITCgZmaWx0ZXIYAyABKAlCA+BBARIVCghvcmRlcl9ieRgEIAEoCUID4EEBEhkKDHNob3dfZGVsZXRlZBgFIAEoCEID4EEBEiQKBXN0YXRlGAYgASgOMhAubWVtb3MuYXBpLlN0YXRlQgPgQQEiTAoRTGlzdE1lbW9zUmVzcG9uc2USHgoFbWVtb3MYASADKAsyDy5tZW1vcy5hcGkuTWVtbxIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiNgoOR2V0TWVtb1JlcXVlc3QSJAoEbmFtZRgBIAEoCUIW4EEC+kEQCg5tZW1vcy5hcGkvTWVtbyJNChFDcmVhdGVNZW1vUmVxdWVzdBIiCgRtZW1vGAEgASgLMg8ubWVtb3MuYXBpLk1lbW9CA+BBAhIUCgdtZW1vX2lkGAIgASgJQgPgQQEibQoRVXBkYXRlTWVtb1JlcXVlc3QSIgoEbWVtbxgBIAEoCzIPLm1lbW9zLmFwaS5NZW1vQgPgQQISNAoLdXBkYXRlX21hc2sYAiABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrQgPgQQIiTQoRRGVsZXRlTWVtb1JlcXVlc3QSJAoEbmFtZRgBIAEoCUIW4EEC+kEQCg5tZW1vcy5hcGkvTWVtbxISCgVmb3JjZRgCIAEoCEID4EEBIlMKCExvY2F0aW9uEhgKC3BsYWNlaG9sZGVyGAEgASgJQgPgQQESFQoIbGF0aXR1ZGUYAiABKAFCA+BBARIWCglsb25naXR1ZGUYAyABKAFCA+BBASJ1ChpMaXN0TWVtb0F0dGFjaG1lbnRzUmVxdWVzdBImCgZwYXJlbnQYASABKAlCFuBBAvpBEAoObWVtb3MuYXBpL01lbW8SFgoJcGFnZV9zaXplGAIgASgFQgPgQQESFwoKcGFnZV90b2tlbhgDIAEoCUID4EEBImIKG0xpc3RNZW1vQXR0YWNobWVudHNSZXNwb25zZRIqCgthdHRhY2htZW50cxgBIAMoCzIVLm1lbW9zLmFwaS5BdHRhY2htZW50EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSJyChlTZXRNZW1vQXR0YWNobWVudHNSZXF1ZXN0EiQKBG5hbWUYASABKAlCFuBBAvpBEAoObWVtb3MuYXBpL01lbW8SLwoLYXR0YWNobWVudHMYAiADKAsyFS5tZW1vcy5hcGkuQXR0YWNobWVudEID4EECIrICCgxNZW1vUmVsYXRpb24SMgoEbWVtbxgBIAEoCzIfLm1lbW9zLmFwaS5NZW1vUmVsYXRpb24uTWVtb1JlZkID4EECEjoKDHJlbGF0ZWRfbWVtbxgCIAEoCzIfLm1lbW9zLmFwaS5NZW1vUmVsYXRpb24uTWVtb1JlZkID4EECEi8KBHR5cGUYAyABKA4yHC5tZW1vcy5hcGkuTWVtb1JlbGF0aW9uLlR5cGVCA+BBAhpFCgdNZW1vUmVmEiQKBG5hbWUYASABKAlCFuBBAvpBEAoObWVtb3MuYXBpL01lbW8SFAoHc25pcHBldBgCIAEoCUID4EEDIjoKBFR5cGUSFAoQVFlQRV9VTlNQRUNJRklFRBAAEg0KCVJFRkVSRU5DRRABIgQIAhACKgdDT01NRU5UInMKGExpc3RNZW1vUmVsYXRpb25zUmVxdWVzdBImCgZwYXJlbnQYASABKAlCFuBBAvpBEAoObWVtb3MuYXBpL01lbW8SFgoJcGFnZV9zaXplGAIgASgFQgPgQQESFwoKcGFnZV90b2tlbhgDIAEoCUID4EEBImAKGUxpc3RNZW1vUmVsYXRpb25zUmVzcG9uc2USKgoJcmVsYXRpb25zGAEgAygLMhcubWVtb3MuYXBpLk1lbW9SZWxhdGlvbhIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkicAoXU2V0TWVtb1JlbGF0aW9uc1JlcXVlc3QSJAoEbmFtZRgBIAEoCUIW4EEC+kEQCg5tZW1vcy5hcGkvTWVtbxIvCglyZWxhdGlvbnMYAiADKAsyFy5tZW1vcy5hcGkuTWVtb1JlbGF0aW9uQgPgQQIi7AEKCFJlYWN0aW9uEhQKBG5hbWUYASABKAlCBuBBA+BBCBInCgdjcmVhdG9yGAIgASgJQhbgQQP6QRAKDm1lbW9zLmFwaS9Vc2VyEhoKDXJlYWN0aW9uX3R5cGUYAyABKAlCA+BBAhI0CgtjcmVhdGVfdGltZRgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCA+BBAzpP6kFMChJtZW1vcy5hcGkvUmVhY3Rpb24SIW1lbW9zL3ttZW1vfS9yZWFjdGlvbnMve3JlYWN0aW9ufSoJcmVhY3Rpb25zMghyZWFjdGlvbiJzChhMaXN0TWVtb1JlYWN0aW9uc1JlcXVlc3QSJgoGcGFyZW50GAEgASgJQhbgQQL6QRAKDm1lbW9zLmFwaS9NZW1vEhYKCXBhZ2Vfc2l6ZRgCIAEoBUID4EEBEhcKCnBhZ2VfdG9rZW4YAyABKAlCA+BBASJcChlMaXN0TWVtb1JlYWN0aW9uc1Jlc3BvbnNlEiYKCXJlYWN0aW9ucxgBIAMoCzITLm1lbW9zLmFwaS5SZWFjdGlvbhIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiRQoZRGVsZXRlTWVtb1JlYWN0aW9uUmVxdWVzdBIoCgRuYW1lGAEgASgJQhrgQQL6QRQKEm1lbW9zLmFwaS9SZWFjdGlvbiJvChlVcHNlcnRNZW1vUmVhY3Rpb25SZXF1ZXN0EiYKBnBhcmVudBgBIAEoCUIW4EEC+kEQCg5tZW1vcy5hcGkvTWVtbxIqCghyZWFjdGlvbhgCIAEoCzITLm1lbW9zLmFwaS5SZWFjdGlvbkID4EECIpcBCgxNZW1vQ2hlY2tib3gSDAoEcGF0aBgBIAMoBRINCgVpbmRleBgCIAEoBRIaChJzYW1lX2xhYmVsX29yZGluYWwYAyABKAUSFAoMY29udGVudF9oYXNoGAQgASgJEg0KBWxhYmVsGAUgASgJEg8KB2NoZWNrZWQYBiABKAgSGAoLYWN0aW9uX2l0ZW0YByABKAlCA+BBAyKTBQoOTWVtb0FjdGlvbkl0ZW0SFAoEbmFtZRgBIAEoCUIG4EEI4EEDEhEKBG1lbW8YAiABKAlCA+BBAxIoCghhc3NpZ25lZRgDIAEoCUIW4EEC+kEQCg5tZW1vcy5hcGkvVXNlchIrCg1hc3NpZ25lZV91c2VyGAQgASgLMg8ubWVtb3MuYXBpLlVzZXJCA+BBAxIUCgdjcmVhdG9yGAUgASgJQgPgQQMSEQoJY29tcGxldGVkGAYgASgIEjcKDmNvbXBsZXRlZF90aW1lGAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEID4EEDEjQKC2NyZWF0ZV90aW1lGAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEID4EEDEjQKC3VwZGF0ZV90aW1lGAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEID4EEDEi4KCGNoZWNrYm94GAogASgLMhcubWVtb3MuYXBpLk1lbW9DaGVja2JveEID4EECEiwKBmFuY2hvchgLIAEoCzIXLm1lbW9zLmFwaS5NZW1vQ2hlY2tib3hCA+BBAxI0CgZzdGF0dXMYDCABKA4yHy5tZW1vcy5hcGkuTWVtb0FjdGlvbkl0ZW1TdGF0dXNCA+BBAxI3ChFyZXNvbHZlZF9jaGVja2JveBgNIAEoCzIXLm1lbW9zLmFwaS5NZW1vQ2hlY2tib3hCA+BBAzpm6kFjChhtZW1vcy5hcGkvTWVtb0FjdGlvbkl0ZW0SJm1lbW9zL3ttZW1vfS9hY3Rpb25JdGVtcy97YWN0aW9uX2l0ZW19Kg9tZW1vQWN0aW9uSXRlbXMyDm1lbW9BY3Rpb25JdGVtIkkKH0xpc3RNZW1vQWN0aW9uQ2hlY2tib3hlc1JlcXVlc3QSJgoGcGFyZW50GAEgASgJQhbgQQL6QRAKDm1lbW9zLmFwaS9NZW1vIk8KIExpc3RNZW1vQWN0aW9uQ2hlY2tib3hlc1Jlc3BvbnNlEisKCmNoZWNrYm94ZXMYASADKAsyFy5tZW1vcy5hcGkuTWVtb0NoZWNrYm94IpcBChtDcmVhdGVNZW1vQWN0aW9uSXRlbVJlcXVlc3QSJgoGcGFyZW50GAEgASgJQhbgQQL6QRAKDm1lbW9zLmFwaS9NZW1vEjMKC2FjdGlvbl9pdGVtGAIgASgLMhkubWVtb3MuYXBpLk1lbW9BY3Rpb25JdGVtQgPgQQISGwoOYWN0aW9uX2l0ZW1faWQYAyABKAlCA+BBASJEChpMaXN0TWVtb0FjdGlvbkl0ZW1zUmVxdWVzdBImCgZwYXJlbnQYASABKAlCFuBBAvpBEAoObWVtb3MuYXBpL01lbW8iTgobTGlzdE1lbW9BY3Rpb25JdGVtc1Jlc3BvbnNlEi8KDGFjdGlvbl9pdGVtcxgBIAMoCzIZLm1lbW9zLmFwaS5NZW1vQWN0aW9uSXRlbSJKChhHZXRNZW1vQWN0aW9uSXRlbVJlcXVlc3QSLgoEbmFtZRgBIAEoCUIg4EEC+kEaChhtZW1vcy5hcGkvTWVtb0FjdGlvbkl0ZW0iiAEKG1VwZGF0ZU1lbW9BY3Rpb25JdGVtUmVxdWVzdBIzCgthY3Rpb25faXRlbRgBIAEoCzIZLm1lbW9zLmFwaS5NZW1vQWN0aW9uSXRlbUID4EECEjQKC3VwZGF0ZV9tYXNrGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLkZpZWxkTWFza0ID4EECIk0KG0RlbGV0ZU1lbW9BY3Rpb25JdGVtUmVxdWVzdBIuCgRuYW1lGAEgASgJQiDgQQL6QRoKGG1lbW9zLmFwaS9NZW1vQWN0aW9uSXRlbSJ+ChxDb25maXJtTWVtb0FjdGlvbkl0ZW1SZXF1ZXN0Ei4KBG5hbWUYASABKAlCIOBBAvpBGgoYbWVtb3MuYXBpL01lbW9BY3Rpb25JdGVtEi4KCGNoZWNrYm94GAIgASgLMhcubWVtb3MuYXBpLk1lbW9DaGVja2JveEID4EECIu0BCglNZW1vU2hhcmUSEQoEbmFtZRgBIAEoCUID4EEIEjQKC2NyZWF0ZV90aW1lGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEID4EEDEjkKC2V4cGlyZV90aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEID4EEBSACIAQE6TOpBSQoTbWVtb3MuYXBpL01lbW9TaGFyZRIbbWVtb3Mve21lbW99L3NoYXJlcy97c2hhcmV9KgptZW1vU2hhcmVzMgltZW1vU2hhcmVCDgoMX2V4cGlyZV90aW1lIj8KFUxpc3RNZW1vU2hhcmVzUmVxdWVzdBImCgZwYXJlbnQYASABKAlCFuBBAvpBEAoObWVtb3MuYXBpL01lbW8iQwoWTGlzdE1lbW9TaGFyZXNSZXNwb25zZRIpCgttZW1vX3NoYXJlcxgBIAMoCzIULm1lbW9zLmFwaS5NZW1vU2hhcmUibwoWQ3JlYXRlTWVtb1NoYXJlUmVxdWVzdBImCgZwYXJlbnQYASABKAlCFuBBAvpBEAoObWVtb3MuYXBpL01lbW8SLQoKbWVtb19zaGFyZRgCIAEoCzIULm1lbW9zLmFwaS5NZW1vU2hhcmVCA+BBAiJDChZEZWxldGVNZW1vU2hhcmVSZXF1ZXN0EikKBG5hbWUYASABKAlCG+BBAvpBFQoTbWVtb3MuYXBpL01lbW9TaGFyZSIwChRHZXRTaGFyZWRNZW1vUmVxdWVzdBIYCgtzaGFyZV90b2tlbhgBIAEoCUID4EECIk4KDExpbmtNZXRhZGF0YRILCgN1cmwYASABKAkSDQoFdGl0bGUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSDQoFaW1hZ2UYBCABKAkiKgoWR2V0TGlua01ldGFkYXRhUmVxdWVzdBIQCgN1cmwYASABKAlCA+BBAiIwChtCYXRjaEdldExpbmtNZXRhZGF0YVJlcXVlc3QSEQoEdXJscxgBIAMoCUID4EECIk4KHEJhdGNoR2V0TGlua01ldGFkYXRhUmVzcG9uc2USLgoNbGlua19tZXRhZGF0YRgBIAMoCzIXLm1lbW9zLmFwaS5MaW5rTWV0YWRhdGEqWwoKVmlzaWJpbGl0eRIaChZWSVNJQklMSVRZX1VOU1BFQ0lGSUVEEAASCwoHUFJJVkFURRABEg0KCVBST1RFQ1RFRBACEgoKBlBVQkxJQxADEgkKBVNQQUNFEAQqlQEKFE1lbW9BY3Rpb25JdGVtU3RhdHVzEicKI01FTU9fQUNUSU9OX0lURU1fU1RBVFVTX1VOU1BFQ0lGSUVEEAASIgoeTUVNT19BQ1RJT05fSVRFTV9TVEFUVVNfQUNUSVZFEAESMAosTUVNT19BQ1RJT05fSVRFTV9TVEFUVVNfUEVORElOR19DT05GSVJNQVRJT04QAjLKGgoLTWVtb1NlcnZpY2USXQoJTGlzdE1lbW9zEhsubWVtb3MuYXBpLkxpc3RNZW1vc1JlcXVlc3QaHC5tZW1vcy5hcGkuTGlzdE1lbW9zUmVzcG9uc2UiFdpBAILT5JMCDBIKL2FwaS9tZW1vcxJZCgdHZXRNZW1vEhkubWVtb3MuYXBpLkdldE1lbW9SZXF1ZXN0Gg8ubWVtb3MuYXBpLk1lbW8iItpBBG5hbWWC0+STAhUSEy9hcGkve25hbWU9bWVtb3MvKn0SXAoKQ3JlYXRlTWVtbxIcLm1lbW9zLmFwaS5DcmVhdGVNZW1vUmVxdWVzdBoPLm1lbW9zLmFwaS5NZW1vIh/aQQRtZW1vgtPkkwISOgRtZW1vIgovYXBpL21lbW9zEnYKClVwZGF0ZU1lbW8SHC5tZW1vcy5hcGkuVXBkYXRlTWVtb1JlcXVlc3QaDy5tZW1vcy5hcGkuTWVtbyI52kEQbWVtbyx1cGRhdGVfbWFza4LT5JMCIDoEbWVtbzIYL2FwaS97bWVtby5uYW1lPW1lbW9zLyp9EmYKCkRlbGV0ZU1lbW8SHC5tZW1vcy5hcGkuRGVsZXRlTWVtb1JlcXVlc3QaFi5nb29nbGUucHJvdG9idWYuRW1wdHkiItpBBG5hbWWC0+STAhUqEy9hcGkve25hbWU9bWVtb3MvKn0SmAEKE0xpc3RNZW1vQXR0YWNobWVudHMSJS5tZW1vcy5hcGkuTGlzdE1lbW9BdHRhY2htZW50c1JlcXVlc3QaJi5tZW1vcy5hcGkuTGlzdE1lbW9BdHRhY2htZW50c1Jlc3BvbnNlIjLaQQZwYXJlbnSC0+STAiMSIS9hcGkve3BhcmVudD1tZW1vcy8qfS9hdHRhY2htZW50cxKFAQoSU2V0TWVtb0F0dGFjaG1lbnRzEiQubWVtb3MuYXBpLlNldE1lbW9BdHRhY2htZW50c1JlcXVlc3QaFi5nb29nbGUucHJvdG9idWYuRW1wdHkiMdpBBG5hbWWC0+STAiQ6ASoyHy9hcGkve25hbWU9bWVtb3MvKn0vYXR0YWNobWVudHMSkAEKEUxpc3RNZW1vUmVsYXRpb25zEiMubWVtb3MuYXBpLkxpc3RNZW1vUmVsYXRpb25zUmVxdWVzdBokLm1lbW9zLmFwaS5MaXN0TWVtb1JlbGF0aW9uc1Jlc3BvbnNlIjDaQQZwYXJlbnSC0+STAiESHy9hcGkve3BhcmVudD1tZW1vcy8qfS9yZWxhdGlvbnMSfwoQU2V0TWVtb1JlbGF0aW9ucxIiLm1lbW9zLmFwaS5TZXRNZW1vUmVsYXRpb25zUmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eSIv2kEEbmFtZYLT5JMCIjoBKjIdL2FwaS97bmFtZT1tZW1vcy8qfS9yZWxhdGlvbnMSkAEKEUxpc3RNZW1vUmVhY3Rpb25zEiMubWVtb3MuYXBpLkxpc3RNZW1vUmVhY3Rpb25zUmVxdWVzdBokLm1lbW9zLmFwaS5MaXN0TWVtb1JlYWN0aW9uc1Jlc3BvbnNlIjDaQQZwYXJlbnSC0+STAiESHy9hcGkve3BhcmVudD1tZW1vcy8qfS9yZWFjdGlvbnMSggEKEkRlbGV0ZU1lbW9SZWFjdGlvbhIkLm1lbW9zLmFwaS5EZWxldGVNZW1vUmVhY3Rpb25SZXF1ZXN0GhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5Ii7aQQRuYW1lgtPkkwIhKh8vYXBpL3tuYW1lPW1lbW9zLyovcmVhY3Rpb25zLyp9EoQBChJVcHNlcnRNZW1vUmVhY3Rpb24SJC5tZW1vcy5hcGkuVXBzZXJ0TWVtb1JlYWN0aW9uUmVxdWVzdBoTLm1lbW9zLmFwaS5SZWFjdGlvbiIz2kEGcGFyZW50gtPkkwIkOgEqIh8vYXBpL3twYXJlbnQ9bWVtb3MvKn0vcmVhY3Rpb25zEqwBChhMaXN0TWVtb0FjdGlvbkNoZWNrYm94ZXMSKi5tZW1vcy5hcGkuTGlzdE1lbW9BY3Rpb25DaGVja2JveGVzUmVxdWVzdBorLm1lbW9zLmFwaS5MaXN0TWVtb0FjdGlvbkNoZWNrYm94ZXNSZXNwb25zZSI32kEGcGFyZW50gtPkkwIoEiYvYXBpL3twYXJlbnQ9bWVtb3MvKn0vYWN0aW9uQ2hlY2tib3hlcxKmAQoUQ3JlYXRlTWVtb0FjdGlvbkl0ZW0SJi5tZW1vcy5hcGkuQ3JlYXRlTWVtb0FjdGlvbkl0ZW1SZXF1ZXN0GhkubWVtb3MuYXBpLk1lbW9BY3Rpb25JdGVtIkvaQRJwYXJlbnQsYWN0aW9uX2l0ZW2C0+STAjA6C2FjdGlvbl9pdGVtIiEvYXBpL3twYXJlbnQ9bWVtb3MvKn0vYWN0aW9uSXRlbXMSmAEKE0xpc3RNZW1vQWN0aW9uSXRlbXMSJS5tZW1vcy5hcGkuTGlzdE1lbW9BY3Rpb25JdGVtc1JlcXVlc3QaJi5tZW1vcy5hcGkuTGlzdE1lbW9BY3Rpb25JdGVtc1Jlc3BvbnNlIjLaQQZwYXJlbnSC0+STAiMSIS9hcGkve3BhcmVudD1tZW1vcy8qfS9hY3Rpb25JdGVtcxKFAQoRR2V0TWVtb0FjdGlvbkl0ZW0SIy5tZW1vcy5hcGkuR2V0TWVtb0FjdGlvbkl0ZW1SZXF1ZXN0GhkubWVtb3MuYXBpLk1lbW9BY3Rpb25JdGVtIjDaQQRuYW1lgtPkkwIjEiEvYXBpL3tuYW1lPW1lbW9zLyovYWN0aW9uSXRlbXMvKn0StwEKFFVwZGF0ZU1lbW9BY3Rpb25JdGVtEiYubWVtb3MuYXBpLlVwZGF0ZU1lbW9BY3Rpb25JdGVtUmVxdWVzdBoZLm1lbW9zLmFwaS5NZW1vQWN0aW9uSXRlbSJc2kEXYWN0aW9uX2l0ZW0sdXBkYXRlX21hc2uC0+STAjw6C2FjdGlvbl9pdGVtMi0vYXBpL3thY3Rpb25faXRlbS5uYW1lPW1lbW9zLyovYWN0aW9uSXRlbXMvKn0SiAEKFERlbGV0ZU1lbW9BY3Rpb25JdGVtEiYubWVtb3MuYXBpLkRlbGV0ZU1lbW9BY3Rpb25JdGVtUmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eSIw2kEEbmFtZYLT5JMCIyohL2FwaS97bmFtZT1tZW1vcy8qL2FjdGlvbkl0ZW1zLyp9EqEBChVDb25maXJtTWVtb0FjdGlvbkl0ZW0SJy5tZW1vcy5hcGkuQ29uZmlybU1lbW9BY3Rpb25JdGVtUmVxdWVzdBoZLm1lbW9zLmFwaS5NZW1vQWN0aW9uSXRlbSJE2kENbmFtZSxjaGVja2JveILT5JMCLjoBKiIpL2FwaS97bmFtZT1tZW1vcy8qL2FjdGlvbkl0ZW1zLyp9OmNvbmZpcm0ShAEKDkxpc3RNZW1vU2hhcmVzEiAubWVtb3MuYXBpLkxpc3RNZW1vU2hhcmVzUmVxdWVzdBohLm1lbW9zLmFwaS5MaXN0TWVtb1NoYXJlc1Jlc3BvbnNlIi3aQQZwYXJlbnSC0+STAh4SHC9hcGkve3BhcmVudD1tZW1vcy8qfS9zaGFyZXMSkAEKD0NyZWF0ZU1lbW9TaGFyZRIhLm1lbW9zLmFwaS5DcmVhdGVNZW1vU2hhcmVSZXF1ZXN0GhQubWVtb3MuYXBpLk1lbW9TaGFyZSJE2kERcGFyZW50LG1lbW9fc2hhcmWC0+STAio6Cm1lbW9fc2hhcmUiHC9hcGkve3BhcmVudD1tZW1vcy8qfS9zaGFyZXMSeQoPRGVsZXRlTWVtb1NoYXJlEiEubWVtb3MuYXBpLkRlbGV0ZU1lbW9TaGFyZVJlcXVlc3QaFi5nb29nbGUucHJvdG9idWYuRW1wdHkiK9pBBG5hbWWC0+STAh4qHC9hcGkve25hbWU9bWVtb3MvKi9zaGFyZXMvKn0SaQoNR2V0U2hhcmVkTWVtbxIfLm1lbW9zLmFwaS5HZXRTaGFyZWRNZW1vUmVxdWVzdBoPLm1lbW9zLmFwaS5NZW1vIiaC0+STAiASHi9hcGkvc2hhcmVzL3tzaGFyZV90b2tlbn0vbWVtbxJwCg9HZXRMaW5rTWV0YWRhdGESIS5tZW1vcy5hcGkuR2V0TGlua01ldGFkYXRhUmVxdWVzdBoXLm1lbW9zLmFwaS5MaW5rTWV0YWRhdGEiIYLT5JMCGxIZL2FwaS9tZW1vcy8tL2xpbmtNZXRhZGF0YRKWAQoUQmF0Y2hHZXRMaW5rTWV0YWRhdGESJi5tZW1vcy5hcGkuQmF0Y2hHZXRMaW5rTWV0YWRhdGFSZXF1ZXN0GicubWVtb3MuYXBpLkJhdGNoR2V0TGlua01ldGFkYXRhUmVzcG9uc2UiLYLT5JMCJzoBKiIiL2FwaS9tZW1vcy8tL2xpbmtNZXRhZGF0YTpiYXRjaEdldEKPAQoNY29tLm1lbW9zLmFwaUIQTWVtb1NlcnZpY2VQcm90b1ABWidnaXRodWIuY29tL3VzZW1lbW9zL21lbW9zL3Byb3RvL2dlbi9hcGmiAgNNQViqAglNZW1vcy5BcGnKAglNZW1vc1xBcGniAhVNZW1vc1xBcGlcR1BCTWV0YWRhdGHqAgpNZW1vczo6QXBpYgZwcm90bzM", [file_api_attachment_service, file_api_common, file_api_user_service, file_google_api_annotations, file_google_api_client, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_empty, file_google_protobuf_field_mask, file_google_protobuf_timestamp]);
 
 /**
  * Memo is a Markdown note written by a user.
@@ -940,6 +942,425 @@ export const UpsertMemoReactionRequestSchema: GenMessage<UpsertMemoReactionReque
   messageDesc(file_api_memo_service, 19);
 
 /**
+ * MemoCheckbox is one Markdown task checkbox parsed from a memo's content.
+ * It carries the stable position and content version used by action item links.
+ *
+ * @generated from message memos.api.MemoCheckbox
+ */
+export type MemoCheckbox = Message<"memos.api.MemoCheckbox"> & {
+  /**
+   * Stable structural position of the owning list item: the child ordinal at
+   * every level from the document root to the list item, for example [1,0] is
+   * the first list item inside the second top-level block. The path is unique
+   * within one parsed document and stays valid across text-only edits.
+   *
+   * @generated from field: repeated int32 path = 1;
+   */
+  path: number[];
+
+  /**
+   * Document-order ordinal of this checkbox among every task checkbox in the
+   * content.
+   *
+   * @generated from field: int32 index = 2;
+   */
+  index: number;
+
+  /**
+   * Zero-based ordinal among checkboxes whose normalized label has the same
+   * content hash. This distinguishes two identically named checkboxes at bind
+   * time.
+   *
+   * @generated from field: int32 same_label_ordinal = 3;
+   */
+  sameLabelOrdinal: number;
+
+  /**
+   * SHA-256 hex digest of the whitespace-normalized label: the checkbox's
+   * content version at bind time.
+   *
+   * @generated from field: string content_hash = 4;
+   */
+  contentHash: string;
+
+  /**
+   * Plain-text label currently rendered for the checkbox.
+   *
+   * @generated from field: string label = 5;
+   */
+  label: string;
+
+  /**
+   * Whether the checkbox is checked in the current Markdown content.
+   *
+   * @generated from field: bool checked = 6;
+   */
+  checked: boolean;
+
+  /**
+   * Output only. Resource name of the action item bound to this checkbox,
+   * empty when the checkbox has no association.
+   *
+   * @generated from field: string action_item = 7;
+   */
+  actionItem: string;
+};
+
+/**
+ * Describes the message memos.api.MemoCheckbox.
+ * Use `create(MemoCheckboxSchema)` to create a new message.
+ */
+export const MemoCheckboxSchema: GenMessage<MemoCheckbox> = /*@__PURE__*/
+  messageDesc(file_api_memo_service, 20);
+
+/**
+ * MemoActionItem associates one Markdown checkbox of a Space memo with the
+ * member responsible for it. Completion state is stored on the association and
+ * updated independently of the memo body.
+ *
+ * @generated from message memos.api.MemoActionItem
+ */
+export type MemoActionItem = Message<"memos.api.MemoActionItem"> & {
+  /**
+   * Identifier. The resource name of the action item.
+   * Format: memos/{memo}/actionItems/{action_item}
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * Output only. The memo that owns the checkbox.
+   * Format: memos/{memo}
+   *
+   * @generated from field: string memo = 2;
+   */
+  memo: string;
+
+  /**
+   * Required. The Space member responsible for completing the item.
+   * Format: users/{user}
+   *
+   * @generated from field: string assignee = 3;
+   */
+  assignee: string;
+
+  /**
+   * Output only. The assignee's user profile when it still resolves.
+   *
+   * @generated from field: memos.api.User assignee_user = 4;
+   */
+  assigneeUser?: User | undefined;
+
+  /**
+   * Output only. The member who created the association.
+   * Format: users/{user}
+   *
+   * @generated from field: string creator = 5;
+   */
+  creator: string;
+
+  /**
+   * Whether the assignee has completed the action item. This state is
+   * independent of the Markdown checkbox's checked marker; updating it never
+   * rewrites the memo body.
+   *
+   * @generated from field: bool completed = 6;
+   */
+  completed: boolean;
+
+  /**
+   * Output only. When the item was last marked completed; unset while open.
+   *
+   * @generated from field: google.protobuf.Timestamp completed_time = 7;
+   */
+  completedTime?: Timestamp | undefined;
+
+  /**
+   * Output only. Creation time.
+   *
+   * @generated from field: google.protobuf.Timestamp create_time = 8;
+   */
+  createTime?: Timestamp | undefined;
+
+  /**
+   * Output only. Last update time.
+   *
+   * @generated from field: google.protobuf.Timestamp update_time = 9;
+   */
+  updateTime?: Timestamp | undefined;
+
+  /**
+   * Required on create. A checkbox selector taken from the current memo
+   * content, typically from ListMemoActionCheckboxes. The server re-parses the
+   * memo and stores the authoritative anchor; client-supplied path and hash
+   * are validated, not trusted.
+   *
+   * @generated from field: memos.api.MemoCheckbox checkbox = 10;
+   */
+  checkbox?: MemoCheckbox | undefined;
+
+  /**
+   * Output only. The binding anchor recorded when the link was created or last
+   * confirmed: the checkbox content version and stable position at that time.
+   *
+   * @generated from field: memos.api.MemoCheckbox anchor = 11;
+   */
+  anchor?: MemoCheckbox | undefined;
+
+  /**
+   * Output only. How the stored anchor resolves against the memo's current
+   * content.
+   *
+   * @generated from field: memos.api.MemoActionItemStatus status = 12;
+   */
+  status: MemoActionItemStatus;
+
+  /**
+   * Output only. The current checkbox uniquely located by the anchor when
+   * status is ACTIVE. Empty when status is PENDING_CONFIRMATION; the link is
+   * never resolved to an ambiguous same-named checkbox.
+   *
+   * @generated from field: memos.api.MemoCheckbox resolved_checkbox = 13;
+   */
+  resolvedCheckbox?: MemoCheckbox | undefined;
+};
+
+/**
+ * Describes the message memos.api.MemoActionItem.
+ * Use `create(MemoActionItemSchema)` to create a new message.
+ */
+export const MemoActionItemSchema: GenMessage<MemoActionItem> = /*@__PURE__*/
+  messageDesc(file_api_memo_service, 21);
+
+/**
+ * Request message for MemoService.ListMemoActionCheckboxes.
+ *
+ * @generated from message memos.api.ListMemoActionCheckboxesRequest
+ */
+export type ListMemoActionCheckboxesRequest = Message<"memos.api.ListMemoActionCheckboxesRequest"> & {
+  /**
+   * Required. The resource name of the memo.
+   * Format: memos/{memo}
+   *
+   * @generated from field: string parent = 1;
+   */
+  parent: string;
+};
+
+/**
+ * Describes the message memos.api.ListMemoActionCheckboxesRequest.
+ * Use `create(ListMemoActionCheckboxesRequestSchema)` to create a new message.
+ */
+export const ListMemoActionCheckboxesRequestSchema: GenMessage<ListMemoActionCheckboxesRequest> = /*@__PURE__*/
+  messageDesc(file_api_memo_service, 22);
+
+/**
+ * Response message for MemoService.ListMemoActionCheckboxes.
+ *
+ * @generated from message memos.api.ListMemoActionCheckboxesResponse
+ */
+export type ListMemoActionCheckboxesResponse = Message<"memos.api.ListMemoActionCheckboxesResponse"> & {
+  /**
+   * The task checkboxes in document order.
+   *
+   * @generated from field: repeated memos.api.MemoCheckbox checkboxes = 1;
+   */
+  checkboxes: MemoCheckbox[];
+};
+
+/**
+ * Describes the message memos.api.ListMemoActionCheckboxesResponse.
+ * Use `create(ListMemoActionCheckboxesResponseSchema)` to create a new message.
+ */
+export const ListMemoActionCheckboxesResponseSchema: GenMessage<ListMemoActionCheckboxesResponse> = /*@__PURE__*/
+  messageDesc(file_api_memo_service, 23);
+
+/**
+ * Request message for MemoService.CreateMemoActionItem.
+ *
+ * @generated from message memos.api.CreateMemoActionItemRequest
+ */
+export type CreateMemoActionItemRequest = Message<"memos.api.CreateMemoActionItemRequest"> & {
+  /**
+   * Required. The resource name of the memo containing the checkbox.
+   * Format: memos/{memo}
+   *
+   * @generated from field: string parent = 1;
+   */
+  parent: string;
+
+  /**
+   * Required. The association to create. Its checkbox selector identifies the
+   * target in the current content and its assignee must be a Space member.
+   *
+   * @generated from field: memos.api.MemoActionItem action_item = 2;
+   */
+  actionItem?: MemoActionItem | undefined;
+
+  /**
+   * Optional. The UID to use for the action item segment of the resource name.
+   * Must match the public UID pattern. If empty, a UUID is generated.
+   *
+   * @generated from field: string action_item_id = 3;
+   */
+  actionItemId: string;
+};
+
+/**
+ * Describes the message memos.api.CreateMemoActionItemRequest.
+ * Use `create(CreateMemoActionItemRequestSchema)` to create a new message.
+ */
+export const CreateMemoActionItemRequestSchema: GenMessage<CreateMemoActionItemRequest> = /*@__PURE__*/
+  messageDesc(file_api_memo_service, 24);
+
+/**
+ * Request message for MemoService.ListMemoActionItems.
+ *
+ * @generated from message memos.api.ListMemoActionItemsRequest
+ */
+export type ListMemoActionItemsRequest = Message<"memos.api.ListMemoActionItemsRequest"> & {
+  /**
+   * Required. The resource name of the memo.
+   * Format: memos/{memo}
+   *
+   * @generated from field: string parent = 1;
+   */
+  parent: string;
+};
+
+/**
+ * Describes the message memos.api.ListMemoActionItemsRequest.
+ * Use `create(ListMemoActionItemsRequestSchema)` to create a new message.
+ */
+export const ListMemoActionItemsRequestSchema: GenMessage<ListMemoActionItemsRequest> = /*@__PURE__*/
+  messageDesc(file_api_memo_service, 25);
+
+/**
+ * Response message for MemoService.ListMemoActionItems.
+ *
+ * @generated from message memos.api.ListMemoActionItemsResponse
+ */
+export type ListMemoActionItemsResponse = Message<"memos.api.ListMemoActionItemsResponse"> & {
+  /**
+   * The action item associations in creation order.
+   *
+   * @generated from field: repeated memos.api.MemoActionItem action_items = 1;
+   */
+  actionItems: MemoActionItem[];
+};
+
+/**
+ * Describes the message memos.api.ListMemoActionItemsResponse.
+ * Use `create(ListMemoActionItemsResponseSchema)` to create a new message.
+ */
+export const ListMemoActionItemsResponseSchema: GenMessage<ListMemoActionItemsResponse> = /*@__PURE__*/
+  messageDesc(file_api_memo_service, 26);
+
+/**
+ * Request message for MemoService.GetMemoActionItem.
+ *
+ * @generated from message memos.api.GetMemoActionItemRequest
+ */
+export type GetMemoActionItemRequest = Message<"memos.api.GetMemoActionItemRequest"> & {
+  /**
+   * Required. The resource name of the action item.
+   * Format: memos/{memo}/actionItems/{action_item}
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message memos.api.GetMemoActionItemRequest.
+ * Use `create(GetMemoActionItemRequestSchema)` to create a new message.
+ */
+export const GetMemoActionItemRequestSchema: GenMessage<GetMemoActionItemRequest> = /*@__PURE__*/
+  messageDesc(file_api_memo_service, 27);
+
+/**
+ * Request message for MemoService.UpdateMemoActionItem.
+ *
+ * @generated from message memos.api.UpdateMemoActionItemRequest
+ */
+export type UpdateMemoActionItemRequest = Message<"memos.api.UpdateMemoActionItemRequest"> & {
+  /**
+   * Required. The action item with updated values. Its name identifies the
+   * association to update.
+   *
+   * @generated from field: memos.api.MemoActionItem action_item = 1;
+   */
+  actionItem?: MemoActionItem | undefined;
+
+  /**
+   * Required. The fields to update. Supported paths: completed, assignee.
+   *
+   * @generated from field: google.protobuf.FieldMask update_mask = 2;
+   */
+  updateMask?: FieldMask | undefined;
+};
+
+/**
+ * Describes the message memos.api.UpdateMemoActionItemRequest.
+ * Use `create(UpdateMemoActionItemRequestSchema)` to create a new message.
+ */
+export const UpdateMemoActionItemRequestSchema: GenMessage<UpdateMemoActionItemRequest> = /*@__PURE__*/
+  messageDesc(file_api_memo_service, 28);
+
+/**
+ * Request message for MemoService.DeleteMemoActionItem.
+ *
+ * @generated from message memos.api.DeleteMemoActionItemRequest
+ */
+export type DeleteMemoActionItemRequest = Message<"memos.api.DeleteMemoActionItemRequest"> & {
+  /**
+   * Required. The resource name of the action item to delete.
+   * Format: memos/{memo}/actionItems/{action_item}
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message memos.api.DeleteMemoActionItemRequest.
+ * Use `create(DeleteMemoActionItemRequestSchema)` to create a new message.
+ */
+export const DeleteMemoActionItemRequestSchema: GenMessage<DeleteMemoActionItemRequest> = /*@__PURE__*/
+  messageDesc(file_api_memo_service, 29);
+
+/**
+ * Request message for MemoService.ConfirmMemoActionItem.
+ *
+ * @generated from message memos.api.ConfirmMemoActionItemRequest
+ */
+export type ConfirmMemoActionItemRequest = Message<"memos.api.ConfirmMemoActionItemRequest"> & {
+  /**
+   * Required. The resource name of the pending action item.
+   * Format: memos/{memo}/actionItems/{action_item}
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * Required. The current checkbox the association should bind to. The selector
+   * must match a checkbox in the memo's current content.
+   *
+   * @generated from field: memos.api.MemoCheckbox checkbox = 2;
+   */
+  checkbox?: MemoCheckbox | undefined;
+};
+
+/**
+ * Describes the message memos.api.ConfirmMemoActionItemRequest.
+ * Use `create(ConfirmMemoActionItemRequestSchema)` to create a new message.
+ */
+export const ConfirmMemoActionItemRequestSchema: GenMessage<ConfirmMemoActionItemRequest> = /*@__PURE__*/
+  messageDesc(file_api_memo_service, 30);
+
+/**
  * MemoShare is an access grant that permits read-only access to a memo via an
  * opaque bearer token.
  *
@@ -976,7 +1397,7 @@ export type MemoShare = Message<"memos.api.MemoShare"> & {
  * Use `create(MemoShareSchema)` to create a new message.
  */
 export const MemoShareSchema: GenMessage<MemoShare> = /*@__PURE__*/
-  messageDesc(file_api_memo_service, 20);
+  messageDesc(file_api_memo_service, 31);
 
 /**
  * Request message for MemoService.ListMemoShares.
@@ -998,7 +1419,7 @@ export type ListMemoSharesRequest = Message<"memos.api.ListMemoSharesRequest"> &
  * Use `create(ListMemoSharesRequestSchema)` to create a new message.
  */
 export const ListMemoSharesRequestSchema: GenMessage<ListMemoSharesRequest> = /*@__PURE__*/
-  messageDesc(file_api_memo_service, 21);
+  messageDesc(file_api_memo_service, 32);
 
 /**
  * Response message for MemoService.ListMemoShares.
@@ -1019,7 +1440,7 @@ export type ListMemoSharesResponse = Message<"memos.api.ListMemoSharesResponse">
  * Use `create(ListMemoSharesResponseSchema)` to create a new message.
  */
 export const ListMemoSharesResponseSchema: GenMessage<ListMemoSharesResponse> = /*@__PURE__*/
-  messageDesc(file_api_memo_service, 22);
+  messageDesc(file_api_memo_service, 33);
 
 /**
  * Request message for MemoService.CreateMemoShare.
@@ -1048,7 +1469,7 @@ export type CreateMemoShareRequest = Message<"memos.api.CreateMemoShareRequest">
  * Use `create(CreateMemoShareRequestSchema)` to create a new message.
  */
 export const CreateMemoShareRequestSchema: GenMessage<CreateMemoShareRequest> = /*@__PURE__*/
-  messageDesc(file_api_memo_service, 23);
+  messageDesc(file_api_memo_service, 34);
 
 /**
  * Request message for MemoService.DeleteMemoShare.
@@ -1070,7 +1491,7 @@ export type DeleteMemoShareRequest = Message<"memos.api.DeleteMemoShareRequest">
  * Use `create(DeleteMemoShareRequestSchema)` to create a new message.
  */
 export const DeleteMemoShareRequestSchema: GenMessage<DeleteMemoShareRequest> = /*@__PURE__*/
-  messageDesc(file_api_memo_service, 24);
+  messageDesc(file_api_memo_service, 35);
 
 /**
  * Request message for MemoService.GetSharedMemo.
@@ -1091,7 +1512,7 @@ export type GetSharedMemoRequest = Message<"memos.api.GetSharedMemoRequest"> & {
  * Use `create(GetSharedMemoRequestSchema)` to create a new message.
  */
 export const GetSharedMemoRequestSchema: GenMessage<GetSharedMemoRequest> = /*@__PURE__*/
-  messageDesc(file_api_memo_service, 25);
+  messageDesc(file_api_memo_service, 36);
 
 /**
  * LinkMetadata is the preview metadata of a web link.
@@ -1133,7 +1554,7 @@ export type LinkMetadata = Message<"memos.api.LinkMetadata"> & {
  * Use `create(LinkMetadataSchema)` to create a new message.
  */
 export const LinkMetadataSchema: GenMessage<LinkMetadata> = /*@__PURE__*/
-  messageDesc(file_api_memo_service, 26);
+  messageDesc(file_api_memo_service, 37);
 
 /**
  * Request message for MemoService.GetLinkMetadata.
@@ -1154,7 +1575,7 @@ export type GetLinkMetadataRequest = Message<"memos.api.GetLinkMetadataRequest">
  * Use `create(GetLinkMetadataRequestSchema)` to create a new message.
  */
 export const GetLinkMetadataRequestSchema: GenMessage<GetLinkMetadataRequest> = /*@__PURE__*/
-  messageDesc(file_api_memo_service, 27);
+  messageDesc(file_api_memo_service, 38);
 
 /**
  * Request message for MemoService.BatchGetLinkMetadata.
@@ -1175,7 +1596,7 @@ export type BatchGetLinkMetadataRequest = Message<"memos.api.BatchGetLinkMetadat
  * Use `create(BatchGetLinkMetadataRequestSchema)` to create a new message.
  */
 export const BatchGetLinkMetadataRequestSchema: GenMessage<BatchGetLinkMetadataRequest> = /*@__PURE__*/
-  messageDesc(file_api_memo_service, 28);
+  messageDesc(file_api_memo_service, 39);
 
 /**
  * Response message for MemoService.BatchGetLinkMetadata.
@@ -1196,7 +1617,7 @@ export type BatchGetLinkMetadataResponse = Message<"memos.api.BatchGetLinkMetada
  * Use `create(BatchGetLinkMetadataResponseSchema)` to create a new message.
  */
 export const BatchGetLinkMetadataResponseSchema: GenMessage<BatchGetLinkMetadataResponse> = /*@__PURE__*/
-  messageDesc(file_api_memo_service, 29);
+  messageDesc(file_api_memo_service, 40);
 
 /**
  * Visibility controls who can read a memo.
@@ -1244,6 +1665,41 @@ export enum Visibility {
  */
 export const VisibilitySchema: GenEnum<Visibility> = /*@__PURE__*/
   enumDesc(file_api_memo_service, 0);
+
+/**
+ * MemoActionItemStatus is the resolution state of an action item's checkbox
+ * anchor against the memo's current content.
+ *
+ * @generated from enum memos.api.MemoActionItemStatus
+ */
+export enum MemoActionItemStatus {
+  /**
+   * @generated from enum value: MEMO_ACTION_ITEM_STATUS_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * The anchor uniquely identifies exactly one current checkbox.
+   *
+   * @generated from enum value: MEMO_ACTION_ITEM_STATUS_ACTIVE = 1;
+   */
+  ACTIVE = 1,
+
+  /**
+   * The bound checkbox was removed, its content version changed, or the anchor
+   * matches more than one same-named checkbox after a rearrangement. The link
+   * is not attached to a guess and must be confirmed by a member.
+   *
+   * @generated from enum value: MEMO_ACTION_ITEM_STATUS_PENDING_CONFIRMATION = 2;
+   */
+  PENDING_CONFIRMATION = 2,
+}
+
+/**
+ * Describes the enum memos.api.MemoActionItemStatus.
+ */
+export const MemoActionItemStatusSchema: GenEnum<MemoActionItemStatus> = /*@__PURE__*/
+  enumDesc(file_api_memo_service, 1);
 
 /**
  * MemoService manages memos and their attachments, relations, comments,
@@ -1389,6 +1845,95 @@ export const MemoService: GenService<{
     methodKind: "unary";
     input: typeof UpsertMemoReactionRequestSchema;
     output: typeof ReactionSchema;
+  },
+  /**
+   * ListMemoActionCheckboxes lists the Markdown task checkboxes currently in a
+   * Space memo, each with the stable anchor used to bind action items. The
+   * caller must be an active member of the memo's Space. Unassociated
+   * checkboxes are returned too, exactly as parsed from the current body.
+   *
+   * @generated from rpc memos.api.MemoService.ListMemoActionCheckboxes
+   */
+  listMemoActionCheckboxes: {
+    methodKind: "unary";
+    input: typeof ListMemoActionCheckboxesRequestSchema;
+    output: typeof ListMemoActionCheckboxesResponseSchema;
+  },
+  /**
+   * CreateMemoActionItem binds one checkbox of a Space memo to a Space member.
+   * The binding records the checkbox's content version and stable structural
+   * position. The assignee can then update completion independently of the memo
+   * body. Requires active Space membership, and the assignee must be an active
+   * member of the same Space.
+   *
+   * @generated from rpc memos.api.MemoService.CreateMemoActionItem
+   */
+  createMemoActionItem: {
+    methodKind: "unary";
+    input: typeof CreateMemoActionItemRequestSchema;
+    output: typeof MemoActionItemSchema;
+  },
+  /**
+   * ListMemoActionItems lists the action item associations of a Space memo.
+   * Each item carries its anchor resolution against the current body; links
+   * that can no longer be uniquely located are PENDING_CONFIRMATION. Requires
+   * active Space membership.
+   *
+   * @generated from rpc memos.api.MemoService.ListMemoActionItems
+   */
+  listMemoActionItems: {
+    methodKind: "unary";
+    input: typeof ListMemoActionItemsRequestSchema;
+    output: typeof ListMemoActionItemsResponseSchema;
+  },
+  /**
+   * GetMemoActionItem gets one action item association with its current
+   * resolution. Requires active Space membership.
+   *
+   * @generated from rpc memos.api.MemoService.GetMemoActionItem
+   */
+  getMemoActionItem: {
+    methodKind: "unary";
+    input: typeof GetMemoActionItemRequestSchema;
+    output: typeof MemoActionItemSchema;
+  },
+  /**
+   * UpdateMemoActionItem updates the completion state or assignee of an action
+   * item. Completion updates never rewrite the memo body, so concurrent edits
+   * to the memo cannot be overwritten. The assignee may update their own item;
+   * a Space administrator or instance administrator may update any item.
+   *
+   * @generated from rpc memos.api.MemoService.UpdateMemoActionItem
+   */
+  updateMemoActionItem: {
+    methodKind: "unary";
+    input: typeof UpdateMemoActionItemRequestSchema;
+    output: typeof MemoActionItemSchema;
+  },
+  /**
+   * DeleteMemoActionItem removes the association without changing the Markdown
+   * checkbox. Allowed for the link creator, the assignee, a Space
+   * administrator, or an instance administrator.
+   *
+   * @generated from rpc memos.api.MemoService.DeleteMemoActionItem
+   */
+  deleteMemoActionItem: {
+    methodKind: "unary";
+    input: typeof DeleteMemoActionItemRequestSchema;
+    output: typeof EmptySchema;
+  },
+  /**
+   * ConfirmMemoActionItem re-binds a pending association to an explicitly
+   * chosen current checkbox after a rearrangement made its location ambiguous.
+   * The server validates the selector against the current body and never
+   * guesses a same-named checkbox.
+   *
+   * @generated from rpc memos.api.MemoService.ConfirmMemoActionItem
+   */
+  confirmMemoActionItem: {
+    methodKind: "unary";
+    input: typeof ConfirmMemoActionItemRequestSchema;
+    output: typeof MemoActionItemSchema;
   },
   /**
    * ListMemoShares lists all share links for a memo. Requires the memo creator

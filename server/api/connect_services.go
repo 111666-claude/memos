@@ -477,6 +477,62 @@ func (s *ConnectServiceHandler) DeleteMemoReaction(ctx context.Context, req *con
 	return connect.NewResponse(resp), nil
 }
 
+func (s *ConnectServiceHandler) ListMemoActionCheckboxes(ctx context.Context, req *connect.Request[apipb.ListMemoActionCheckboxesRequest]) (*connect.Response[apipb.ListMemoActionCheckboxesResponse], error) {
+	resp, err := s.APIService.ListMemoActionCheckboxes(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) CreateMemoActionItem(ctx context.Context, req *connect.Request[apipb.CreateMemoActionItemRequest]) (*connect.Response[apipb.MemoActionItem], error) {
+	resp, err := s.APIService.CreateMemoActionItem(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ListMemoActionItems(ctx context.Context, req *connect.Request[apipb.ListMemoActionItemsRequest]) (*connect.Response[apipb.ListMemoActionItemsResponse], error) {
+	resp, err := s.APIService.ListMemoActionItems(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) GetMemoActionItem(ctx context.Context, req *connect.Request[apipb.GetMemoActionItemRequest]) (*connect.Response[apipb.MemoActionItem], error) {
+	resp, err := s.APIService.GetMemoActionItem(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) UpdateMemoActionItem(ctx context.Context, req *connect.Request[apipb.UpdateMemoActionItemRequest]) (*connect.Response[apipb.MemoActionItem], error) {
+	resp, err := s.APIService.UpdateMemoActionItem(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) DeleteMemoActionItem(ctx context.Context, req *connect.Request[apipb.DeleteMemoActionItemRequest]) (*connect.Response[emptypb.Empty], error) {
+	resp, err := s.APIService.DeleteMemoActionItem(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ConfirmMemoActionItem(ctx context.Context, req *connect.Request[apipb.ConfirmMemoActionItemRequest]) (*connect.Response[apipb.MemoActionItem], error) {
+	resp, err := s.APIService.ConfirmMemoActionItem(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
 func (s *ConnectServiceHandler) CreateMemoShare(ctx context.Context, req *connect.Request[apipb.CreateMemoShareRequest]) (*connect.Response[apipb.MemoShare], error) {
 	resp, err := s.APIService.CreateMemoShare(ctx, req.Msg)
 	if err != nil {

@@ -130,6 +130,13 @@ type Driver interface {
 	GetMemoShare(ctx context.Context, find *FindMemoShare) (*MemoShare, error)
 	DeleteMemoShare(ctx context.Context, delete *DeleteMemoShare) error
 
+	// MemoActionItem model related methods.
+	CreateMemoActionItem(ctx context.Context, create *MemoActionItem) (*MemoActionItem, error)
+	ListMemoActionItems(ctx context.Context, find *FindMemoActionItem) ([]*MemoActionItem, error)
+	GetMemoActionItem(ctx context.Context, find *FindMemoActionItem) (*MemoActionItem, error)
+	UpdateMemoActionItem(ctx context.Context, update *UpdateMemoActionItem) (*MemoActionItem, error)
+	DeleteMemoActionItem(ctx context.Context, delete *DeleteMemoActionItem) error
+
 	// UserIdentity model related methods.
 	CreateUserIdentity(ctx context.Context, create *UserIdentity) (*UserIdentity, error)
 	CreateUserWithIdentity(ctx context.Context, createUser *User, createIdentity *UserIdentity) (*User, error)

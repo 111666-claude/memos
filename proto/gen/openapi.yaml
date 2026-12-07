@@ -1049,6 +1049,263 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Status'
+    /api/memos/{memo}/actionCheckboxes:
+        get:
+            tags:
+                - MemoService
+            description: |-
+                ListMemoActionCheckboxes lists the Markdown task checkboxes currently in a
+                 Space memo, each with the stable anchor used to bind action items. The
+                 caller must be an active member of the memo's Space. Unassociated
+                 checkboxes are returned too, exactly as parsed from the current body.
+            operationId: MemoService_ListMemoActionCheckboxes
+            parameters:
+                - name: memo
+                  in: path
+                  description: The memo id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListMemoActionCheckboxesResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memos/{memo}/actionItems:
+        get:
+            tags:
+                - MemoService
+            description: |-
+                ListMemoActionItems lists the action item associations of a Space memo.
+                 Each item carries its anchor resolution against the current body; links
+                 that can no longer be uniquely located are PENDING_CONFIRMATION. Requires
+                 active Space membership.
+            operationId: MemoService_ListMemoActionItems
+            parameters:
+                - name: memo
+                  in: path
+                  description: The memo id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListMemoActionItemsResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        post:
+            tags:
+                - MemoService
+            description: |-
+                CreateMemoActionItem binds one checkbox of a Space memo to a Space member.
+                 The binding records the checkbox's content version and stable structural
+                 position. The assignee can then update completion independently of the memo
+                 body. Requires active Space membership, and the assignee must be an active
+                 member of the same Space.
+            operationId: MemoService_CreateMemoActionItem
+            parameters:
+                - name: memo
+                  in: path
+                  description: The memo id.
+                  required: true
+                  schema:
+                    type: string
+                - name: actionItemId
+                  in: query
+                  description: |-
+                    Optional. The UID to use for the action item segment of the resource name.
+                     Must match the public UID pattern. If empty, a UUID is generated.
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/MemoActionItem'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MemoActionItem'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memos/{memo}/actionItems/{actionItem}:
+        get:
+            tags:
+                - MemoService
+            description: |-
+                GetMemoActionItem gets one action item association with its current
+                 resolution. Requires active Space membership.
+            operationId: MemoService_GetMemoActionItem
+            parameters:
+                - name: memo
+                  in: path
+                  description: The memo id.
+                  required: true
+                  schema:
+                    type: string
+                - name: actionItem
+                  in: path
+                  description: The actionItem id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MemoActionItem'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        delete:
+            tags:
+                - MemoService
+            description: |-
+                DeleteMemoActionItem removes the association without changing the Markdown
+                 checkbox. Allowed for the link creator, the assignee, a Space
+                 administrator, or an instance administrator.
+            operationId: MemoService_DeleteMemoActionItem
+            parameters:
+                - name: memo
+                  in: path
+                  description: The memo id.
+                  required: true
+                  schema:
+                    type: string
+                - name: actionItem
+                  in: path
+                  description: The actionItem id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        patch:
+            tags:
+                - MemoService
+            description: |-
+                UpdateMemoActionItem updates the completion state or assignee of an action
+                 item. Completion updates never rewrite the memo body, so concurrent edits
+                 to the memo cannot be overwritten. The assignee may update their own item;
+                 a Space administrator or instance administrator may update any item.
+            operationId: MemoService_UpdateMemoActionItem
+            parameters:
+                - name: memo
+                  in: path
+                  description: The memo id.
+                  required: true
+                  schema:
+                    type: string
+                - name: actionItem
+                  in: path
+                  description: The actionItem id.
+                  required: true
+                  schema:
+                    type: string
+                - name: updateMask
+                  in: query
+                  description: 'Required. The fields to update. Supported paths: completed, assignee.'
+                  schema:
+                    type: string
+                    format: field-mask
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/MemoActionItem'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MemoActionItem'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/memos/{memo}/actionItems/{actionItem}:confirm:
+        post:
+            tags:
+                - MemoService
+            description: |-
+                ConfirmMemoActionItem re-binds a pending association to an explicitly
+                 chosen current checkbox after a rearrangement made its location ambiguous.
+                 The server validates the selector against the current body and never
+                 guesses a same-named checkbox.
+            operationId: MemoService_ConfirmMemoActionItem
+            parameters:
+                - name: memo
+                  in: path
+                  description: The memo id.
+                  required: true
+                  schema:
+                    type: string
+                - name: actionItem
+                  in: path
+                  description: The actionItem id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ConfirmMemoActionItemRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MemoActionItem'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
     /api/memos/{memo}/attachments:
         get:
             tags:
@@ -3629,6 +3886,24 @@ components:
                         type: string
                     description: The managed field paths the configuration does not write after creation, so the API accepts edits to them.
             description: ManagedResource is one resource the configuration manages.
+        ConfirmMemoActionItemRequest:
+            required:
+                - name
+                - checkbox
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: |-
+                        Required. The resource name of the pending action item.
+                         Format: memos/{memo}/actionItems/{action_item}
+                checkbox:
+                    allOf:
+                        - $ref: '#/components/schemas/MemoCheckbox'
+                    description: |-
+                        Required. The current checkbox the association should bind to. The selector
+                         must match a checkbox in the memo's current content.
+            description: Request message for MemoService.ConfirmMemoActionItem.
         CreateLinkedIdentityRequest:
             required:
                 - parent
@@ -4418,6 +4693,24 @@ components:
                         $ref: '#/components/schemas/LinkedIdentity'
                     description: The linked identities.
             description: Response message for UserService.ListLinkedIdentities.
+        ListMemoActionCheckboxesResponse:
+            type: object
+            properties:
+                checkboxes:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MemoCheckbox'
+                    description: The task checkboxes in document order.
+            description: Response message for MemoService.ListMemoActionCheckboxes.
+        ListMemoActionItemsResponse:
+            type: object
+            properties:
+                actionItems:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MemoActionItem'
+                    description: The action item associations in creation order.
+            description: Response message for MemoService.ListMemoActionItems.
         ListMemoAttachmentsResponse:
             type: object
             properties:
@@ -4780,6 +5073,145 @@ components:
                          can read.
                     format: int32
             description: Memo is a Markdown note written by a user.
+        MemoActionItem:
+            required:
+                - assignee
+                - checkbox
+            type: object
+            properties:
+                name:
+                    readOnly: true
+                    type: string
+                    description: |-
+                        Identifier. The resource name of the action item.
+                         Format: memos/{memo}/actionItems/{action_item}
+                memo:
+                    readOnly: true
+                    type: string
+                    description: |-
+                        Output only. The memo that owns the checkbox.
+                         Format: memos/{memo}
+                assignee:
+                    type: string
+                    description: |-
+                        Required. The Space member responsible for completing the item.
+                         Format: users/{user}
+                assigneeUser:
+                    readOnly: true
+                    allOf:
+                        - $ref: '#/components/schemas/User'
+                    description: Output only. The assignee's user profile when it still resolves.
+                creator:
+                    readOnly: true
+                    type: string
+                    description: |-
+                        Output only. The member who created the association.
+                         Format: users/{user}
+                completed:
+                    type: boolean
+                    description: |-
+                        Whether the assignee has completed the action item. This state is
+                         independent of the Markdown checkbox's checked marker; updating it never
+                         rewrites the memo body.
+                completedTime:
+                    readOnly: true
+                    type: string
+                    description: Output only. When the item was last marked completed; unset while open.
+                    format: date-time
+                createTime:
+                    readOnly: true
+                    type: string
+                    description: Output only. Creation time.
+                    format: date-time
+                updateTime:
+                    readOnly: true
+                    type: string
+                    description: Output only. Last update time.
+                    format: date-time
+                checkbox:
+                    allOf:
+                        - $ref: '#/components/schemas/MemoCheckbox'
+                    description: |-
+                        Required on create. A checkbox selector taken from the current memo
+                         content, typically from ListMemoActionCheckboxes. The server re-parses the
+                         memo and stores the authoritative anchor; client-supplied path and hash
+                         are validated, not trusted.
+                anchor:
+                    readOnly: true
+                    allOf:
+                        - $ref: '#/components/schemas/MemoCheckbox'
+                    description: |-
+                        Output only. The binding anchor recorded when the link was created or last
+                         confirmed: the checkbox content version and stable position at that time.
+                status:
+                    readOnly: true
+                    enum:
+                        - MEMO_ACTION_ITEM_STATUS_UNSPECIFIED
+                        - MEMO_ACTION_ITEM_STATUS_ACTIVE
+                        - MEMO_ACTION_ITEM_STATUS_PENDING_CONFIRMATION
+                    type: string
+                    description: |-
+                        Output only. How the stored anchor resolves against the memo's current
+                         content.
+                    format: enum
+                resolvedCheckbox:
+                    readOnly: true
+                    allOf:
+                        - $ref: '#/components/schemas/MemoCheckbox'
+                    description: |-
+                        Output only. The current checkbox uniquely located by the anchor when
+                         status is ACTIVE. Empty when status is PENDING_CONFIRMATION; the link is
+                         never resolved to an ambiguous same-named checkbox.
+            description: |-
+                MemoActionItem associates one Markdown checkbox of a Space memo with the
+                 member responsible for it. Completion state is stored on the association and
+                 updated independently of the memo body.
+        MemoCheckbox:
+            type: object
+            properties:
+                path:
+                    type: array
+                    items:
+                        type: integer
+                        format: int32
+                    description: |-
+                        Stable structural position of the owning list item: the child ordinal at
+                         every level from the document root to the list item, for example [1,0] is
+                         the first list item inside the second top-level block. The path is unique
+                         within one parsed document and stays valid across text-only edits.
+                index:
+                    type: integer
+                    description: |-
+                        Document-order ordinal of this checkbox among every task checkbox in the
+                         content.
+                    format: int32
+                sameLabelOrdinal:
+                    type: integer
+                    description: |-
+                        Zero-based ordinal among checkboxes whose normalized label has the same
+                         content hash. This distinguishes two identically named checkboxes at bind
+                         time.
+                    format: int32
+                contentHash:
+                    type: string
+                    description: |-
+                        SHA-256 hex digest of the whitespace-normalized label: the checkbox's
+                         content version at bind time.
+                label:
+                    type: string
+                    description: Plain-text label currently rendered for the checkbox.
+                checked:
+                    type: boolean
+                    description: Whether the checkbox is checked in the current Markdown content.
+                actionItem:
+                    readOnly: true
+                    type: string
+                    description: |-
+                        Output only. Resource name of the action item bound to this checkbox,
+                         empty when the checkbox has no association.
+            description: |-
+                MemoCheckbox is one Markdown task checkbox parsed from a memo's content.
+                 It carries the stable position and content version used by action item links.
         MemoRelation:
             required:
                 - memo

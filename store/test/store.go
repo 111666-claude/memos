@@ -98,15 +98,22 @@ func getTestingProfileForDriver(t *testing.T, driver string) *profile.Profile {
 	port := getUnusedPort()
 
 	var dsn string
-	switch driver {
-	case "sqlite":
-		dsn = fmt.Sprintf("%s/memos_%s.db", dir, mode)
-	case "mysql":
-		dsn = GetMySQLDSN(t)
-	case "postgres":
-		dsn = GetPostgresDSN(t)
-	default:
-		t.Fatalf("unsupported driver: %s", driver)
+	if externalDSN := os.Getenv("MEMOS_TEST_DSN"); externalDSN != "" {
+		// Local verification against an externally provisioned database server
+		// (for example a throwaway cluster without container runtime). The helper
+		// creates an isolated database per test, mirroring the container harness.
+		dsn = externalTestDSN(t, externalDSN, driver)
+	} else {
+		switch driver {
+		case "sqlite":
+			dsn = fmt.Sprintf("%s/memos_%s.db", dir, mode)
+		case "mysql":
+			dsn = GetMySQLDSN(t)
+		case "postgres":
+			dsn = GetPostgresDSN(t)
+		default:
+			t.Fatalf("unsupported driver: %s", driver)
+		}
 	}
 
 	return &profile.Profile{

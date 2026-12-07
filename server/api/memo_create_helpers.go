@@ -55,6 +55,11 @@ func (s *APIService) prepareMemoCreate(ctx context.Context, user *store.User, in
 	if memo.Visibility == store.SpaceAudience && memo.SpaceID == nil {
 		return nil, status.Error(codes.InvalidArgument, "SPACE visibility requires a space")
 	}
+	isComment := input.GetParent() != ""
+	structuredForm, err := s.validateMemoStructuredFormOnCreate(ctx, input, memo.SpaceID, isComment)
+	if err != nil {
+		return nil, err
+	}
 	if input.CreateTime != nil && input.CreateTime.IsValid() {
 		memo.CreatedTs = input.CreateTime.AsTime().Unix()
 	}
@@ -70,6 +75,9 @@ func (s *APIService) prepareMemoCreate(ctx context.Context, user *store.User, in
 	}
 	if input.Location != nil {
 		memo.Payload.Location = convertLocationToStore(input.Location)
+	}
+	if structuredForm != nil {
+		memo.Payload.StructuredForm = structuredForm
 	}
 
 	attachments, err := s.prepareMemoAttachments(ctx, user, memo, input.Attachments)

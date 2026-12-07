@@ -76,6 +76,7 @@ func (s *APIService) convertMemoFromStoreWithCreators(ctx context.Context, memo 
 		memoMessage.Tags = memo.Payload.Tags
 		memoMessage.Property = convertMemoPropertyFromStore(memo.Payload.Property)
 		memoMessage.Location = convertLocationFromStore(memo.Payload.Location)
+		memoMessage.StructuredForm = convertStructuredFormFromStore(memo.Payload.StructuredForm)
 	}
 
 	// Parent identity is part of a readable comment's context. It grants no

@@ -85,6 +85,11 @@ func TestProtectedMethodsRequireAuth(t *testing.T) {
 		"/memos.api.SpaceService/GetSpaceMember",
 		"/memos.api.SpaceService/UpdateSpaceMember",
 		"/memos.api.SpaceService/DeleteSpaceMember",
+		// MemoTemplate Service - every operation requires an authenticated Space member.
+		"/memos.api.MemoTemplateService/GetMemoTemplate",
+		"/memos.api.MemoTemplateService/ListMemoTemplateVersions",
+		"/memos.api.MemoTemplateService/CreateMemoTemplate",
+		"/memos.api.MemoTemplateService/UpdateMemoTemplate",
 		// Attachment Service - write operations
 		"/memos.api.AttachmentService/CreateAttachment",
 		"/memos.api.AttachmentService/DeleteAttachment",

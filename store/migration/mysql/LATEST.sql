@@ -50,6 +50,20 @@ CREATE TABLE `space_member` (
 
 CREATE INDEX `idx_space_member_user_id` ON `space_member`(`user_id`, `space_id`);
 
+-- space memo template (one versioned template per space; one row per version)
+CREATE TABLE `space_memo_template` (
+  `id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `space_id` INT NOT NULL,
+  `uid` VARCHAR(256) NOT NULL,
+  `version` BIGINT NOT NULL,
+  `payload` JSON NOT NULL,
+  `created_ts` BIGINT NOT NULL DEFAULT (UNIX_TIMESTAMP()),
+  `updated_ts` BIGINT NOT NULL DEFAULT (UNIX_TIMESTAMP()),
+  UNIQUE (`space_id`, `version`)
+);
+
+CREATE INDEX `idx_space_memo_template_space_id` ON `space_memo_template`(`space_id`, `version`);
+
 -- memo
 CREATE TABLE `memo` (
   `id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,

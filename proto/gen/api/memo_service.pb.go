@@ -187,9 +187,15 @@ type Memo struct {
 	UpdateTime *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
 	// Output only. The number of comments directly on this memo that the caller
 	// can read.
-	CommentCount  int32 `protobuf:"varint,18,opt,name=comment_count,json=commentCount,proto3" json:"comment_count,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	CommentCount int32 `protobuf:"varint,18,opt,name=comment_count,json=commentCount,proto3" json:"comment_count,omitempty"`
+	// Optional. The structured-form values for the Space memo template. On
+	// creation it is required when the memo's Space has a template and forbidden
+	// otherwise; comments never carry one. The server validates it against the
+	// named version and stores the validated snapshot, which is echoed back here.
+	// Edit it through the "structured_form" UpdateMemo mask path.
+	StructuredForm *StructuredForm `protobuf:"bytes,19,opt,name=structured_form,json=structuredForm,proto3" json:"structured_form,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *Memo) Reset() {
@@ -346,6 +352,13 @@ func (x *Memo) GetCommentCount() int32 {
 		return x.CommentCount
 	}
 	return 0
+}
+
+func (x *Memo) GetStructuredForm() *StructuredForm {
+	if x != nil {
+		return x.StructuredForm
+	}
+	return nil
 }
 
 // Request message for MemoService.ListMemos.
@@ -642,7 +655,7 @@ type UpdateMemoRequest struct {
 	Memo *Memo `protobuf:"bytes,1,opt,name=memo,proto3" json:"memo,omitempty"`
 	// Required. The fields to update. Supported paths: content, visibility,
 	// space, pinned, state, create_time, update_time, location, attachments,
-	// relations.
+	// relations, structured_form.
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2206,7 +2219,7 @@ var File_api_memo_service_proto protoreflect.FileDescriptor
 
 const file_api_memo_service_proto_rawDesc = "" +
 	"\n" +
-	"\x16api/memo_service.proto\x12\tmemos.api\x1a\x1capi/attachment_service.proto\x1a\x10api/common.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9b\t\n" +
+	"\x16api/memo_service.proto\x12\tmemos.api\x1a\x1capi/attachment_service.proto\x1a\x10api/common.proto\x1a\x1fapi/memo_template_service.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe4\t\n" +
 	"\x04Memo\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x120\n" +
 	"\acreator\x18\x02 \x01(\tB\x16\xe0A\x03\xfaA\x10\n" +
@@ -2233,7 +2246,8 @@ const file_api_memo_service_proto_rawDesc = "" +
 	"createTime\x12@\n" +
 	"\vupdate_time\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x01R\n" +
 	"updateTime\x12(\n" +
-	"\rcomment_count\x18\x12 \x01(\x05B\x03\xe0A\x03R\fcommentCount\x1a\xd6\x01\n" +
+	"\rcomment_count\x18\x12 \x01(\x05B\x03\xe0A\x03R\fcommentCount\x12G\n" +
+	"\x0fstructured_form\x18\x13 \x01(\v2\x19.memos.api.StructuredFormB\x03\xe0A\x01R\x0estructuredForm\x1a\xd6\x01\n" +
 	"\bProperty\x12\x14\n" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x12\x19\n" +
 	"\bhas_link\x18\x02 \x01(\bR\ahasLink\x12\x19\n" +
@@ -2460,8 +2474,9 @@ var file_api_memo_service_proto_goTypes = []any{
 	(State)(0),                           // 34: memos.api.State
 	(*Attachment)(nil),                   // 35: memos.api.Attachment
 	(*timestamppb.Timestamp)(nil),        // 36: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),        // 37: google.protobuf.FieldMask
-	(*emptypb.Empty)(nil),                // 38: google.protobuf.Empty
+	(*StructuredForm)(nil),               // 37: memos.api.StructuredForm
+	(*fieldmaskpb.FieldMask)(nil),        // 38: google.protobuf.FieldMask
+	(*emptypb.Empty)(nil),                // 39: google.protobuf.Empty
 }
 var file_api_memo_service_proto_depIdxs = []int32{
 	9,  // 0: memos.api.Memo.location:type_name -> memos.api.Location
@@ -2473,67 +2488,68 @@ var file_api_memo_service_proto_depIdxs = []int32{
 	32, // 6: memos.api.Memo.property:type_name -> memos.api.Memo.Property
 	36, // 7: memos.api.Memo.create_time:type_name -> google.protobuf.Timestamp
 	36, // 8: memos.api.Memo.update_time:type_name -> google.protobuf.Timestamp
-	34, // 9: memos.api.ListMemosRequest.state:type_name -> memos.api.State
-	2,  // 10: memos.api.ListMemosResponse.memos:type_name -> memos.api.Memo
-	2,  // 11: memos.api.CreateMemoRequest.memo:type_name -> memos.api.Memo
-	2,  // 12: memos.api.UpdateMemoRequest.memo:type_name -> memos.api.Memo
-	37, // 13: memos.api.UpdateMemoRequest.update_mask:type_name -> google.protobuf.FieldMask
-	35, // 14: memos.api.ListMemoAttachmentsResponse.attachments:type_name -> memos.api.Attachment
-	35, // 15: memos.api.SetMemoAttachmentsRequest.attachments:type_name -> memos.api.Attachment
-	33, // 16: memos.api.MemoRelation.memo:type_name -> memos.api.MemoRelation.MemoRef
-	33, // 17: memos.api.MemoRelation.related_memo:type_name -> memos.api.MemoRelation.MemoRef
-	1,  // 18: memos.api.MemoRelation.type:type_name -> memos.api.MemoRelation.Type
-	13, // 19: memos.api.ListMemoRelationsResponse.relations:type_name -> memos.api.MemoRelation
-	13, // 20: memos.api.SetMemoRelationsRequest.relations:type_name -> memos.api.MemoRelation
-	36, // 21: memos.api.Reaction.create_time:type_name -> google.protobuf.Timestamp
-	17, // 22: memos.api.ListMemoReactionsResponse.reactions:type_name -> memos.api.Reaction
-	17, // 23: memos.api.UpsertMemoReactionRequest.reaction:type_name -> memos.api.Reaction
-	36, // 24: memos.api.MemoShare.create_time:type_name -> google.protobuf.Timestamp
-	36, // 25: memos.api.MemoShare.expire_time:type_name -> google.protobuf.Timestamp
-	22, // 26: memos.api.ListMemoSharesResponse.memo_shares:type_name -> memos.api.MemoShare
-	22, // 27: memos.api.CreateMemoShareRequest.memo_share:type_name -> memos.api.MemoShare
-	28, // 28: memos.api.BatchGetLinkMetadataResponse.link_metadata:type_name -> memos.api.LinkMetadata
-	3,  // 29: memos.api.MemoService.ListMemos:input_type -> memos.api.ListMemosRequest
-	5,  // 30: memos.api.MemoService.GetMemo:input_type -> memos.api.GetMemoRequest
-	6,  // 31: memos.api.MemoService.CreateMemo:input_type -> memos.api.CreateMemoRequest
-	7,  // 32: memos.api.MemoService.UpdateMemo:input_type -> memos.api.UpdateMemoRequest
-	8,  // 33: memos.api.MemoService.DeleteMemo:input_type -> memos.api.DeleteMemoRequest
-	10, // 34: memos.api.MemoService.ListMemoAttachments:input_type -> memos.api.ListMemoAttachmentsRequest
-	12, // 35: memos.api.MemoService.SetMemoAttachments:input_type -> memos.api.SetMemoAttachmentsRequest
-	14, // 36: memos.api.MemoService.ListMemoRelations:input_type -> memos.api.ListMemoRelationsRequest
-	16, // 37: memos.api.MemoService.SetMemoRelations:input_type -> memos.api.SetMemoRelationsRequest
-	18, // 38: memos.api.MemoService.ListMemoReactions:input_type -> memos.api.ListMemoReactionsRequest
-	20, // 39: memos.api.MemoService.DeleteMemoReaction:input_type -> memos.api.DeleteMemoReactionRequest
-	21, // 40: memos.api.MemoService.UpsertMemoReaction:input_type -> memos.api.UpsertMemoReactionRequest
-	23, // 41: memos.api.MemoService.ListMemoShares:input_type -> memos.api.ListMemoSharesRequest
-	25, // 42: memos.api.MemoService.CreateMemoShare:input_type -> memos.api.CreateMemoShareRequest
-	26, // 43: memos.api.MemoService.DeleteMemoShare:input_type -> memos.api.DeleteMemoShareRequest
-	27, // 44: memos.api.MemoService.GetSharedMemo:input_type -> memos.api.GetSharedMemoRequest
-	29, // 45: memos.api.MemoService.GetLinkMetadata:input_type -> memos.api.GetLinkMetadataRequest
-	30, // 46: memos.api.MemoService.BatchGetLinkMetadata:input_type -> memos.api.BatchGetLinkMetadataRequest
-	4,  // 47: memos.api.MemoService.ListMemos:output_type -> memos.api.ListMemosResponse
-	2,  // 48: memos.api.MemoService.GetMemo:output_type -> memos.api.Memo
-	2,  // 49: memos.api.MemoService.CreateMemo:output_type -> memos.api.Memo
-	2,  // 50: memos.api.MemoService.UpdateMemo:output_type -> memos.api.Memo
-	38, // 51: memos.api.MemoService.DeleteMemo:output_type -> google.protobuf.Empty
-	11, // 52: memos.api.MemoService.ListMemoAttachments:output_type -> memos.api.ListMemoAttachmentsResponse
-	38, // 53: memos.api.MemoService.SetMemoAttachments:output_type -> google.protobuf.Empty
-	15, // 54: memos.api.MemoService.ListMemoRelations:output_type -> memos.api.ListMemoRelationsResponse
-	38, // 55: memos.api.MemoService.SetMemoRelations:output_type -> google.protobuf.Empty
-	19, // 56: memos.api.MemoService.ListMemoReactions:output_type -> memos.api.ListMemoReactionsResponse
-	38, // 57: memos.api.MemoService.DeleteMemoReaction:output_type -> google.protobuf.Empty
-	17, // 58: memos.api.MemoService.UpsertMemoReaction:output_type -> memos.api.Reaction
-	24, // 59: memos.api.MemoService.ListMemoShares:output_type -> memos.api.ListMemoSharesResponse
-	22, // 60: memos.api.MemoService.CreateMemoShare:output_type -> memos.api.MemoShare
-	38, // 61: memos.api.MemoService.DeleteMemoShare:output_type -> google.protobuf.Empty
-	2,  // 62: memos.api.MemoService.GetSharedMemo:output_type -> memos.api.Memo
-	28, // 63: memos.api.MemoService.GetLinkMetadata:output_type -> memos.api.LinkMetadata
-	31, // 64: memos.api.MemoService.BatchGetLinkMetadata:output_type -> memos.api.BatchGetLinkMetadataResponse
-	47, // [47:65] is the sub-list for method output_type
-	29, // [29:47] is the sub-list for method input_type
-	29, // [29:29] is the sub-list for extension type_name
-	29, // [29:29] is the sub-list for extension extendee
-	0,  // [0:29] is the sub-list for field type_name
+	37, // 9: memos.api.Memo.structured_form:type_name -> memos.api.StructuredForm
+	34, // 10: memos.api.ListMemosRequest.state:type_name -> memos.api.State
+	2,  // 11: memos.api.ListMemosResponse.memos:type_name -> memos.api.Memo
+	2,  // 12: memos.api.CreateMemoRequest.memo:type_name -> memos.api.Memo
+	2,  // 13: memos.api.UpdateMemoRequest.memo:type_name -> memos.api.Memo
+	38, // 14: memos.api.UpdateMemoRequest.update_mask:type_name -> google.protobuf.FieldMask
+	35, // 15: memos.api.ListMemoAttachmentsResponse.attachments:type_name -> memos.api.Attachment
+	35, // 16: memos.api.SetMemoAttachmentsRequest.attachments:type_name -> memos.api.Attachment
+	33, // 17: memos.api.MemoRelation.memo:type_name -> memos.api.MemoRelation.MemoRef
+	33, // 18: memos.api.MemoRelation.related_memo:type_name -> memos.api.MemoRelation.MemoRef
+	1,  // 19: memos.api.MemoRelation.type:type_name -> memos.api.MemoRelation.Type
+	13, // 20: memos.api.ListMemoRelationsResponse.relations:type_name -> memos.api.MemoRelation
+	13, // 21: memos.api.SetMemoRelationsRequest.relations:type_name -> memos.api.MemoRelation
+	36, // 22: memos.api.Reaction.create_time:type_name -> google.protobuf.Timestamp
+	17, // 23: memos.api.ListMemoReactionsResponse.reactions:type_name -> memos.api.Reaction
+	17, // 24: memos.api.UpsertMemoReactionRequest.reaction:type_name -> memos.api.Reaction
+	36, // 25: memos.api.MemoShare.create_time:type_name -> google.protobuf.Timestamp
+	36, // 26: memos.api.MemoShare.expire_time:type_name -> google.protobuf.Timestamp
+	22, // 27: memos.api.ListMemoSharesResponse.memo_shares:type_name -> memos.api.MemoShare
+	22, // 28: memos.api.CreateMemoShareRequest.memo_share:type_name -> memos.api.MemoShare
+	28, // 29: memos.api.BatchGetLinkMetadataResponse.link_metadata:type_name -> memos.api.LinkMetadata
+	3,  // 30: memos.api.MemoService.ListMemos:input_type -> memos.api.ListMemosRequest
+	5,  // 31: memos.api.MemoService.GetMemo:input_type -> memos.api.GetMemoRequest
+	6,  // 32: memos.api.MemoService.CreateMemo:input_type -> memos.api.CreateMemoRequest
+	7,  // 33: memos.api.MemoService.UpdateMemo:input_type -> memos.api.UpdateMemoRequest
+	8,  // 34: memos.api.MemoService.DeleteMemo:input_type -> memos.api.DeleteMemoRequest
+	10, // 35: memos.api.MemoService.ListMemoAttachments:input_type -> memos.api.ListMemoAttachmentsRequest
+	12, // 36: memos.api.MemoService.SetMemoAttachments:input_type -> memos.api.SetMemoAttachmentsRequest
+	14, // 37: memos.api.MemoService.ListMemoRelations:input_type -> memos.api.ListMemoRelationsRequest
+	16, // 38: memos.api.MemoService.SetMemoRelations:input_type -> memos.api.SetMemoRelationsRequest
+	18, // 39: memos.api.MemoService.ListMemoReactions:input_type -> memos.api.ListMemoReactionsRequest
+	20, // 40: memos.api.MemoService.DeleteMemoReaction:input_type -> memos.api.DeleteMemoReactionRequest
+	21, // 41: memos.api.MemoService.UpsertMemoReaction:input_type -> memos.api.UpsertMemoReactionRequest
+	23, // 42: memos.api.MemoService.ListMemoShares:input_type -> memos.api.ListMemoSharesRequest
+	25, // 43: memos.api.MemoService.CreateMemoShare:input_type -> memos.api.CreateMemoShareRequest
+	26, // 44: memos.api.MemoService.DeleteMemoShare:input_type -> memos.api.DeleteMemoShareRequest
+	27, // 45: memos.api.MemoService.GetSharedMemo:input_type -> memos.api.GetSharedMemoRequest
+	29, // 46: memos.api.MemoService.GetLinkMetadata:input_type -> memos.api.GetLinkMetadataRequest
+	30, // 47: memos.api.MemoService.BatchGetLinkMetadata:input_type -> memos.api.BatchGetLinkMetadataRequest
+	4,  // 48: memos.api.MemoService.ListMemos:output_type -> memos.api.ListMemosResponse
+	2,  // 49: memos.api.MemoService.GetMemo:output_type -> memos.api.Memo
+	2,  // 50: memos.api.MemoService.CreateMemo:output_type -> memos.api.Memo
+	2,  // 51: memos.api.MemoService.UpdateMemo:output_type -> memos.api.Memo
+	39, // 52: memos.api.MemoService.DeleteMemo:output_type -> google.protobuf.Empty
+	11, // 53: memos.api.MemoService.ListMemoAttachments:output_type -> memos.api.ListMemoAttachmentsResponse
+	39, // 54: memos.api.MemoService.SetMemoAttachments:output_type -> google.protobuf.Empty
+	15, // 55: memos.api.MemoService.ListMemoRelations:output_type -> memos.api.ListMemoRelationsResponse
+	39, // 56: memos.api.MemoService.SetMemoRelations:output_type -> google.protobuf.Empty
+	19, // 57: memos.api.MemoService.ListMemoReactions:output_type -> memos.api.ListMemoReactionsResponse
+	39, // 58: memos.api.MemoService.DeleteMemoReaction:output_type -> google.protobuf.Empty
+	17, // 59: memos.api.MemoService.UpsertMemoReaction:output_type -> memos.api.Reaction
+	24, // 60: memos.api.MemoService.ListMemoShares:output_type -> memos.api.ListMemoSharesResponse
+	22, // 61: memos.api.MemoService.CreateMemoShare:output_type -> memos.api.MemoShare
+	39, // 62: memos.api.MemoService.DeleteMemoShare:output_type -> google.protobuf.Empty
+	2,  // 63: memos.api.MemoService.GetSharedMemo:output_type -> memos.api.Memo
+	28, // 64: memos.api.MemoService.GetLinkMetadata:output_type -> memos.api.LinkMetadata
+	31, // 65: memos.api.MemoService.BatchGetLinkMetadata:output_type -> memos.api.BatchGetLinkMetadataResponse
+	48, // [48:66] is the sub-list for method output_type
+	30, // [30:48] is the sub-list for method input_type
+	30, // [30:30] is the sub-list for extension type_name
+	30, // [30:30] is the sub-list for extension extendee
+	0,  // [0:30] is the sub-list for field type_name
 }
 
 func init() { file_api_memo_service_proto_init() }
@@ -2543,6 +2559,7 @@ func file_api_memo_service_proto_init() {
 	}
 	file_api_attachment_service_proto_init()
 	file_api_common_proto_init()
+	file_api_memo_template_service_proto_init()
 	file_api_memo_service_proto_msgTypes[0].OneofWrappers = []any{}
 	file_api_memo_service_proto_msgTypes[20].OneofWrappers = []any{}
 	type x struct{}

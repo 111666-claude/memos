@@ -977,7 +977,7 @@ paths:
                   description: |-
                     Required. The fields to update. Supported paths: content, visibility,
                      space, pinned, state, create_time, update_time, location, attachments,
-                     relations.
+                     relations, structured_form.
                   schema:
                     type: string
                     format: field-mask
@@ -1894,6 +1894,154 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/SpaceMember'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/spaces/{space}/memoTemplate:
+        get:
+            tags:
+                - MemoTemplateService
+            description: |-
+                GetMemoTemplate gets the current (highest-version) memo template of a
+                 Space. Returns NOT_FOUND when the Space has no template. The caller must
+                 be a member of the Space.
+            operationId: MemoTemplateService_GetMemoTemplate
+            parameters:
+                - name: space
+                  in: path
+                  description: The space id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MemoTemplate'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        post:
+            tags:
+                - MemoTemplateService
+            description: |-
+                CreateMemoTemplate creates version 1 of the Space's memo template. Only a
+                 Space administrator can create it, and a Space can have only one template.
+            operationId: MemoTemplateService_CreateMemoTemplate
+            parameters:
+                - name: space
+                  in: path
+                  description: The space id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/MemoTemplate'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MemoTemplate'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        patch:
+            tags:
+                - MemoTemplateService
+            description: |-
+                UpdateMemoTemplate appends a new immutable version of the Space's memo
+                 template. The request must name the version the caller based the edit on;
+                 when another update has advanced the template in the meantime, the call
+                 fails with ABORTED and the caller retries against the current version.
+                 Only a Space administrator can update it.
+            operationId: MemoTemplateService_UpdateMemoTemplate
+            parameters:
+                - name: space
+                  in: path
+                  description: The space id.
+                  required: true
+                  schema:
+                    type: string
+                - name: expectedVersion
+                  in: query
+                  description: |-
+                    Required. The version the caller based the edit on. The update fails with
+                     ABORTED when it is no longer the current version.
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/MemoTemplate'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MemoTemplate'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/spaces/{space}/memoTemplate/versions:
+        get:
+            tags:
+                - MemoTemplateService
+            description: |-
+                ListMemoTemplateVersions lists every stored version of the Space's memo
+                 template, newest first. The caller must be a member of the Space.
+            operationId: MemoTemplateService_ListMemoTemplateVersions
+            parameters:
+                - name: space
+                  in: path
+                  description: The space id.
+                  required: true
+                  schema:
+                    type: string
+                - name: pageSize
+                  in: query
+                  description: |-
+                    Optional. The maximum number of versions to return. The service may
+                     return fewer. Currently ignored; all versions are returned.
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  description: |-
+                    Optional. A page token from a previous call. Provide it to retrieve the
+                     next page. Currently ignored.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListMemoTemplateVersionsResponse'
                 default:
                     description: Default error response
                     content:
@@ -4337,6 +4485,18 @@ components:
                         $ref: '#/components/schemas/MemoShare'
                     description: The share links.
             description: Response message for MemoService.ListMemoShares.
+        ListMemoTemplateVersionsResponse:
+            type: object
+            properties:
+                memoTemplates:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MemoTemplate'
+                    description: The template versions, newest first.
+                nextPageToken:
+                    type: string
+                    description: A token to retrieve the next page. Empty when there are no more pages.
+            description: Response message for MemoTemplateService.ListMemoTemplateVersions.
         ListMemoViewsResponse:
             type: object
             properties:
@@ -4653,6 +4813,15 @@ components:
                         Output only. The number of comments directly on this memo that the caller
                          can read.
                     format: int32
+                structuredForm:
+                    allOf:
+                        - $ref: '#/components/schemas/StructuredForm'
+                    description: |-
+                        Optional. The structured-form values for the Space memo template. On
+                         creation it is required when the memo's Space has a template and forbidden
+                         otherwise; comments never carry one. The server validates it against the
+                         named version and stores the validated snapshot, which is echoed back here.
+                         Edit it through the "structured_form" UpdateMemo mask path.
             description: Memo is a Markdown note written by a user.
         MemoRelation:
             required:
@@ -4717,6 +4886,83 @@ components:
             description: |-
                 MemoShare is an access grant that permits read-only access to a memo via an
                  opaque bearer token.
+        MemoTemplate:
+            required:
+                - title
+                - fields
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: |-
+                        Identifier. The resource name of this template version.
+                         Format: spaces/{space}/memoTemplate/versions/{version}
+                parent:
+                    readOnly: true
+                    type: string
+                    description: |-
+                        The parent Space.
+                         Format: spaces/{space}
+                uid:
+                    readOnly: true
+                    type: string
+                    description: The stable UID shared by every version of this template.
+                version:
+                    readOnly: true
+                    type: string
+                    description: Output only. The version number, starting at 1 and increasing by one.
+                title:
+                    type: string
+                    description: Required. The human-readable template title.
+                fields:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MemoTemplateField'
+                    description: |-
+                        Required. The ordered field definitions. At least one field, and at least
+                         one of them must be required. A version carries the full list.
+                createTime:
+                    readOnly: true
+                    type: string
+                    description: Output only. The creation time of this version.
+                    format: date-time
+            description: MemoTemplate is one immutable version of a Space's structured memo template.
+        MemoTemplateField:
+            required:
+                - key
+                - title
+                - kind
+            type: object
+            properties:
+                key:
+                    type: string
+                    description: |-
+                        Required. The stable key used in StructuredForm.values. Must match
+                         ^[a-z][a-z0-9_]{0,31}$ and be unique within one version.
+                title:
+                    type: string
+                    description: Required. The display title shown to members, at most 100 characters.
+                kind:
+                    enum:
+                        - KIND_UNSPECIFIED
+                        - TEXT
+                        - SINGLE_CHOICE
+                    type: string
+                    description: Required. The kind of the field.
+                    format: enum
+                required:
+                    type: boolean
+                    description: |-
+                        Optional. Whether a memo must provide a non-empty value. Defaults to
+                         false.
+                options:
+                    type: array
+                    items:
+                        type: string
+                    description: |-
+                        Required for SINGLE_CHOICE; must be empty for other kinds. The distinct,
+                         non-empty fixed options, each at most 50 characters.
+            description: MemoTemplateField declares one structured field of a memo template.
         MemoView:
             required:
                 - title
@@ -5312,6 +5558,27 @@ components:
             description: |-
                 S3Config is the configuration of an S3-compatible object store.
                  Reference: https://developers.cloudflare.com/r2/examples/aws/aws-sdk-go/
+        StructuredForm:
+            required:
+                - version
+                - values
+            type: object
+            properties:
+                version:
+                    type: string
+                    description: |-
+                        Required on write. The template version the values satisfy. The server
+                         resolves that exact version; a stale or unknown version fails with
+                         ABORTED.
+                values:
+                    type: object
+                    additionalProperties:
+                        type: string
+                    description: |-
+                        Required on write. The field values keyed by MemoTemplateField.key. The
+                         map must satisfy every required field and may only contain known keys;
+                         SINGLE_CHOICE values must be one of the field's options.
+            description: StructuredForm is the set of values a memo submits for a memo template.
         SuggestTagsRequest:
             required:
                 - content
@@ -5975,6 +6242,11 @@ tags:
       description: |-
         MemoService manages memos and their attachments, relations, comments,
          reactions, and share links.
+    - name: MemoTemplateService
+      description: |-
+        MemoTemplateService manages the single optional, versioned structured memo
+         template of a Space. Template reads require Space membership; writes require
+         the Space ADMIN role.
     - name: SpaceService
       description: SpaceService manages collaborative spaces, their members and their invitations.
     - name: UserService

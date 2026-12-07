@@ -11,6 +11,11 @@ message MemoPayload {
 
   repeated string tags = 3;
 
+  // The validated structured-form snapshot captured when the memo was created
+  // against a Space memo template. Unset for memos in Spaces without a
+  // template and for comments. Content edits leave it untouched.
+  StructuredForm structured_form = 4;
+
   // The calculated properties from the memo content.
   message Property {
     bool has_link = 1;
@@ -27,5 +32,18 @@ message MemoPayload {
     string placeholder = 1;
     double latitude = 2;
     double longitude = 3;
+  }
+
+  // StructuredForm is the immutable snapshot of the values a memo provided for
+  // one memo template version.
+  message StructuredForm {
+    // The UID of the Space memo template the values were validated against.
+    string template_uid = 1;
+
+    // The memo template version the values satisfy.
+    int64 version = 2;
+
+    // The submitted values keyed by template field key.
+    map<string, string> values = 3;
   }
 }

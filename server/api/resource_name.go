@@ -30,6 +30,7 @@ const (
 	SpaceNamePrefix            = "spaces/"
 	SpaceMemberNamePrefix      = "members/"
 	SpaceInvitationNamePrefix  = "invitations/"
+	MemoTemplateNamePrefix     = "memoTemplate/versions/"
 )
 
 // GetNameParentTokens returns the tokens from a resource name.
@@ -128,6 +129,25 @@ func ExtractSpaceInvitationTokensFromName(name string) (string, string, error) {
 	return tokens[0], tokens[1], nil
 }
 
+// ExtractMemoTemplateSpaceUIDFromName returns the Space UID and version from a
+// MemoTemplate resource name of the form spaces/{space}/memoTemplate/versions/{version}.
+func ExtractMemoTemplateSpaceUIDFromName(name string) (string, int64, error) {
+	tokens, err := GetNameParentTokens(name, SpaceNamePrefix, MemoTemplateNamePrefix)
+	if err != nil {
+		return "", 0, err
+	}
+	version, err := parseInt64(tokens[1])
+	if err != nil {
+		return "", 0, errors.Errorf("invalid memo template version %q", tokens[1])
+	}
+	return tokens[0], version, nil
+}
+
+// buildMemoTemplateName builds the resource name of one template version.
+func buildMemoTemplateName(spaceUID string, version int64) string {
+	return SpaceNamePrefix + spaceUID + "/" + MemoTemplateNamePrefix + strconv.FormatInt(version, 10)
+}
+
 // ExtractAttachmentUIDFromName returns the attachment UID from a resource name.
 func ExtractAttachmentUIDFromName(name string) (string, error) {
 	tokens, err := GetNameParentTokens(name, AttachmentNamePrefix)
@@ -203,4 +223,8 @@ func parseInt32(src string) (int32, error) {
 		return 0, err
 	}
 	return int32(parsed), nil
+}
+
+func parseInt64(src string) (int64, error) {
+	return strconv.ParseInt(src, 10, 64)
 }

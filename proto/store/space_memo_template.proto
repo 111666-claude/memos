@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package memos.store;
+
+option go_package = "gen/store";
+
+// SpaceMemoTemplatePayload is the stored body of one immutable memo template
+// version. The same message is stored in every version row of a Space's
+// template; only the surrounding version differs between rows.
+message SpaceMemoTemplatePayload {
+  // The human-readable template title.
+  string title = 1;
+
+  // The ordered field definitions. Every version carries the full list.
+  repeated Field fields = 2;
+
+  // Field declares one structured field of the template.
+  message Field {
+    // The stable key used in a memo's structured form values. Unique within
+    // one version.
+    string key = 1;
+
+    // The display title shown to members.
+    string title = 2;
+
+    // The kind of the field.
+    Kind kind = 3;
+
+    // Whether a memo must provide a non-empty value for the field.
+    bool required = 4;
+
+    // The fixed options of a SINGLE_CHOICE field. Empty for other kinds.
+    repeated string options = 5;
+
+    // Kind is the value type of a template field.
+    enum Kind {
+      KIND_UNSPECIFIED = 0;
+      // Free-form text.
+      TEXT = 1;
+      // Exactly one value chosen from options.
+      SINGLE_CHOICE = 2;
+    }
+  }
+}

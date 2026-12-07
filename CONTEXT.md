@@ -55,3 +55,15 @@ _Avoid_: Unassigned scope, no-Space collection
 **Archived memo collection**:
 The signed-in user's memos in the archived lifecycle state across all placements. It is user-level and independent of the current Space collection scope.
 _Avoid_: Space archive, Space-scoped archive
+
+**Memo template**:
+The single optional Space-owned definition of the structured fields a top-level memo in that Space must fill. It is versioned: every edit stores a new immutable version, and a memo is always validated against the version current when it is created.
+_Avoid_: Form schema, document template
+
+**Memo template version**:
+One immutable revision of a Space's memo template, identified by a gap-free integer starting at 1. Memos record the version their structured values satisfy; updating the template appends a version and never changes existing memos.
+_Avoid_: Template revision, schema version
+
+**Structured form**:
+The field values submitted with a memo and stored together with its content, including the memo template version they satisfy.
+_Avoid_: Custom fields, properties, metadata

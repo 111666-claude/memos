@@ -655,6 +655,40 @@ func (s *ConnectServiceHandler) DeleteSpaceMember(ctx context.Context, req *conn
 	return connect.NewResponse(resp), nil
 }
 
+// MemoTemplateService
+
+func (s *ConnectServiceHandler) GetMemoTemplate(ctx context.Context, req *connect.Request[apipb.GetMemoTemplateRequest]) (*connect.Response[apipb.MemoTemplate], error) {
+	resp, err := s.APIService.GetMemoTemplate(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ListMemoTemplateVersions(ctx context.Context, req *connect.Request[apipb.ListMemoTemplateVersionsRequest]) (*connect.Response[apipb.ListMemoTemplateVersionsResponse], error) {
+	resp, err := s.APIService.ListMemoTemplateVersions(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) CreateMemoTemplate(ctx context.Context, req *connect.Request[apipb.CreateMemoTemplateRequest]) (*connect.Response[apipb.MemoTemplate], error) {
+	resp, err := s.APIService.CreateMemoTemplate(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) UpdateMemoTemplate(ctx context.Context, req *connect.Request[apipb.UpdateMemoTemplateRequest]) (*connect.Response[apipb.MemoTemplate], error) {
+	resp, err := s.APIService.UpdateMemoTemplate(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
 // AttachmentService
 
 func (s *ConnectServiceHandler) UploadAttachment(ctx context.Context, req *connect.Request[apipb.UploadAttachmentRequest]) (*connect.Response[apipb.UploadAttachmentResponse], error) {

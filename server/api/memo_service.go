@@ -454,6 +454,16 @@ func (s *APIService) UpdateMemo(ctx context.Context, request *apipb.UpdateMemoRe
 			}
 			nextMemo.Payload.Location = convertLocationToStore(request.Memo.Location)
 			update.Payload = nextMemo.Payload
+		} else if path == "structured_form" {
+			storedForm, err := s.validateMemoStructuredFormOnUpdate(ctx, nextSpaceID, request.Memo.StructuredForm)
+			if err != nil {
+				return nil, err
+			}
+			if nextMemo.Payload == nil {
+				nextMemo.Payload = &storepb.MemoPayload{}
+			}
+			nextMemo.Payload.StructuredForm = storedForm
+			update.Payload = nextMemo.Payload
 		} else if path == "attachments" {
 			attachmentsUpdated = true
 		} else if path == "relations" {

@@ -52,6 +52,12 @@ type Driver interface {
 	DeclineSpaceInvitation(ctx context.Context, decline *DeclineSpaceInvitation, actorUserID int32) error
 	RevokeSpaceInvitation(ctx context.Context, revoke *RevokeSpaceInvitation, actorUserID int32) error
 
+	// SpaceMemoTemplate model related methods.
+	CreateSpaceMemoTemplate(ctx context.Context, create *SpaceMemoTemplate) (*SpaceMemoTemplate, error)
+	AddSpaceMemoTemplateVersion(ctx context.Context, create *SpaceMemoTemplate, expectedVersion int64) (*SpaceMemoTemplate, error)
+	ListSpaceMemoTemplates(ctx context.Context, find *FindSpaceMemoTemplate) ([]*SpaceMemoTemplate, error)
+	GetSpaceMemoTemplate(ctx context.Context, find *FindSpaceMemoTemplate) (*SpaceMemoTemplate, error)
+
 	// MemoRelation model related methods.
 	UpsertMemoRelation(ctx context.Context, create *MemoRelation) (*MemoRelation, error)
 	ListMemoRelations(ctx context.Context, find *FindMemoRelation) ([]*MemoRelation, error)

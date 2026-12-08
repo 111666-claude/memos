@@ -12,6 +12,7 @@ import { useTranslate } from "@/utils/i18n";
 
 import { AudioRecorderPanel, EditorContent, EditorMetadata, FocusModeExitButton, FocusModeOverlay, TimestampPopover } from "./components";
 import { EditorSuggestions } from "./components/EditorSuggestions";
+import ImageExtractionDialog from "./components/ImageExtractionDialog";
 import { FOCUS_MODE_STYLES } from "./constants";
 import type { EditorFileOrigin } from "./extensions";
 import {
@@ -24,6 +25,7 @@ import {
   useBlobUrls,
   useDrawing,
   useFocusMode,
+  useImageTextExtraction,
   useInlineImageUpload,
   useMemoInit,
   useMemoSave,
@@ -104,6 +106,8 @@ export const EditSession: React.FC<EditSessionProps> = ({
   const editorSpace = memo ? draftSpace : parentMemoName ? parentSpace : (defaultSpace ?? draftSpace);
   // The instance says which AI features are ready; how they are configured is the admin's to see.
   const canTranscribe = Boolean(profile.aiFeatures?.transcription);
+  // Extraction writes the memo's independent layer, so it only exists for a saved memo.
+  const canExtractImageText = Boolean(memo && profile.aiFeatures?.imageTextExtraction);
 
   // Source mode only changes how the text is edited, so every composer offers it.
   const [editorMode, setEditorMode] = useSourceMode();
@@ -159,6 +163,8 @@ export const EditSession: React.FC<EditSessionProps> = ({
   const insertTranscribedText = useCallback((text: string) => editorRef.current?.insertMarkdown(text), []);
 
   const { transcribeAttachment, transcribingAttachment } = useAttachmentTranscription(insertTranscribedText);
+
+  const imageExtraction = useImageTextExtraction(memo);
 
   const handleTranscribeRecordedAudio = useCallback(
     async (localFile: LocalFile) => {
@@ -429,8 +435,19 @@ export const EditSession: React.FC<EditSessionProps> = ({
             onTranscribeAttachment={canTranscribe ? transcribeAttachment : undefined}
             transcribingAttachment={transcribingAttachment}
             transcriptionDisabled={isSaving || audioRecorder.isBusy || isTranscribingAudio}
+            onExtractImageText={canExtractImageText ? imageExtraction.preview : undefined}
+            extractingAttachment={imageExtraction.activeAttachment?.name}
+            extractionDisabled={isSaving}
             onEditDrawing={drawing.openExisting}
             openingDrawing={drawing.opening}
+          />
+          <ImageExtractionDialog
+            state={imageExtraction.state}
+            confirming={imageExtraction.confirming}
+            filename={imageExtraction.activeAttachment?.filename ?? ""}
+            onConfirm={() => void imageExtraction.confirm()}
+            onRetry={() => imageExtraction.activeAttachment && void imageExtraction.preview(imageExtraction.activeAttachment)}
+            onClose={imageExtraction.close}
           />
           {!memo && !parentMemoName && isInitialized && (suggestions.length > 0 || canSuggestTags) && (
             <EditorSuggestions onRetry={suggestTags} suggestions={suggestions} controllerRef={editorRef} space={editorSpace} />

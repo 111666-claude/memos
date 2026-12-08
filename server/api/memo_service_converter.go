@@ -76,6 +76,7 @@ func (s *APIService) convertMemoFromStoreWithCreators(ctx context.Context, memo 
 		memoMessage.Tags = memo.Payload.Tags
 		memoMessage.Property = convertMemoPropertyFromStore(memo.Payload.Property)
 		memoMessage.Location = convertLocationFromStore(memo.Payload.Location)
+		memoMessage.ImageTextExtraction = convertImageTextExtractionFromStore(memo.Payload.ImageTextExtraction)
 	}
 
 	// Parent identity is part of a readable comment's context. It grants no
@@ -409,6 +410,58 @@ func convertLocationToStore(location *apipb.Location) *storepb.MemoPayload_Locat
 		Latitude:    location.Latitude,
 		Longitude:   location.Longitude,
 	}
+}
+
+func convertImageTextExtractionFromStore(layer *storepb.MemoPayload_ImageTextExtraction) *apipb.MemoImageTextExtraction {
+	if layer == nil {
+		return nil
+	}
+	message := &apipb.MemoImageTextExtraction{}
+	for _, entry := range layer.GetAttachments() {
+		if entry == nil {
+			continue
+		}
+		message.Attachments = append(message.Attachments, &apipb.AttachmentImageExtraction{
+			Attachment:  AttachmentNamePrefix + entry.GetAttachmentUid(),
+			ConfirmTime: timestamppb.New(time.Unix(entry.GetConfirmedTs(), 0)),
+			Blocks:      convertTextBlocksFromStore(entry.GetBlocks()),
+		})
+	}
+	return message
+}
+
+func convertTextBlocksFromStore(blocks []*storepb.MemoPayload_TextBlock) []*apipb.TextBlock {
+	result := make([]*apipb.TextBlock, 0, len(blocks))
+	for _, block := range blocks {
+		if block == nil {
+			continue
+		}
+		result = append(result, &apipb.TextBlock{
+			Text: block.GetText(),
+			MinX: block.GetMinX(),
+			MinY: block.GetMinY(),
+			MaxX: block.GetMaxX(),
+			MaxY: block.GetMaxY(),
+		})
+	}
+	return result
+}
+
+func convertTextBlocksToStore(blocks []*apipb.TextBlock) []*storepb.MemoPayload_TextBlock {
+	result := make([]*storepb.MemoPayload_TextBlock, 0, len(blocks))
+	for _, block := range blocks {
+		if block == nil {
+			continue
+		}
+		result = append(result, &storepb.MemoPayload_TextBlock{
+			Text: block.GetText(),
+			MinX: block.GetMinX(),
+			MinY: block.GetMinY(),
+			MaxX: block.GetMaxX(),
+			MaxY: block.GetMaxY(),
+		})
+	}
+	return result
 }
 
 func convertVisibilityFromStore(visibility store.Visibility) apipb.Visibility {

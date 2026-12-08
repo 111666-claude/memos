@@ -3,9 +3,11 @@ syntax = "proto3";
 package memos.api;
 
 import "api/instance_service.proto";
+import "api/memo_service.proto";
 import "google/api/annotations.proto";
 import "google/api/client.proto";
 import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
 
 option go_package = "gen/api";
 
@@ -28,6 +30,29 @@ service AIService {
     };
     option (google.api.method_signature) = "content,candidate_tags";
     option (google.api.method_signature) = "content";
+  }
+  // PreviewImageTextExtraction reads a stored image attachment the caller may
+  // access and asks the configured vision model for structured text and
+  // positions. Nothing is written: the caller confirms the preview with
+  // ConfirmImageTextExtraction. The caller must be signed in, and requests are
+  // rate limited per user.
+  rpc PreviewImageTextExtraction(PreviewImageTextExtractionRequest) returns (PreviewImageTextExtractionResponse) {
+    option (google.api.http) = {
+      post: "/api/ai:previewImageTextExtraction"
+      body: "*"
+    };
+    option (google.api.method_signature) = "attachment";
+  }
+  // ConfirmImageTextExtraction writes a previewed extraction into the memo's
+  // independent extraction layer. The memo's original content is never
+  // modified, and a preview whose attachment changed or disappeared is refused.
+  // The caller must manage the memo.
+  rpc ConfirmImageTextExtraction(ConfirmImageTextExtractionRequest) returns (ConfirmImageTextExtractionResponse) {
+    option (google.api.http) = {
+      post: "/api/ai:confirmImageTextExtraction"
+      body: "*"
+    };
+    option (google.api.method_signature) = "memo,attachment,extraction";
   }
   // ListAIProviderTypes describes the AI provider types this server supports: each type's default endpoint,
   // key rules and capabilities. The caller must be an administrator.
@@ -88,6 +113,8 @@ enum AICapabilityKind {
   TEXT_GENERATION = 1;
   // Speech to text, used by AIService.Transcribe.
   TRANSCRIPTION = 2;
+  // Vision text extraction, used by AIService.PreviewImageTextExtraction.
+  IMAGE_TEXT_EXTRACTION = 3;
 }
 
 // Request message for AIService.ListAIProviderModels.
@@ -146,4 +173,55 @@ message TranscriptionAudio {
 
   // Optional. The MIME type of the audio. If empty, the service detects it from the content.
   string content_type = 4 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request message for AIService.PreviewImageTextExtraction.
+message PreviewImageTextExtractionRequest {
+  // Required. The resource name of the stored image attachment to read.
+  // Format: attachments/{attachment}
+  string attachment = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api/Attachment"}
+  ];
+}
+
+// Response message for AIService.PreviewImageTextExtraction.
+message PreviewImageTextExtractionResponse {
+  // The attachment the preview was read from.
+  string attachment = 1;
+
+  // The normalized content fingerprint of the bytes the model saw. ConfirmImageTextExtraction
+  // requires the same fingerprint, so replacing the attachment between preview and confirm is rejected.
+  string content_fingerprint = 2;
+
+  // The structured extraction. Empty when the model found no text.
+  ImageTextExtraction extraction = 3;
+}
+
+// Request message for AIService.ConfirmImageTextExtraction.
+message ConfirmImageTextExtractionRequest {
+  // Required. The memo that owns the attachment and receives the extraction layer.
+  // Format: memos/{memo}
+  string memo = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api/Memo"}
+  ];
+
+  // Required. The attachment the preview was read from. It must currently be bound to the memo.
+  string attachment = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "memos.api/Attachment"}
+  ];
+
+  // Required. The fingerprint returned by the preview, checked against the attachment's current bytes.
+  string content_fingerprint = 3 [(google.api.field_behavior) = REQUIRED];
+
+  // Required. The previewed extraction to persist. An extraction without blocks is rejected.
+  ImageTextExtraction extraction = 4 [(google.api.field_behavior) = REQUIRED];
+}
+
+// Response message for AIService.ConfirmImageTextExtraction.
+message ConfirmImageTextExtractionResponse {
+  // The memo as it stands after the extraction layer was written.
+  Memo memo = 1;
 }

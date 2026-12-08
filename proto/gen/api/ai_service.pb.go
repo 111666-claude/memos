@@ -31,6 +31,8 @@ const (
 	AICapabilityKind_TEXT_GENERATION AICapabilityKind = 1
 	// Speech to text, used by AIService.Transcribe.
 	AICapabilityKind_TRANSCRIPTION AICapabilityKind = 2
+	// Vision text extraction, used by AIService.PreviewImageTextExtraction.
+	AICapabilityKind_IMAGE_TEXT_EXTRACTION AICapabilityKind = 3
 )
 
 // Enum value maps for AICapabilityKind.
@@ -39,11 +41,13 @@ var (
 		0: "AI_CAPABILITY_KIND_UNSPECIFIED",
 		1: "TEXT_GENERATION",
 		2: "TRANSCRIPTION",
+		3: "IMAGE_TEXT_EXTRACTION",
 	}
 	AICapabilityKind_value = map[string]int32{
 		"AI_CAPABILITY_KIND_UNSPECIFIED": 0,
 		"TEXT_GENERATION":                1,
 		"TRANSCRIPTION":                  2,
+		"IMAGE_TEXT_EXTRACTION":          3,
 	}
 )
 
@@ -695,11 +699,243 @@ func (*TranscriptionAudio_Content) isTranscriptionAudio_Source() {}
 
 func (*TranscriptionAudio_Uri) isTranscriptionAudio_Source() {}
 
+// Request message for AIService.PreviewImageTextExtraction.
+type PreviewImageTextExtractionRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The resource name of the stored image attachment to read.
+	// Format: attachments/{attachment}
+	Attachment    string `protobuf:"bytes,1,opt,name=attachment,proto3" json:"attachment,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PreviewImageTextExtractionRequest) Reset() {
+	*x = PreviewImageTextExtractionRequest{}
+	mi := &file_api_ai_service_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PreviewImageTextExtractionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PreviewImageTextExtractionRequest) ProtoMessage() {}
+
+func (x *PreviewImageTextExtractionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ai_service_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PreviewImageTextExtractionRequest.ProtoReflect.Descriptor instead.
+func (*PreviewImageTextExtractionRequest) Descriptor() ([]byte, []int) {
+	return file_api_ai_service_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *PreviewImageTextExtractionRequest) GetAttachment() string {
+	if x != nil {
+		return x.Attachment
+	}
+	return ""
+}
+
+// Response message for AIService.PreviewImageTextExtraction.
+type PreviewImageTextExtractionResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The attachment the preview was read from.
+	Attachment string `protobuf:"bytes,1,opt,name=attachment,proto3" json:"attachment,omitempty"`
+	// The normalized content fingerprint of the bytes the model saw. ConfirmImageTextExtraction
+	// requires the same fingerprint, so replacing the attachment between preview and confirm is rejected.
+	ContentFingerprint string `protobuf:"bytes,2,opt,name=content_fingerprint,json=contentFingerprint,proto3" json:"content_fingerprint,omitempty"`
+	// The structured extraction. Empty when the model found no text.
+	Extraction    *ImageTextExtraction `protobuf:"bytes,3,opt,name=extraction,proto3" json:"extraction,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PreviewImageTextExtractionResponse) Reset() {
+	*x = PreviewImageTextExtractionResponse{}
+	mi := &file_api_ai_service_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PreviewImageTextExtractionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PreviewImageTextExtractionResponse) ProtoMessage() {}
+
+func (x *PreviewImageTextExtractionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ai_service_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PreviewImageTextExtractionResponse.ProtoReflect.Descriptor instead.
+func (*PreviewImageTextExtractionResponse) Descriptor() ([]byte, []int) {
+	return file_api_ai_service_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *PreviewImageTextExtractionResponse) GetAttachment() string {
+	if x != nil {
+		return x.Attachment
+	}
+	return ""
+}
+
+func (x *PreviewImageTextExtractionResponse) GetContentFingerprint() string {
+	if x != nil {
+		return x.ContentFingerprint
+	}
+	return ""
+}
+
+func (x *PreviewImageTextExtractionResponse) GetExtraction() *ImageTextExtraction {
+	if x != nil {
+		return x.Extraction
+	}
+	return nil
+}
+
+// Request message for AIService.ConfirmImageTextExtraction.
+type ConfirmImageTextExtractionRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The memo that owns the attachment and receives the extraction layer.
+	// Format: memos/{memo}
+	Memo string `protobuf:"bytes,1,opt,name=memo,proto3" json:"memo,omitempty"`
+	// Required. The attachment the preview was read from. It must currently be bound to the memo.
+	Attachment string `protobuf:"bytes,2,opt,name=attachment,proto3" json:"attachment,omitempty"`
+	// Required. The fingerprint returned by the preview, checked against the attachment's current bytes.
+	ContentFingerprint string `protobuf:"bytes,3,opt,name=content_fingerprint,json=contentFingerprint,proto3" json:"content_fingerprint,omitempty"`
+	// Required. The previewed extraction to persist. An extraction without blocks is rejected.
+	Extraction    *ImageTextExtraction `protobuf:"bytes,4,opt,name=extraction,proto3" json:"extraction,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfirmImageTextExtractionRequest) Reset() {
+	*x = ConfirmImageTextExtractionRequest{}
+	mi := &file_api_ai_service_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfirmImageTextExtractionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfirmImageTextExtractionRequest) ProtoMessage() {}
+
+func (x *ConfirmImageTextExtractionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ai_service_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfirmImageTextExtractionRequest.ProtoReflect.Descriptor instead.
+func (*ConfirmImageTextExtractionRequest) Descriptor() ([]byte, []int) {
+	return file_api_ai_service_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *ConfirmImageTextExtractionRequest) GetMemo() string {
+	if x != nil {
+		return x.Memo
+	}
+	return ""
+}
+
+func (x *ConfirmImageTextExtractionRequest) GetAttachment() string {
+	if x != nil {
+		return x.Attachment
+	}
+	return ""
+}
+
+func (x *ConfirmImageTextExtractionRequest) GetContentFingerprint() string {
+	if x != nil {
+		return x.ContentFingerprint
+	}
+	return ""
+}
+
+func (x *ConfirmImageTextExtractionRequest) GetExtraction() *ImageTextExtraction {
+	if x != nil {
+		return x.Extraction
+	}
+	return nil
+}
+
+// Response message for AIService.ConfirmImageTextExtraction.
+type ConfirmImageTextExtractionResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The memo as it stands after the extraction layer was written.
+	Memo          *Memo `protobuf:"bytes,1,opt,name=memo,proto3" json:"memo,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfirmImageTextExtractionResponse) Reset() {
+	*x = ConfirmImageTextExtractionResponse{}
+	mi := &file_api_ai_service_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfirmImageTextExtractionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfirmImageTextExtractionResponse) ProtoMessage() {}
+
+func (x *ConfirmImageTextExtractionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ai_service_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfirmImageTextExtractionResponse.ProtoReflect.Descriptor instead.
+func (*ConfirmImageTextExtractionResponse) Descriptor() ([]byte, []int) {
+	return file_api_ai_service_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *ConfirmImageTextExtractionResponse) GetMemo() *Memo {
+	if x != nil {
+		return x.Memo
+	}
+	return nil
+}
+
 var File_api_ai_service_proto protoreflect.FileDescriptor
 
 const file_api_ai_service_proto_rawDesc = "" +
 	"\n" +
-	"\x14api/ai_service.proto\x12\tmemos.api\x1a\x1aapi/instance_service.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\"\x1c\n" +
+	"\x14api/ai_service.proto\x12\tmemos.api\x1a\x1aapi/instance_service.proto\x1a\x16api/memo_service.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\x1c\n" +
 	"\x1aListAIProviderTypesRequest\"c\n" +
 	"\x1bListAIProviderTypesResponse\x12D\n" +
 	"\x0eprovider_types\x18\x01 \x03(\v2\x1d.memos.api.AIProviderTypeInfoR\rproviderTypes\"\x9b\x02\n" +
@@ -732,15 +968,45 @@ const file_api_ai_service_proto_rawDesc = "" +
 	"\x03uri\x18\x02 \x01(\tH\x00R\x03uri\x12\x1f\n" +
 	"\bfilename\x18\x03 \x01(\tB\x03\xe0A\x01R\bfilename\x12&\n" +
 	"\fcontent_type\x18\x04 \x01(\tB\x03\xe0A\x01R\vcontentTypeB\b\n" +
-	"\x06source*^\n" +
+	"\x06source\"a\n" +
+	"!PreviewImageTextExtractionRequest\x12<\n" +
+	"\n" +
+	"attachment\x18\x01 \x01(\tB\x1c\xe0A\x02\xfaA\x16\n" +
+	"\x14memos.api/AttachmentR\n" +
+	"attachment\"\xb5\x01\n" +
+	"\"PreviewImageTextExtractionResponse\x12\x1e\n" +
+	"\n" +
+	"attachment\x18\x01 \x01(\tR\n" +
+	"attachment\x12/\n" +
+	"\x13content_fingerprint\x18\x02 \x01(\tR\x12contentFingerprint\x12>\n" +
+	"\n" +
+	"extraction\x18\x03 \x01(\v2\x1e.memos.api.ImageTextExtractionR\n" +
+	"extraction\"\x88\x02\n" +
+	"!ConfirmImageTextExtractionRequest\x12*\n" +
+	"\x04memo\x18\x01 \x01(\tB\x16\xe0A\x02\xfaA\x10\n" +
+	"\x0ememos.api/MemoR\x04memo\x12<\n" +
+	"\n" +
+	"attachment\x18\x02 \x01(\tB\x1c\xe0A\x02\xfaA\x16\n" +
+	"\x14memos.api/AttachmentR\n" +
+	"attachment\x124\n" +
+	"\x13content_fingerprint\x18\x03 \x01(\tB\x03\xe0A\x02R\x12contentFingerprint\x12C\n" +
+	"\n" +
+	"extraction\x18\x04 \x01(\v2\x1e.memos.api.ImageTextExtractionB\x03\xe0A\x02R\n" +
+	"extraction\"I\n" +
+	"\"ConfirmImageTextExtractionResponse\x12#\n" +
+	"\x04memo\x18\x01 \x01(\v2\x0f.memos.api.MemoR\x04memo*y\n" +
 	"\x10AICapabilityKind\x12\"\n" +
 	"\x1eAI_CAPABILITY_KIND_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fTEXT_GENERATION\x10\x01\x12\x11\n" +
-	"\rTRANSCRIPTION\x10\x022\xbd\x04\n" +
+	"\rTRANSCRIPTION\x10\x02\x12\x19\n" +
+	"\x15IMAGE_TEXT_EXTRACTION\x10\x032\xbd\a\n" +
 	"\tAIService\x12p\n" +
 	"\n" +
 	"Transcribe\x12\x1c.memos.api.TranscribeRequest\x1a\x1d.memos.api.TranscribeResponse\"%\xdaA\x05audio\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/api/ai:transcribe\x12\x8f\x01\n" +
-	"\vSuggestTags\x12\x1d.memos.api.SuggestTagsRequest\x1a\x1e.memos.api.SuggestTagsResponse\"A\xdaA\x16content,candidate_tags\xdaA\acontent\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/ai:suggestTags\x12\x83\x01\n" +
+	"\vSuggestTags\x12\x1d.memos.api.SuggestTagsRequest\x1a\x1e.memos.api.SuggestTagsResponse\"A\xdaA\x16content,candidate_tags\xdaA\acontent\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/ai:suggestTags\x12\xb5\x01\n" +
+	"\x1aPreviewImageTextExtraction\x12,.memos.api.PreviewImageTextExtractionRequest\x1a-.memos.api.PreviewImageTextExtractionResponse\":\xdaA\n" +
+	"attachment\x82\xd3\xe4\x93\x02':\x01*\"\"/api/ai:previewImageTextExtraction\x12\xc5\x01\n" +
+	"\x1aConfirmImageTextExtraction\x12,.memos.api.ConfirmImageTextExtractionRequest\x1a-.memos.api.ConfirmImageTextExtractionResponse\"J\xdaA\x1amemo,attachment,extraction\x82\xd3\xe4\x93\x02':\x01*\"\"/api/ai:confirmImageTextExtraction\x12\x83\x01\n" +
 	"\x13ListAIProviderTypes\x12%.memos.api.ListAIProviderTypesRequest\x1a&.memos.api.ListAIProviderTypesResponse\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/api/ai/providerTypes\x12\xa5\x01\n" +
 	"\x14ListAIProviderModels\x12&.memos.api.ListAIProviderModelsRequest\x1a'.memos.api.ListAIProviderModelsResponse\"<\xdaA\vprovider_id\x82\xd3\xe4\x93\x02(\x12&/api/ai/providers/{provider_id}/modelsB\x8d\x01\n" +
 	"\rcom.memos.apiB\x0eAiServiceProtoP\x01Z'github.com/usememos/memos/proto/gen/api\xa2\x02\x03MAX\xaa\x02\tMemos.Api\xca\x02\tMemos\\Api\xe2\x02\x15Memos\\Api\\GPBMetadata\xea\x02\n" +
@@ -759,41 +1025,54 @@ func file_api_ai_service_proto_rawDescGZIP() []byte {
 }
 
 var file_api_ai_service_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_api_ai_service_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_api_ai_service_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
 var file_api_ai_service_proto_goTypes = []any{
-	(AICapabilityKind)(0),                // 0: memos.api.AICapabilityKind
-	(*ListAIProviderTypesRequest)(nil),   // 1: memos.api.ListAIProviderTypesRequest
-	(*ListAIProviderTypesResponse)(nil),  // 2: memos.api.ListAIProviderTypesResponse
-	(*AIProviderTypeInfo)(nil),           // 3: memos.api.AIProviderTypeInfo
-	(*AICapability)(nil),                 // 4: memos.api.AICapability
-	(*ListAIProviderModelsRequest)(nil),  // 5: memos.api.ListAIProviderModelsRequest
-	(*ListAIProviderModelsResponse)(nil), // 6: memos.api.ListAIProviderModelsResponse
-	(*SuggestTagsRequest)(nil),           // 7: memos.api.SuggestTagsRequest
-	(*SuggestTagsResponse)(nil),          // 8: memos.api.SuggestTagsResponse
-	(*TranscribeRequest)(nil),            // 9: memos.api.TranscribeRequest
-	(*TranscribeResponse)(nil),           // 10: memos.api.TranscribeResponse
-	(*TranscriptionAudio)(nil),           // 11: memos.api.TranscriptionAudio
-	(InstanceSetting_AIProviderType)(0),  // 12: memos.api.InstanceSetting.AIProviderType
+	(AICapabilityKind)(0),                      // 0: memos.api.AICapabilityKind
+	(*ListAIProviderTypesRequest)(nil),         // 1: memos.api.ListAIProviderTypesRequest
+	(*ListAIProviderTypesResponse)(nil),        // 2: memos.api.ListAIProviderTypesResponse
+	(*AIProviderTypeInfo)(nil),                 // 3: memos.api.AIProviderTypeInfo
+	(*AICapability)(nil),                       // 4: memos.api.AICapability
+	(*ListAIProviderModelsRequest)(nil),        // 5: memos.api.ListAIProviderModelsRequest
+	(*ListAIProviderModelsResponse)(nil),       // 6: memos.api.ListAIProviderModelsResponse
+	(*SuggestTagsRequest)(nil),                 // 7: memos.api.SuggestTagsRequest
+	(*SuggestTagsResponse)(nil),                // 8: memos.api.SuggestTagsResponse
+	(*TranscribeRequest)(nil),                  // 9: memos.api.TranscribeRequest
+	(*TranscribeResponse)(nil),                 // 10: memos.api.TranscribeResponse
+	(*TranscriptionAudio)(nil),                 // 11: memos.api.TranscriptionAudio
+	(*PreviewImageTextExtractionRequest)(nil),  // 12: memos.api.PreviewImageTextExtractionRequest
+	(*PreviewImageTextExtractionResponse)(nil), // 13: memos.api.PreviewImageTextExtractionResponse
+	(*ConfirmImageTextExtractionRequest)(nil),  // 14: memos.api.ConfirmImageTextExtractionRequest
+	(*ConfirmImageTextExtractionResponse)(nil), // 15: memos.api.ConfirmImageTextExtractionResponse
+	(InstanceSetting_AIProviderType)(0),        // 16: memos.api.InstanceSetting.AIProviderType
+	(*ImageTextExtraction)(nil),                // 17: memos.api.ImageTextExtraction
+	(*Memo)(nil),                               // 18: memos.api.Memo
 }
 var file_api_ai_service_proto_depIdxs = []int32{
 	3,  // 0: memos.api.ListAIProviderTypesResponse.provider_types:type_name -> memos.api.AIProviderTypeInfo
-	12, // 1: memos.api.AIProviderTypeInfo.type:type_name -> memos.api.InstanceSetting.AIProviderType
+	16, // 1: memos.api.AIProviderTypeInfo.type:type_name -> memos.api.InstanceSetting.AIProviderType
 	4,  // 2: memos.api.AIProviderTypeInfo.capabilities:type_name -> memos.api.AICapability
 	0,  // 3: memos.api.AICapability.kind:type_name -> memos.api.AICapabilityKind
 	11, // 4: memos.api.TranscribeRequest.audio:type_name -> memos.api.TranscriptionAudio
-	9,  // 5: memos.api.AIService.Transcribe:input_type -> memos.api.TranscribeRequest
-	7,  // 6: memos.api.AIService.SuggestTags:input_type -> memos.api.SuggestTagsRequest
-	1,  // 7: memos.api.AIService.ListAIProviderTypes:input_type -> memos.api.ListAIProviderTypesRequest
-	5,  // 8: memos.api.AIService.ListAIProviderModels:input_type -> memos.api.ListAIProviderModelsRequest
-	10, // 9: memos.api.AIService.Transcribe:output_type -> memos.api.TranscribeResponse
-	8,  // 10: memos.api.AIService.SuggestTags:output_type -> memos.api.SuggestTagsResponse
-	2,  // 11: memos.api.AIService.ListAIProviderTypes:output_type -> memos.api.ListAIProviderTypesResponse
-	6,  // 12: memos.api.AIService.ListAIProviderModels:output_type -> memos.api.ListAIProviderModelsResponse
-	9,  // [9:13] is the sub-list for method output_type
-	5,  // [5:9] is the sub-list for method input_type
-	5,  // [5:5] is the sub-list for extension type_name
-	5,  // [5:5] is the sub-list for extension extendee
-	0,  // [0:5] is the sub-list for field type_name
+	17, // 5: memos.api.PreviewImageTextExtractionResponse.extraction:type_name -> memos.api.ImageTextExtraction
+	17, // 6: memos.api.ConfirmImageTextExtractionRequest.extraction:type_name -> memos.api.ImageTextExtraction
+	18, // 7: memos.api.ConfirmImageTextExtractionResponse.memo:type_name -> memos.api.Memo
+	9,  // 8: memos.api.AIService.Transcribe:input_type -> memos.api.TranscribeRequest
+	7,  // 9: memos.api.AIService.SuggestTags:input_type -> memos.api.SuggestTagsRequest
+	12, // 10: memos.api.AIService.PreviewImageTextExtraction:input_type -> memos.api.PreviewImageTextExtractionRequest
+	14, // 11: memos.api.AIService.ConfirmImageTextExtraction:input_type -> memos.api.ConfirmImageTextExtractionRequest
+	1,  // 12: memos.api.AIService.ListAIProviderTypes:input_type -> memos.api.ListAIProviderTypesRequest
+	5,  // 13: memos.api.AIService.ListAIProviderModels:input_type -> memos.api.ListAIProviderModelsRequest
+	10, // 14: memos.api.AIService.Transcribe:output_type -> memos.api.TranscribeResponse
+	8,  // 15: memos.api.AIService.SuggestTags:output_type -> memos.api.SuggestTagsResponse
+	13, // 16: memos.api.AIService.PreviewImageTextExtraction:output_type -> memos.api.PreviewImageTextExtractionResponse
+	15, // 17: memos.api.AIService.ConfirmImageTextExtraction:output_type -> memos.api.ConfirmImageTextExtractionResponse
+	2,  // 18: memos.api.AIService.ListAIProviderTypes:output_type -> memos.api.ListAIProviderTypesResponse
+	6,  // 19: memos.api.AIService.ListAIProviderModels:output_type -> memos.api.ListAIProviderModelsResponse
+	14, // [14:20] is the sub-list for method output_type
+	8,  // [8:14] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_api_ai_service_proto_init() }
@@ -802,6 +1081,7 @@ func file_api_ai_service_proto_init() {
 		return
 	}
 	file_api_instance_service_proto_init()
+	file_api_memo_service_proto_init()
 	file_api_ai_service_proto_msgTypes[10].OneofWrappers = []any{
 		(*TranscriptionAudio_Content)(nil),
 		(*TranscriptionAudio_Uri)(nil),
@@ -812,7 +1092,7 @@ func file_api_ai_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_ai_service_proto_rawDesc), len(file_api_ai_service_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   11,
+			NumMessages:   15,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

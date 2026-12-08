@@ -337,7 +337,22 @@
     "remove-location": "Rimuovi posizione",
     "recording-unsupported": "La registrazione audio non è supportata da questo browser.",
     "microphone-denied": "L'autorizzazione al microfono è stata negata.",
-    "recording-failed": "Impossibile avviare la registrazione audio."
+    "recording-failed": "Impossibile avviare la registrazione audio.",
+    "image-extraction": {
+      "extract": "Extract text with AI",
+      "extracting": "Extracting text...",
+      "title": "Extract text from image",
+      "description": "Preview the text recognized in {{name}}. The memo's content is not changed until you confirm.",
+      "loading": "Reading the image...",
+      "empty": "No readable text was found in this image.",
+      "blocks": "Recognized text blocks",
+      "position": "Position: ({{minX}}, {{minY}}) – ({{maxX}}, {{maxY}})",
+      "confirm": "Save to memo",
+      "confirming": "Saving...",
+      "confirm-success": "Extracted text saved to the memo",
+      "preview-error": "Failed to extract text from the image",
+      "confirm-error": "Failed to save the extracted text"
+    }
   },
   "inbox": {
     "failed-to-load": "Impossibile caricare l'elemento della posta in arrivo",
@@ -1016,6 +1031,9 @@
       "text-generation-title": "Generazione di testo",
       "text-generation-description": "Scegli un provider e inserisci l’ID del suo modello di testo per i suggerimenti di tag.",
       "text-generation-disabled": "Nessuno: generazione di testo disabilitata",
+      "image-extraction-title": "Image text extraction",
+      "image-extraction-description": "Choose a vision provider and model that recognize text and positions in image attachments. A memo's own content is only changed when its writer confirms a preview.",
+      "image-extraction-disabled": "None — image text extraction disabled",
       "model-help": "Usa l’identificatore del modello del provider, ad es. {{example}}.",
       "model-required": "Il modello è obbligatorio.",
       "add-provider": "Aggiungi fornitore",

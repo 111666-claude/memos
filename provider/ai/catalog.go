@@ -22,6 +22,8 @@ const (
 	CapabilityTextGeneration Capability = "text_generation"
 	// CapabilityTranscription turns speech into text.
 	CapabilityTranscription Capability = "transcription"
+	// CapabilityImageExtraction recognizes text and positions in images.
+	CapabilityImageExtraction Capability = "image_extraction"
 )
 
 // CapabilitySpec is one capability a provider type serves.
@@ -67,6 +69,7 @@ var catalog = []ProviderSpec{
 		Capabilities: []CapabilitySpec{
 			{CapabilityTextGeneration, "gpt-5-mini"},
 			{CapabilityTranscription, "gpt-transcribe"},
+			{CapabilityImageExtraction, "gpt-5-mini"},
 		},
 	},
 	{
@@ -77,6 +80,7 @@ var catalog = []ProviderSpec{
 		APIKeyURL:       "https://platform.claude.com/settings/keys",
 		Capabilities: []CapabilitySpec{
 			{CapabilityTextGeneration, "claude-opus-5-5"},
+			{CapabilityImageExtraction, "claude-opus-5-5"},
 		},
 	},
 	{
@@ -88,6 +92,7 @@ var catalog = []ProviderSpec{
 		Capabilities: []CapabilitySpec{
 			{CapabilityTextGeneration, "gemini-2.5-flash"},
 			{CapabilityTranscription, "gemini-2.5-flash"},
+			{CapabilityImageExtraction, "gemini-2.5-flash"},
 		},
 	},
 	{
@@ -109,6 +114,7 @@ var catalog = []ProviderSpec{
 		Capabilities: []CapabilitySpec{
 			{CapabilityTextGeneration, "openai/gpt-5-mini"},
 			{CapabilityTranscription, ""},
+			{CapabilityImageExtraction, ""},
 		},
 		// Structured output support differs per routed model.
 		LenientJSON: true,
@@ -120,6 +126,7 @@ var catalog = []ProviderSpec{
 		Local:           true,
 		Capabilities: []CapabilitySpec{
 			{CapabilityTextGeneration, ""},
+			{CapabilityImageExtraction, ""},
 		},
 		LenientJSON: true,
 	},
@@ -129,6 +136,7 @@ var catalog = []ProviderSpec{
 		Capabilities: []CapabilitySpec{
 			{CapabilityTextGeneration, ""},
 			{CapabilityTranscription, ""},
+			{CapabilityImageExtraction, ""},
 		},
 		LenientJSON: true,
 	},
@@ -137,6 +145,7 @@ var catalog = []ProviderSpec{
 		Protocol: ProtocolAnthropic,
 		Capabilities: []CapabilitySpec{
 			{CapabilityTextGeneration, ""},
+			{CapabilityImageExtraction, ""},
 		},
 		LenientJSON: true,
 	},

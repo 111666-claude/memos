@@ -9,6 +9,7 @@ import {
   PaletteIcon,
   PauseIcon,
   PlayIcon,
+  ScanTextIcon,
   XIcon,
 } from "lucide-react";
 import {
@@ -76,6 +77,12 @@ interface AttachmentListEditorProps {
   onTranscribeAttachment?: (attachment: Attachment) => void;
   transcribingAttachment?: string;
   transcriptionDisabled?: boolean;
+  /** Opens the AI text extraction preview for one saved image attachment. */
+  onExtractImageText?: (attachment: Attachment) => void;
+  /** The attachment name currently running an extraction preview. */
+  extractingAttachment?: string;
+  /** Whether image text extraction is unavailable (feature off or no saved memo). */
+  extractionDisabled?: boolean;
   attachments: Attachment[];
   localFiles?: LocalFile[];
   onAttachmentsChange?: (attachments: Attachment[]) => void;
@@ -109,6 +116,7 @@ interface ItemActions {
   placement?: ItemAction;
   drawing?: ItemAction;
   transcription?: ItemAction;
+  textExtraction?: ItemAction;
   onRemove?: () => void;
   onPreview?: () => void;
   isUploadingInline: boolean;
@@ -174,6 +182,7 @@ const AttachmentTile: FC<{
   const drawing = item.category === "image" && isDrawingFilename(item.filename);
   const keyActions: { icon: ReactElement; action: ItemAction }[] = [
     ...(actions.drawing ? [{ icon: <PaletteIcon />, action: actions.drawing }] : []),
+    ...(actions.textExtraction ? [{ icon: <ScanTextIcon className="mu-icon-sm" />, action: actions.textExtraction }] : []),
     ...(actions.placement ? [{ icon: <ImagePlusIcon />, action: actions.placement }] : []),
     ...(actions.onRemove ? [{ icon: <XIcon />, action: { label: t("editor.attachments.remove"), onClick: actions.onRemove } }] : []),
   ];
@@ -396,6 +405,9 @@ const AttachmentListEditor: FC<AttachmentListEditorProps> = ({
   onTranscribeAttachment,
   transcribingAttachment,
   transcriptionDisabled = false,
+  onExtractImageText,
+  extractingAttachment,
+  extractionDisabled = false,
   onEditDrawing,
   openingDrawing,
   children,
@@ -507,6 +519,20 @@ const AttachmentListEditor: FC<AttachmentListEditorProps> = ({
           }
         : undefined;
 
+    // Only a saved, non-external image can be read back from storage for the model.
+    const extractableAttachment =
+      !item.isLocal && item.category === "image" && !itemAttachments[0]?.externalLink ? itemAttachments[0] : undefined;
+    const isExtracting = item.id === extractingAttachment;
+    const textExtraction =
+      extractableAttachment && onExtractImageText
+        ? {
+            label: t(isExtracting ? "editor.image-extraction.extracting" : "editor.image-extraction.extract"),
+            onClick: () => onExtractImageText(extractableAttachment),
+            disabled: extractionDisabled || Boolean(extractingAttachment),
+            busy: isExtracting,
+          }
+        : undefined;
+
     // A drawing opens from the original file: a saved one is downloaded, so it must live on this server.
     const drawingSource: DrawingSource | undefined =
       item.category !== "image"
@@ -543,8 +569,9 @@ const AttachmentListEditor: FC<AttachmentListEditorProps> = ({
       placement,
       drawing,
       transcription,
+      textExtraction,
       isUploadingInline,
-      onRemove: isUploadingInline || isTranscribing ? undefined : () => handleRemoveItem(item),
+      onRemove: isUploadingInline || isTranscribing || isExtracting ? undefined : () => handleRemoveItem(item),
       onPreview: isMediaItem(item)
         ? () => {
             const previewIndex = previewItems.findIndex((previewItem) => previewItem.id === item.id);

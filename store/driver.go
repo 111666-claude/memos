@@ -33,6 +33,10 @@ type Driver interface {
 	ListMemos(ctx context.Context, find *FindMemo) ([]*Memo, error)
 	UpdateMemo(ctx context.Context, update *UpdateMemo) error
 	RefreshMemoDerivedPayload(ctx context.Context, refresh *RefreshMemoDerivedPayload) error
+	// SetMemoImageTextExtraction replaces only the payload's image text
+	// extraction layer while the memo content is unchanged, and reports whether
+	// a row matched. It never touches the memo content or other payload keys.
+	SetMemoImageTextExtraction(ctx context.Context, update *ImageExtractionUpdate) (bool, error)
 	DeleteMemo(ctx context.Context, delete *DeleteMemo) error
 	DeleteMemoWithPolicy(ctx context.Context, delete *DeleteMemoWithPolicy) (*DeleteMemoWithPolicyResult, error)
 	// CountUserMemos counts the memos a user created, comments included, in every row status and Space.

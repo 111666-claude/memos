@@ -372,3 +372,24 @@ func (d *DB) RefreshMemoDerivedPayload(ctx context.Context, refresh *store.Refre
 	}
 	return nil
 }
+
+// SetMemoImageTextExtraction replaces only the payload's image text extraction
+// key while the content is unchanged; jsonb_set keeps every other payload key.
+func (d *DB) SetMemoImageTextExtraction(ctx context.Context, update *store.ImageExtractionUpdate) (bool, error) {
+	extraction, err := update.JSON()
+	if err != nil {
+		return false, err
+	}
+	result, err := d.db.ExecContext(ctx,
+		"UPDATE memo SET payload = jsonb_set(COALESCE(payload, '{}'::jsonb), '{imageTextExtraction}', "+placeholder(1)+"::jsonb) WHERE id = "+placeholder(2)+" AND content = "+placeholder(3),
+		extraction, update.ID, update.ExpectedContent,
+	)
+	if err != nil {
+		return false, errors.Wrap(err, "failed to set memo image text extraction")
+	}
+	affected, err := result.RowsAffected()
+	if err != nil {
+		return false, errors.Wrap(err, "failed to read memo image text extraction result")
+	}
+	return affected == 1, nil
+}

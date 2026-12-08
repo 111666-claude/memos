@@ -337,7 +337,22 @@
     "remove-location": "위치 제거",
     "recording-unsupported": "이 브라우저에서는 오디오 녹음을 지원하지 않습니다.",
     "microphone-denied": "마이크 권한이 거부되었습니다.",
-    "recording-failed": "오디오 녹음을 시작하지 못했습니다."
+    "recording-failed": "오디오 녹음을 시작하지 못했습니다.",
+    "image-extraction": {
+      "extract": "Extract text with AI",
+      "extracting": "Extracting text...",
+      "title": "Extract text from image",
+      "description": "Preview the text recognized in {{name}}. The memo's content is not changed until you confirm.",
+      "loading": "Reading the image...",
+      "empty": "No readable text was found in this image.",
+      "blocks": "Recognized text blocks",
+      "position": "Position: ({{minX}}, {{minY}}) – ({{maxX}}, {{maxY}})",
+      "confirm": "Save to memo",
+      "confirming": "Saving...",
+      "confirm-success": "Extracted text saved to the memo",
+      "preview-error": "Failed to extract text from the image",
+      "confirm-error": "Failed to save the extracted text"
+    }
   },
   "inbox": {
     "failed-to-load": "알림함 항목을 불러오지 못했습니다",
@@ -972,6 +987,9 @@
       "text-generation-title": "텍스트 생성",
       "text-generation-description": "태그 추천에 사용할 제공업체를 선택하고 텍스트 모델 ID를 입력하세요.",
       "text-generation-disabled": "없음 - 텍스트 생성 비활성화",
+      "image-extraction-title": "Image text extraction",
+      "image-extraction-description": "Choose a vision provider and model that recognize text and positions in image attachments. A memo's own content is only changed when its writer confirms a preview.",
+      "image-extraction-disabled": "None — image text extraction disabled",
       "model-help": "제공업체의 모델 식별자를 사용하세요(예: {{example}}).",
       "model-required": "모델이 필요합니다.",
       "endpoint": "엔드포인트",

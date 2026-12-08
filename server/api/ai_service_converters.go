@@ -41,6 +41,8 @@ func convertAICapabilityToProto(capability ai.Capability) apipb.AICapabilityKind
 		return apipb.AICapabilityKind_TEXT_GENERATION
 	case ai.CapabilityTranscription:
 		return apipb.AICapabilityKind_TRANSCRIPTION
+	case ai.CapabilityImageExtraction:
+		return apipb.AICapabilityKind_IMAGE_TEXT_EXTRACTION
 	default:
 		return apipb.AICapabilityKind_AI_CAPABILITY_KIND_UNSPECIFIED
 	}

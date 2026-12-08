@@ -337,7 +337,22 @@
     "remove-location": "Quitar a localización",
     "recording-unsupported": "Este navegador non admite a gravación de audio.",
     "microphone-denied": "Denegouse o permiso do micrófono.",
-    "recording-failed": "Non se puido iniciar a gravación de audio."
+    "recording-failed": "Non se puido iniciar a gravación de audio.",
+    "image-extraction": {
+      "extract": "Extract text with AI",
+      "extracting": "Extracting text...",
+      "title": "Extract text from image",
+      "description": "Preview the text recognized in {{name}}. The memo's content is not changed until you confirm.",
+      "loading": "Reading the image...",
+      "empty": "No readable text was found in this image.",
+      "blocks": "Recognized text blocks",
+      "position": "Position: ({{minX}}, {{minY}}) – ({{maxX}}, {{maxY}})",
+      "confirm": "Save to memo",
+      "confirming": "Saving...",
+      "confirm-success": "Extracted text saved to the memo",
+      "preview-error": "Failed to extract text from the image",
+      "confirm-error": "Failed to save the extracted text"
+    }
   },
   "inbox": {
     "failed-to-load": "Fallou a carga do elemento da caixa de entrada",
@@ -1015,6 +1030,9 @@
       "text-generation-title": "Xeración de texto",
       "text-generation-description": "Escolle un provedor e introduce o ID do seu modelo de texto para suxerir etiquetas.",
       "text-generation-disabled": "Ningún: a xeración de texto está desactivada",
+      "image-extraction-title": "Image text extraction",
+      "image-extraction-description": "Choose a vision provider and model that recognize text and positions in image attachments. A memo's own content is only changed when its writer confirms a preview.",
+      "image-extraction-disabled": "None — image text extraction disabled",
       "model-help": "Usa o identificador de modelo do provedor, p. ex., {{example}}.",
       "model-required": "Requírese o modelo.",
       "add-provider": "Engadir provedor",

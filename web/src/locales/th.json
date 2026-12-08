@@ -337,7 +337,22 @@
     "remove-location": "ลบตำแหน่ง",
     "recording-unsupported": "เบราว์เซอร์นี้ไม่รองรับการบันทึกเสียง",
     "microphone-denied": "การอนุญาตใช้ไมโครโฟนถูกปฏิเสธ",
-    "recording-failed": "เริ่มบันทึกเสียงไม่สำเร็จ"
+    "recording-failed": "เริ่มบันทึกเสียงไม่สำเร็จ",
+    "image-extraction": {
+      "extract": "Extract text with AI",
+      "extracting": "Extracting text...",
+      "title": "Extract text from image",
+      "description": "Preview the text recognized in {{name}}. The memo's content is not changed until you confirm.",
+      "loading": "Reading the image...",
+      "empty": "No readable text was found in this image.",
+      "blocks": "Recognized text blocks",
+      "position": "Position: ({{minX}}, {{minY}}) – ({{maxX}}, {{maxY}})",
+      "confirm": "Save to memo",
+      "confirming": "Saving...",
+      "confirm-success": "Extracted text saved to the memo",
+      "preview-error": "Failed to extract text from the image",
+      "confirm-error": "Failed to save the extracted text"
+    }
   },
   "inbox": {
     "failed-to-load": "ไม่สามารถโหลดรายการกล่องจดหมายได้",
@@ -972,6 +987,9 @@
       "text-generation-title": "การสร้างข้อความ",
       "text-generation-description": "เลือกผู้ให้บริการและป้อนรหัสโมเดลข้อความสำหรับแนะนำแท็ก",
       "text-generation-disabled": "ไม่มี — ปิดใช้งานการสร้างข้อความ",
+      "image-extraction-title": "Image text extraction",
+      "image-extraction-description": "Choose a vision provider and model that recognize text and positions in image attachments. A memo's own content is only changed when its writer confirms a preview.",
+      "image-extraction-disabled": "None — image text extraction disabled",
       "model-help": "ใช้ตัวระบุโมเดลของผู้ให้บริการ เช่น {{example}}",
       "model-required": "ต้องระบุโมเดล",
       "endpoint": "จุดปลายทาง",

@@ -108,6 +108,12 @@ export interface EditorMetadataProps {
   onTranscribeAttachment?: (attachment: Attachment) => void;
   transcribingAttachment?: string;
   transcriptionDisabled?: boolean;
+  /** Opens the AI text extraction preview for one saved image attachment. */
+  onExtractImageText?: (attachment: Attachment) => void;
+  /** The attachment name currently running an extraction preview. */
+  extractingAttachment?: string;
+  /** Whether image text extraction is unavailable (feature off or an unsaved memo). */
+  extractionDisabled?: boolean;
   memoName?: string;
   uploadingLocalFileURLs: ReadonlySet<string>;
   onInsertAttachments: (attachments: Attachment[]) => void;

@@ -337,7 +337,22 @@
     "remove-location": "Odstrani lokacijo",
     "recording-unsupported": "Ta brskalnik ne podpira snemanja zvoka.",
     "microphone-denied": "Dostop do mikrofona je bil zavrnjen.",
-    "recording-failed": "Snemanja zvoka ni bilo mogoče začeti."
+    "recording-failed": "Snemanja zvoka ni bilo mogoče začeti.",
+    "image-extraction": {
+      "extract": "Extract text with AI",
+      "extracting": "Extracting text...",
+      "title": "Extract text from image",
+      "description": "Preview the text recognized in {{name}}. The memo's content is not changed until you confirm.",
+      "loading": "Reading the image...",
+      "empty": "No readable text was found in this image.",
+      "blocks": "Recognized text blocks",
+      "position": "Position: ({{minX}}, {{minY}}) – ({{maxX}}, {{maxY}})",
+      "confirm": "Save to memo",
+      "confirming": "Saving...",
+      "confirm-success": "Extracted text saved to the memo",
+      "preview-error": "Failed to extract text from the image",
+      "confirm-error": "Failed to save the extracted text"
+    }
   },
   "inbox": {
     "failed-to-load": "Ni bilo mogoče naložiti elementa prejetega",
@@ -1019,6 +1034,9 @@
       "text-generation-title": "Ustvarjanje besedila",
       "text-generation-description": "Izberite ponudnika in vnesite ID njegovega besedilnega modela za predloge oznak.",
       "text-generation-disabled": "Brez — ustvarjanje besedila onemogočeno",
+      "image-extraction-title": "Image text extraction",
+      "image-extraction-description": "Choose a vision provider and model that recognize text and positions in image attachments. A memo's own content is only changed when its writer confirms a preview.",
+      "image-extraction-disabled": "None — image text extraction disabled",
       "model-help": "Uporabite identifikator modela ponudnika, npr. {{example}}.",
       "model-required": "Potreben je model.",
       "add-provider": "Dodajte ponudnika",

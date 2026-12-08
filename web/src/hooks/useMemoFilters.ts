@@ -59,7 +59,10 @@ export const buildMemoFilter = ({
 
   for (const filter of filters) {
     if (filter.factor === "contentSearch") {
-      conditions.push(`content.contains(${escapeFilterValue(filter.value)})`);
+      // A keyword search covers both the Markdown content and the independent AI
+      // extraction layer, so recognized whiteboard text is discoverable too.
+      const keyword = escapeFilterValue(filter.value);
+      conditions.push(`(content.contains(${keyword}) || image_text.contains(${keyword}))`);
     } else if (filter.factor === "celSearch") {
       conditions.push(filter.value);
     } else if (filter.factor === "tagSearch") {

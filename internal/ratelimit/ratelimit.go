@@ -40,6 +40,8 @@ const (
 	ScopeTranscribeUser Scope = "transcribe_user"
 	// ScopeSuggestTagsUser counts AI tag suggestion requests per user.
 	ScopeSuggestTagsUser Scope = "suggest_tags_user"
+	// ScopeImageExtractionUser counts AI image text extraction previews per user.
+	ScopeImageExtractionUser Scope = "image_extraction_user"
 	// ScopeWriteUser counts content creation per user.
 	ScopeWriteUser Scope = "write_user"
 	// ScopeArchiveUser counts memo exports and imports per user.
@@ -66,20 +68,21 @@ func (p Policy) Rule(scope Scope) (Rule, bool) {
 // address is never throttled in ordinary use.
 func DefaultPolicy() Policy {
 	return Policy{
-		ScopeAnonymous:          {Limit: 300, Window: time.Minute},
-		ScopeAuthenticated:      {Limit: 600, Window: time.Minute},
-		ScopeSignInIP:           {Limit: 30, Window: 15 * time.Minute},
-		ScopeSignInAccount:      {Limit: 10, Window: 15 * time.Minute},
-		ScopeSignupIP:           {Limit: 10, Window: time.Hour},
-		ScopeValidateIP:         {Limit: 60, Window: time.Minute},
-		ScopePasswordResetIP:    {Limit: 10, Window: time.Hour},
-		ScopePasswordResetEmail: {Limit: 3, Window: time.Hour},
-		ScopeLinkMetadata:       {Limit: 60, Window: time.Minute},
-		ScopeUploadUser:         {Limit: 120, Window: time.Minute},
-		ScopeSuggestTagsUser:    {Limit: 20, Window: time.Hour},
-		ScopeTranscribeUser:     {Limit: 20, Window: time.Hour},
-		ScopeWriteUser:          {Limit: 120, Window: time.Minute},
-		ScopeArchiveUser:        {Limit: 10, Window: time.Hour},
+		ScopeAnonymous:           {Limit: 300, Window: time.Minute},
+		ScopeAuthenticated:       {Limit: 600, Window: time.Minute},
+		ScopeSignInIP:            {Limit: 30, Window: 15 * time.Minute},
+		ScopeSignInAccount:       {Limit: 10, Window: 15 * time.Minute},
+		ScopeSignupIP:            {Limit: 10, Window: time.Hour},
+		ScopeValidateIP:          {Limit: 60, Window: time.Minute},
+		ScopePasswordResetIP:     {Limit: 10, Window: time.Hour},
+		ScopePasswordResetEmail:  {Limit: 3, Window: time.Hour},
+		ScopeLinkMetadata:        {Limit: 60, Window: time.Minute},
+		ScopeUploadUser:          {Limit: 120, Window: time.Minute},
+		ScopeSuggestTagsUser:     {Limit: 20, Window: time.Hour},
+		ScopeTranscribeUser:      {Limit: 20, Window: time.Hour},
+		ScopeImageExtractionUser: {Limit: 20, Window: time.Hour},
+		ScopeWriteUser:           {Limit: 120, Window: time.Minute},
+		ScopeArchiveUser:         {Limit: 10, Window: time.Hour},
 	}
 }
 

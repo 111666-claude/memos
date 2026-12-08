@@ -417,7 +417,22 @@
     "remove-location": "移除位置",
     "recording-unsupported": "此瀏覽器不支援錄音。",
     "microphone-denied": "麥克風權限遭拒。",
-    "recording-failed": "無法開始錄音。"
+    "recording-failed": "無法開始錄音。",
+    "image-extraction": {
+      "extract": "Extract text with AI",
+      "extracting": "Extracting text...",
+      "title": "Extract text from image",
+      "description": "Preview the text recognized in {{name}}. The memo's content is not changed until you confirm.",
+      "loading": "Reading the image...",
+      "empty": "No readable text was found in this image.",
+      "blocks": "Recognized text blocks",
+      "position": "Position: ({{minX}}, {{minY}}) – ({{maxX}}, {{maxY}})",
+      "confirm": "Save to memo",
+      "confirming": "Saving...",
+      "confirm-success": "Extracted text saved to the memo",
+      "preview-error": "Failed to extract text from the image",
+      "confirm-error": "Failed to save the extracted text"
+    }
   },
   "inbox": {
     "failed-to-load": "載入失敗",
@@ -686,6 +701,9 @@
       "text-generation-title": "文字生成",
       "text-generation-description": "選擇供應商，填寫用於標籤建議的文字模型 ID。",
       "text-generation-disabled": "無 — 文字生成已停用",
+      "image-extraction-title": "Image text extraction",
+      "image-extraction-description": "Choose a vision provider and model that recognize text and positions in image attachments. A memo's own content is only changed when its writer confirms a preview.",
+      "image-extraction-disabled": "None — image text extraction disabled",
       "model-help": "填寫服務商的模型識別碼，例如 {{example}}。",
       "model-required": "模型不可為空。",
       "add-provider": "新增服務供應商",

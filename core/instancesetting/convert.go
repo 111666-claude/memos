@@ -397,6 +397,9 @@ func aiSettingFromStore(setting *storepb.InstanceAISetting) *apipb.InstanceSetti
 	if cfg := setting.GetTextGeneration(); cfg != nil {
 		aiSetting.TextGeneration = &apipb.InstanceSetting_TextGenerationConfig{ProviderId: cfg.ProviderId, Model: cfg.Model}
 	}
+	if cfg := setting.GetImageExtraction(); cfg != nil {
+		aiSetting.ImageExtraction = &apipb.InstanceSetting_ImageExtractionConfig{ProviderId: cfg.ProviderId, Model: cfg.Model}
+	}
 	for _, provider := range setting.Providers {
 		if provider == nil {
 			continue
@@ -424,6 +427,9 @@ func AISettingToStore(setting *apipb.InstanceSetting_AISetting) *storepb.Instanc
 	}
 	if cfg := setting.GetTextGeneration(); cfg != nil {
 		aiSetting.TextGeneration = &storepb.TextGenerationConfig{ProviderId: cfg.ProviderId, Model: cfg.Model}
+	}
+	if cfg := setting.GetImageExtraction(); cfg != nil {
+		aiSetting.ImageExtraction = &storepb.ImageExtractionConfig{ProviderId: cfg.ProviderId, Model: cfg.Model}
 	}
 	for _, provider := range setting.Providers {
 		if provider == nil {

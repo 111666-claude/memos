@@ -18,6 +18,8 @@ import {
   InstanceSetting_AIProviderConfigSchema,
   InstanceSetting_AIProviderType,
   InstanceSetting_AISettingSchema,
+  type InstanceSetting_ImageExtractionConfig,
+  InstanceSetting_ImageExtractionConfigSchema,
   InstanceSetting_Key,
   type InstanceSetting_TextGenerationConfig,
   InstanceSetting_TextGenerationConfigSchema,
@@ -176,7 +178,8 @@ const AISection = () => {
   const providersLocked = isFieldManaged(managed, "aiSetting.providers");
   const transcriptionLocked = isFieldManaged(managed, "aiSetting.transcription");
   const textGenerationLocked = isFieldManaged(managed, "aiSetting.textGeneration");
-  const [savingSection, setSavingSection] = useState<"providers" | "transcription" | "textGeneration">();
+  const imageExtractionLocked = isFieldManaged(managed, "aiSetting.imageExtraction");
+  const [savingSection, setSavingSection] = useState<"providers" | "transcription" | "textGeneration" | "imageExtraction">();
   const saving = savingSection !== undefined;
   const saveInstanceSetting = useInstanceSettingUpdater();
   const { aiSetting: originalSetting } = useInstance();
@@ -222,6 +225,7 @@ const AISection = () => {
       providers?: LocalAIProvider[];
       transcription?: InstanceSetting_TranscriptionConfig | null;
       textGeneration?: InstanceSetting_TextGenerationConfig | null;
+      imageExtraction?: InstanceSetting_ImageExtractionConfig | null;
     },
     onError?: (error: unknown) => void,
   ) => {
@@ -238,6 +242,8 @@ const AISection = () => {
               providers: (changes.providers ?? providers).map(toProviderConfig),
               transcription: changes.transcription === undefined ? originalSetting.transcription : (changes.transcription ?? undefined),
               textGeneration: changes.textGeneration === undefined ? originalSetting.textGeneration : (changes.textGeneration ?? undefined),
+              imageExtraction:
+                changes.imageExtraction === undefined ? originalSetting.imageExtraction : (changes.imageExtraction ?? undefined),
             }),
           },
         }),
@@ -275,6 +281,7 @@ const AISection = () => {
       providers: nextProviders,
       transcription: originalSetting.transcription?.providerId === target.id ? null : undefined,
       textGeneration: originalSetting.textGeneration?.providerId === target.id ? null : undefined,
+      imageExtraction: originalSetting.imageExtraction?.providerId === target.id ? null : undefined,
     });
     if (!ok) return;
     if (transcription.providerId === target.id) {
@@ -288,6 +295,7 @@ const AISection = () => {
     const features: string[] = [];
     if (originalSetting.transcription?.providerId === providerId) features.push(t("setting.ai.transcription-title"));
     if (originalSetting.textGeneration?.providerId === providerId) features.push(t("setting.ai.text-generation-title"));
+    if (originalSetting.imageExtraction?.providerId === providerId) features.push(t("setting.ai.image-extraction-title"));
     return features;
   };
   const affectedFeatures = deleteTarget ? usedBy(deleteTarget.id) : [];
@@ -446,6 +454,15 @@ const AISection = () => {
         saving={savingSection === "textGeneration"}
         busy={saving}
         onSave={(config) => persistAISetting("Update text generation", "textGeneration", { textGeneration: config })}
+      />
+      <ImageExtractionSettings
+        config={originalSetting.imageExtraction}
+        providers={providers}
+        locked={imageExtractionLocked}
+        managed={managed}
+        saving={savingSection === "imageExtraction"}
+        busy={saving}
+        onSave={(config) => persistAISetting("Update image extraction", "imageExtraction", { imageExtraction: config })}
       />
 
       <TranscriptionPlayground
@@ -792,6 +809,103 @@ function TextGenerationSettings({
         unsaved={changed}
       />
     </>
+  );
+}
+
+function ImageExtractionSettings({
+  config,
+  providers,
+  locked,
+  managed,
+  saving,
+  busy,
+  onSave,
+}: {
+  config?: InstanceSetting_ImageExtractionConfig;
+  providers: LocalAIProvider[];
+  locked: boolean;
+  managed: ReturnType<typeof useManagedResource>;
+  saving: boolean;
+  busy: boolean;
+  /** `null` turns image text extraction off. */
+  onSave: (config: InstanceSetting_ImageExtractionConfig | null) => Promise<boolean>;
+}) {
+  const t = useTranslate();
+  const fieldErrors = useFieldErrors<"model">();
+  const modelRef = useRef<HTMLInputElement>(null);
+  const [selectedId, setSelectedId] = useState(config?.providerId ?? "");
+  const [model, setModel] = useState(config?.model ?? "");
+  const saved = JSON.stringify([config?.providerId ?? "", config?.model ?? ""]);
+  const [shown, setShown] = useState(saved);
+  if (shown !== saved) {
+    setShown(saved);
+    setSelectedId(config?.providerId ?? "");
+    setModel(config?.model ?? "");
+  }
+  const provider = providers.find((item) => item.id === selectedId);
+  const providerId = provider?.id ?? "";
+  const modelId = providerId ? model.trim() : "";
+  const changed = providerId !== (config?.providerId ?? "") || modelId !== (config?.model ?? "");
+  const canSave = !locked && !busy && changed;
+
+  const hasModel = () => {
+    if (!providerId || modelId) return true;
+    fieldErrors.set("model", t("setting.ai.model-required"));
+    modelRef.current?.focus();
+    return false;
+  };
+
+  return (
+    <form
+      aria-label={t("setting.ai.image-extraction-title")}
+      className="flex flex-col gap-5"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!canSave || !hasModel()) return;
+        void onSave(providerId ? create(InstanceSetting_ImageExtractionConfigSchema, { providerId, model: modelId }) : null);
+      }}
+    >
+      <SettingGroup
+        title={t("setting.ai.image-extraction-title")}
+        description={t("setting.ai.image-extraction-description")}
+        showSeparator
+        actions={locked ? <ManagedByConfigurationChip resource={managed} /> : undefined}
+      >
+        <div className="grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-2">
+          <ProviderField
+            providers={providers}
+            providerId={providerId}
+            locked={locked || saving}
+            kind={AICapabilityKind.IMAGE_TEXT_EXTRACTION}
+            noneLabel={t("setting.ai.image-extraction-disabled")}
+            onChange={(id) => {
+              setSelectedId(id);
+              fieldErrors.clear("model");
+            }}
+          />
+          {providerId && (
+            <ModelField
+              provider={provider}
+              kind={AICapabilityKind.IMAGE_TEXT_EXTRACTION}
+              value={model}
+              inputRef={modelRef}
+              error={fieldErrors.errors.model}
+              disabled={locked}
+              readOnly={saving}
+              onChange={(next) => {
+                setModel(next);
+                fieldErrors.clear("model");
+              }}
+            />
+          )}
+        </div>
+        <FormActions canTry={false} onTry={() => undefined}>
+          <Button type="submit" variant="primary" loading={saving} disabled={!canSave}>
+            {t("common.save")}
+          </Button>
+        </FormActions>
+      </SettingGroup>
+    </form>
   );
 }
 

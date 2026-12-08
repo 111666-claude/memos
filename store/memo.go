@@ -316,6 +316,37 @@ func (s *Store) RefreshMemoDerivedPayload(ctx context.Context, refresh *RefreshM
 	return s.driver.RefreshMemoDerivedPayload(ctx, refresh)
 }
 
+// ImageExtractionUpdate replaces the image text extraction layer of one memo.
+// The update applies only while the stored content still equals ExpectedContent,
+// so a memo edited between preview and confirm is not overwritten.
+type ImageExtractionUpdate struct {
+	ID              int32
+	ExpectedContent string
+	Extraction      *storepb.MemoPayload_ImageTextExtraction
+}
+
+// JSON encodes the extraction layer the way memo payloads are stored.
+func (u *ImageExtractionUpdate) JSON() (string, error) {
+	if u.Extraction == nil {
+		return "null", nil
+	}
+	bytes, err := protojson.Marshal(u.Extraction)
+	if err != nil {
+		return "", errors.Wrap(err, "failed to marshal image text extraction")
+	}
+	return string(bytes), nil
+}
+
+// SetMemoImageTextExtraction writes the memo's independent image text
+// extraction layer without changing its content. It reports false when no memo
+// matched because it was edited or deleted after the caller read it.
+func (s *Store) SetMemoImageTextExtraction(ctx context.Context, update *ImageExtractionUpdate) (bool, error) {
+	if update == nil || update.ID <= 0 {
+		return false, errors.New("image text extraction update requires a memo ID")
+	}
+	return s.driver.SetMemoImageTextExtraction(ctx, update)
+}
+
 func validateMemoWritePolicy(policy *MemoWritePolicy) error {
 	if policy == nil {
 		return nil

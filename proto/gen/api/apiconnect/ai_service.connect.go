@@ -37,6 +37,12 @@ const (
 	AIServiceTranscribeProcedure = "/memos.api.AIService/Transcribe"
 	// AIServiceSuggestTagsProcedure is the fully-qualified name of the AIService's SuggestTags RPC.
 	AIServiceSuggestTagsProcedure = "/memos.api.AIService/SuggestTags"
+	// AIServicePreviewImageTextExtractionProcedure is the fully-qualified name of the AIService's
+	// PreviewImageTextExtraction RPC.
+	AIServicePreviewImageTextExtractionProcedure = "/memos.api.AIService/PreviewImageTextExtraction"
+	// AIServiceConfirmImageTextExtractionProcedure is the fully-qualified name of the AIService's
+	// ConfirmImageTextExtraction RPC.
+	AIServiceConfirmImageTextExtractionProcedure = "/memos.api.AIService/ConfirmImageTextExtraction"
 	// AIServiceListAIProviderTypesProcedure is the fully-qualified name of the AIService's
 	// ListAIProviderTypes RPC.
 	AIServiceListAIProviderTypesProcedure = "/memos.api.AIService/ListAIProviderTypes"
@@ -52,6 +58,17 @@ type AIServiceClient interface {
 	Transcribe(context.Context, *connect.Request[api.TranscribeRequest]) (*connect.Response[api.TranscribeResponse], error)
 	// SuggestTags recommends tags for a Markdown draft, preferring the caller's existing vocabulary.
 	SuggestTags(context.Context, *connect.Request[api.SuggestTagsRequest]) (*connect.Response[api.SuggestTagsResponse], error)
+	// PreviewImageTextExtraction reads a stored image attachment the caller may
+	// access and asks the configured vision model for structured text and
+	// positions. Nothing is written: the caller confirms the preview with
+	// ConfirmImageTextExtraction. The caller must be signed in, and requests are
+	// rate limited per user.
+	PreviewImageTextExtraction(context.Context, *connect.Request[api.PreviewImageTextExtractionRequest]) (*connect.Response[api.PreviewImageTextExtractionResponse], error)
+	// ConfirmImageTextExtraction writes a previewed extraction into the memo's
+	// independent extraction layer. The memo's original content is never
+	// modified, and a preview whose attachment changed or disappeared is refused.
+	// The caller must manage the memo.
+	ConfirmImageTextExtraction(context.Context, *connect.Request[api.ConfirmImageTextExtractionRequest]) (*connect.Response[api.ConfirmImageTextExtractionResponse], error)
 	// ListAIProviderTypes describes the AI provider types this server supports: each type's default endpoint,
 	// key rules and capabilities. The caller must be an administrator.
 	ListAIProviderTypes(context.Context, *connect.Request[api.ListAIProviderTypesRequest]) (*connect.Response[api.ListAIProviderTypesResponse], error)
@@ -83,6 +100,18 @@ func NewAIServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...c
 			connect.WithSchema(aIServiceMethods.ByName("SuggestTags")),
 			connect.WithClientOptions(opts...),
 		),
+		previewImageTextExtraction: connect.NewClient[api.PreviewImageTextExtractionRequest, api.PreviewImageTextExtractionResponse](
+			httpClient,
+			baseURL+AIServicePreviewImageTextExtractionProcedure,
+			connect.WithSchema(aIServiceMethods.ByName("PreviewImageTextExtraction")),
+			connect.WithClientOptions(opts...),
+		),
+		confirmImageTextExtraction: connect.NewClient[api.ConfirmImageTextExtractionRequest, api.ConfirmImageTextExtractionResponse](
+			httpClient,
+			baseURL+AIServiceConfirmImageTextExtractionProcedure,
+			connect.WithSchema(aIServiceMethods.ByName("ConfirmImageTextExtraction")),
+			connect.WithClientOptions(opts...),
+		),
 		listAIProviderTypes: connect.NewClient[api.ListAIProviderTypesRequest, api.ListAIProviderTypesResponse](
 			httpClient,
 			baseURL+AIServiceListAIProviderTypesProcedure,
@@ -100,10 +129,12 @@ func NewAIServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...c
 
 // aIServiceClient implements AIServiceClient.
 type aIServiceClient struct {
-	transcribe           *connect.Client[api.TranscribeRequest, api.TranscribeResponse]
-	suggestTags          *connect.Client[api.SuggestTagsRequest, api.SuggestTagsResponse]
-	listAIProviderTypes  *connect.Client[api.ListAIProviderTypesRequest, api.ListAIProviderTypesResponse]
-	listAIProviderModels *connect.Client[api.ListAIProviderModelsRequest, api.ListAIProviderModelsResponse]
+	transcribe                 *connect.Client[api.TranscribeRequest, api.TranscribeResponse]
+	suggestTags                *connect.Client[api.SuggestTagsRequest, api.SuggestTagsResponse]
+	previewImageTextExtraction *connect.Client[api.PreviewImageTextExtractionRequest, api.PreviewImageTextExtractionResponse]
+	confirmImageTextExtraction *connect.Client[api.ConfirmImageTextExtractionRequest, api.ConfirmImageTextExtractionResponse]
+	listAIProviderTypes        *connect.Client[api.ListAIProviderTypesRequest, api.ListAIProviderTypesResponse]
+	listAIProviderModels       *connect.Client[api.ListAIProviderModelsRequest, api.ListAIProviderModelsResponse]
 }
 
 // Transcribe calls memos.api.AIService.Transcribe.
@@ -114,6 +145,16 @@ func (c *aIServiceClient) Transcribe(ctx context.Context, req *connect.Request[a
 // SuggestTags calls memos.api.AIService.SuggestTags.
 func (c *aIServiceClient) SuggestTags(ctx context.Context, req *connect.Request[api.SuggestTagsRequest]) (*connect.Response[api.SuggestTagsResponse], error) {
 	return c.suggestTags.CallUnary(ctx, req)
+}
+
+// PreviewImageTextExtraction calls memos.api.AIService.PreviewImageTextExtraction.
+func (c *aIServiceClient) PreviewImageTextExtraction(ctx context.Context, req *connect.Request[api.PreviewImageTextExtractionRequest]) (*connect.Response[api.PreviewImageTextExtractionResponse], error) {
+	return c.previewImageTextExtraction.CallUnary(ctx, req)
+}
+
+// ConfirmImageTextExtraction calls memos.api.AIService.ConfirmImageTextExtraction.
+func (c *aIServiceClient) ConfirmImageTextExtraction(ctx context.Context, req *connect.Request[api.ConfirmImageTextExtractionRequest]) (*connect.Response[api.ConfirmImageTextExtractionResponse], error) {
+	return c.confirmImageTextExtraction.CallUnary(ctx, req)
 }
 
 // ListAIProviderTypes calls memos.api.AIService.ListAIProviderTypes.
@@ -133,6 +174,17 @@ type AIServiceHandler interface {
 	Transcribe(context.Context, *connect.Request[api.TranscribeRequest]) (*connect.Response[api.TranscribeResponse], error)
 	// SuggestTags recommends tags for a Markdown draft, preferring the caller's existing vocabulary.
 	SuggestTags(context.Context, *connect.Request[api.SuggestTagsRequest]) (*connect.Response[api.SuggestTagsResponse], error)
+	// PreviewImageTextExtraction reads a stored image attachment the caller may
+	// access and asks the configured vision model for structured text and
+	// positions. Nothing is written: the caller confirms the preview with
+	// ConfirmImageTextExtraction. The caller must be signed in, and requests are
+	// rate limited per user.
+	PreviewImageTextExtraction(context.Context, *connect.Request[api.PreviewImageTextExtractionRequest]) (*connect.Response[api.PreviewImageTextExtractionResponse], error)
+	// ConfirmImageTextExtraction writes a previewed extraction into the memo's
+	// independent extraction layer. The memo's original content is never
+	// modified, and a preview whose attachment changed or disappeared is refused.
+	// The caller must manage the memo.
+	ConfirmImageTextExtraction(context.Context, *connect.Request[api.ConfirmImageTextExtractionRequest]) (*connect.Response[api.ConfirmImageTextExtractionResponse], error)
 	// ListAIProviderTypes describes the AI provider types this server supports: each type's default endpoint,
 	// key rules and capabilities. The caller must be an administrator.
 	ListAIProviderTypes(context.Context, *connect.Request[api.ListAIProviderTypesRequest]) (*connect.Response[api.ListAIProviderTypesResponse], error)
@@ -160,6 +212,18 @@ func NewAIServiceHandler(svc AIServiceHandler, opts ...connect.HandlerOption) (s
 		connect.WithSchema(aIServiceMethods.ByName("SuggestTags")),
 		connect.WithHandlerOptions(opts...),
 	)
+	aIServicePreviewImageTextExtractionHandler := connect.NewUnaryHandler(
+		AIServicePreviewImageTextExtractionProcedure,
+		svc.PreviewImageTextExtraction,
+		connect.WithSchema(aIServiceMethods.ByName("PreviewImageTextExtraction")),
+		connect.WithHandlerOptions(opts...),
+	)
+	aIServiceConfirmImageTextExtractionHandler := connect.NewUnaryHandler(
+		AIServiceConfirmImageTextExtractionProcedure,
+		svc.ConfirmImageTextExtraction,
+		connect.WithSchema(aIServiceMethods.ByName("ConfirmImageTextExtraction")),
+		connect.WithHandlerOptions(opts...),
+	)
 	aIServiceListAIProviderTypesHandler := connect.NewUnaryHandler(
 		AIServiceListAIProviderTypesProcedure,
 		svc.ListAIProviderTypes,
@@ -178,6 +242,10 @@ func NewAIServiceHandler(svc AIServiceHandler, opts ...connect.HandlerOption) (s
 			aIServiceTranscribeHandler.ServeHTTP(w, r)
 		case AIServiceSuggestTagsProcedure:
 			aIServiceSuggestTagsHandler.ServeHTTP(w, r)
+		case AIServicePreviewImageTextExtractionProcedure:
+			aIServicePreviewImageTextExtractionHandler.ServeHTTP(w, r)
+		case AIServiceConfirmImageTextExtractionProcedure:
+			aIServiceConfirmImageTextExtractionHandler.ServeHTTP(w, r)
 		case AIServiceListAIProviderTypesProcedure:
 			aIServiceListAIProviderTypesHandler.ServeHTTP(w, r)
 		case AIServiceListAIProviderModelsProcedure:
@@ -197,6 +265,14 @@ func (UnimplementedAIServiceHandler) Transcribe(context.Context, *connect.Reques
 
 func (UnimplementedAIServiceHandler) SuggestTags(context.Context, *connect.Request[api.SuggestTagsRequest]) (*connect.Response[api.SuggestTagsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.AIService.SuggestTags is not implemented"))
+}
+
+func (UnimplementedAIServiceHandler) PreviewImageTextExtraction(context.Context, *connect.Request[api.PreviewImageTextExtractionRequest]) (*connect.Response[api.PreviewImageTextExtractionResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.AIService.PreviewImageTextExtraction is not implemented"))
+}
+
+func (UnimplementedAIServiceHandler) ConfirmImageTextExtraction(context.Context, *connect.Request[api.ConfirmImageTextExtractionRequest]) (*connect.Response[api.ConfirmImageTextExtractionResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.AIService.ConfirmImageTextExtraction is not implemented"))
 }
 
 func (UnimplementedAIServiceHandler) ListAIProviderTypes(context.Context, *connect.Request[api.ListAIProviderTypesRequest]) (*connect.Response[api.ListAIProviderTypesResponse], error) {

@@ -269,6 +269,11 @@ message Memo {
   // can read.
   int32 comment_count = 18 [(google.api.field_behavior) = OUTPUT_ONLY];
 
+  // Output only. The independent AI text-extraction layer of the memo's image
+  // attachments. It is written only through
+  // AIService.ConfirmImageTextExtraction and never changes the memo content.
+  MemoImageTextExtraction image_text_extraction = 19 [(google.api.field_behavior) = OUTPUT_ONLY];
+
   // Property holds properties computed from the memo content.
   message Property {
     // The text of the H1 heading when it is the first block of the content.
@@ -289,6 +294,48 @@ message Memo {
     // Whether the content contains a Markdown image.
     bool has_inline_image = 6;
   }
+}
+
+// MemoImageTextExtraction is the output view of the memo's independent AI
+// extraction layer. One entry per image attachment that was confirmed.
+message MemoImageTextExtraction {
+  // The confirmed extractions, one per image attachment.
+  repeated AttachmentImageExtraction attachments = 1;
+}
+
+// AttachmentImageExtraction is the confirmed extraction of one image attachment.
+message AttachmentImageExtraction {
+  // The resource name of the attachment the text was read from.
+  // Format: attachments/{attachment}
+  string attachment = 1;
+
+  // When the extraction was confirmed.
+  google.protobuf.Timestamp confirm_time = 2;
+
+  // The recognized text blocks, in reading order.
+  repeated TextBlock blocks = 3;
+}
+
+// ImageTextExtraction is the structured text recognized in one image. The same
+// shape is returned by the extraction preview and stored, independently of the
+// memo content.
+message ImageTextExtraction {
+  // The recognized text blocks, in reading order. At most 200.
+  repeated TextBlock blocks = 1;
+}
+
+// TextBlock is one recognized text region with its normalized position.
+message TextBlock {
+  // The recognized text. Never empty in a valid block.
+  string text = 1;
+
+  // The block's position as fractions of the image width and height, each in
+  // the closed interval [0, 1]. The minimum corner precedes the maximum. When
+  // the model cannot place a block, every coordinate is 0.
+  double min_x = 2;
+  double min_y = 3;
+  double max_x = 4;
+  double max_y = 5;
 }
 
 // Request message for MemoService.ListMemos.

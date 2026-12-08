@@ -22,12 +22,15 @@ const (
 )
 
 type MemoPayload struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Property      *MemoPayload_Property  `protobuf:"bytes,1,opt,name=property,proto3" json:"property,omitempty"`
-	Location      *MemoPayload_Location  `protobuf:"bytes,2,opt,name=location,proto3" json:"location,omitempty"`
-	Tags          []string               `protobuf:"bytes,3,rep,name=tags,proto3" json:"tags,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Property *MemoPayload_Property  `protobuf:"bytes,1,opt,name=property,proto3" json:"property,omitempty"`
+	Location *MemoPayload_Location  `protobuf:"bytes,2,opt,name=location,proto3" json:"location,omitempty"`
+	Tags     []string               `protobuf:"bytes,3,rep,name=tags,proto3" json:"tags,omitempty"`
+	// The independent AI extraction layer. It stores text extracted from the
+	// memo's image attachments and never touches the memo's own content.
+	ImageTextExtraction *MemoPayload_ImageTextExtraction `protobuf:"bytes,4,opt,name=image_text_extraction,json=imageTextExtraction,proto3" json:"image_text_extraction,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *MemoPayload) Reset() {
@@ -77,6 +80,13 @@ func (x *MemoPayload) GetLocation() *MemoPayload_Location {
 func (x *MemoPayload) GetTags() []string {
 	if x != nil {
 		return x.Tags
+	}
+	return nil
+}
+
+func (x *MemoPayload) GetImageTextExtraction() *MemoPayload_ImageTextExtraction {
+	if x != nil {
+		return x.ImageTextExtraction
 	}
 	return nil
 }
@@ -228,15 +238,240 @@ func (x *MemoPayload_Location) GetLongitude() float64 {
 	return 0
 }
 
+// ImageTextExtraction is the memo's independent layer of AI-recognized text
+// from image attachments. One entry per attachment that was confirmed. The
+// layer is rewritten only through the extraction confirmation flow, never by
+// content edits, so it cannot overwrite the memo's original content.
+type MemoPayload_ImageTextExtraction struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// One confirmed extraction per image attachment, keyed by attachment UID.
+	Attachments []*MemoPayload_AttachmentExtraction `protobuf:"bytes,1,rep,name=attachments,proto3" json:"attachments,omitempty"`
+	// Search text is the newline-joined search text of every attachment, kept
+	// at one JSON path so CEL filtering never scans the block list in SQL.
+	SearchText    string `protobuf:"bytes,2,opt,name=search_text,json=searchText,proto3" json:"search_text,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemoPayload_ImageTextExtraction) Reset() {
+	*x = MemoPayload_ImageTextExtraction{}
+	mi := &file_store_memo_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoPayload_ImageTextExtraction) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoPayload_ImageTextExtraction) ProtoMessage() {}
+
+func (x *MemoPayload_ImageTextExtraction) ProtoReflect() protoreflect.Message {
+	mi := &file_store_memo_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoPayload_ImageTextExtraction.ProtoReflect.Descriptor instead.
+func (*MemoPayload_ImageTextExtraction) Descriptor() ([]byte, []int) {
+	return file_store_memo_proto_rawDescGZIP(), []int{0, 2}
+}
+
+func (x *MemoPayload_ImageTextExtraction) GetAttachments() []*MemoPayload_AttachmentExtraction {
+	if x != nil {
+		return x.Attachments
+	}
+	return nil
+}
+
+func (x *MemoPayload_ImageTextExtraction) GetSearchText() string {
+	if x != nil {
+		return x.SearchText
+	}
+	return ""
+}
+
+// AttachmentExtraction is the confirmed extraction of one image attachment.
+type MemoPayload_AttachmentExtraction struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The UID of the attachment the text was read from.
+	AttachmentUid string `protobuf:"bytes,1,opt,name=attachment_uid,json=attachmentUid,proto3" json:"attachment_uid,omitempty"`
+	// When the attachment was confirmed, in Unix epoch seconds.
+	ConfirmedTs int64 `protobuf:"varint,2,opt,name=confirmed_ts,json=confirmedTs,proto3" json:"confirmed_ts,omitempty"`
+	// The normalized content fingerprint observed at confirmation. A later
+	// preview refuses to confirm against a replaced attachment whose
+	// fingerprint differs, so stale text cannot overwrite a newer image.
+	ContentFingerprint string `protobuf:"bytes,3,opt,name=content_fingerprint,json=contentFingerprint,proto3" json:"content_fingerprint,omitempty"`
+	// The recognized text blocks, in reading order.
+	Blocks []*MemoPayload_TextBlock `protobuf:"bytes,4,rep,name=blocks,proto3" json:"blocks,omitempty"`
+	// Search text is the concatenation of every block's text, kept for CEL
+	// filtering so searches never scan the block list in SQL.
+	SearchText    string `protobuf:"bytes,5,opt,name=search_text,json=searchText,proto3" json:"search_text,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemoPayload_AttachmentExtraction) Reset() {
+	*x = MemoPayload_AttachmentExtraction{}
+	mi := &file_store_memo_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoPayload_AttachmentExtraction) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoPayload_AttachmentExtraction) ProtoMessage() {}
+
+func (x *MemoPayload_AttachmentExtraction) ProtoReflect() protoreflect.Message {
+	mi := &file_store_memo_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoPayload_AttachmentExtraction.ProtoReflect.Descriptor instead.
+func (*MemoPayload_AttachmentExtraction) Descriptor() ([]byte, []int) {
+	return file_store_memo_proto_rawDescGZIP(), []int{0, 3}
+}
+
+func (x *MemoPayload_AttachmentExtraction) GetAttachmentUid() string {
+	if x != nil {
+		return x.AttachmentUid
+	}
+	return ""
+}
+
+func (x *MemoPayload_AttachmentExtraction) GetConfirmedTs() int64 {
+	if x != nil {
+		return x.ConfirmedTs
+	}
+	return 0
+}
+
+func (x *MemoPayload_AttachmentExtraction) GetContentFingerprint() string {
+	if x != nil {
+		return x.ContentFingerprint
+	}
+	return ""
+}
+
+func (x *MemoPayload_AttachmentExtraction) GetBlocks() []*MemoPayload_TextBlock {
+	if x != nil {
+		return x.Blocks
+	}
+	return nil
+}
+
+func (x *MemoPayload_AttachmentExtraction) GetSearchText() string {
+	if x != nil {
+		return x.SearchText
+	}
+	return ""
+}
+
+// TextBlock is one recognized text region with its normalized position.
+type MemoPayload_TextBlock struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The recognized text.
+	Text string `protobuf:"bytes,1,opt,name=text,proto3" json:"text,omitempty"`
+	// The block's position as fractions of the image width and height, each in
+	// the closed interval [0, 1]. The minimum corner precedes the maximum.
+	MinX          float64 `protobuf:"fixed64,2,opt,name=min_x,json=minX,proto3" json:"min_x,omitempty"`
+	MinY          float64 `protobuf:"fixed64,3,opt,name=min_y,json=minY,proto3" json:"min_y,omitempty"`
+	MaxX          float64 `protobuf:"fixed64,4,opt,name=max_x,json=maxX,proto3" json:"max_x,omitempty"`
+	MaxY          float64 `protobuf:"fixed64,5,opt,name=max_y,json=maxY,proto3" json:"max_y,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemoPayload_TextBlock) Reset() {
+	*x = MemoPayload_TextBlock{}
+	mi := &file_store_memo_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoPayload_TextBlock) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoPayload_TextBlock) ProtoMessage() {}
+
+func (x *MemoPayload_TextBlock) ProtoReflect() protoreflect.Message {
+	mi := &file_store_memo_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoPayload_TextBlock.ProtoReflect.Descriptor instead.
+func (*MemoPayload_TextBlock) Descriptor() ([]byte, []int) {
+	return file_store_memo_proto_rawDescGZIP(), []int{0, 4}
+}
+
+func (x *MemoPayload_TextBlock) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+func (x *MemoPayload_TextBlock) GetMinX() float64 {
+	if x != nil {
+		return x.MinX
+	}
+	return 0
+}
+
+func (x *MemoPayload_TextBlock) GetMinY() float64 {
+	if x != nil {
+		return x.MinY
+	}
+	return 0
+}
+
+func (x *MemoPayload_TextBlock) GetMaxX() float64 {
+	if x != nil {
+		return x.MaxX
+	}
+	return 0
+}
+
+func (x *MemoPayload_TextBlock) GetMaxY() float64 {
+	if x != nil {
+		return x.MaxY
+	}
+	return 0
+}
+
 var File_store_memo_proto protoreflect.FileDescriptor
 
 const file_store_memo_proto_rawDesc = "" +
 	"\n" +
-	"\x10store/memo.proto\x12\vmemos.store\"\xe0\x03\n" +
+	"\x10store/memo.proto\x12\vmemos.store\"\xb2\b\n" +
 	"\vMemoPayload\x12=\n" +
 	"\bproperty\x18\x01 \x01(\v2!.memos.store.MemoPayload.PropertyR\bproperty\x12=\n" +
 	"\blocation\x18\x02 \x01(\v2!.memos.store.MemoPayload.LocationR\blocation\x12\x12\n" +
-	"\x04tags\x18\x03 \x03(\tR\x04tags\x1a\xd6\x01\n" +
+	"\x04tags\x18\x03 \x03(\tR\x04tags\x12`\n" +
+	"\x15image_text_extraction\x18\x04 \x01(\v2,.memos.store.MemoPayload.ImageTextExtractionR\x13imageTextExtraction\x1a\xd6\x01\n" +
 	"\bProperty\x12\x19\n" +
 	"\bhas_link\x18\x01 \x01(\bR\ahasLink\x12\"\n" +
 	"\rhas_task_list\x18\x02 \x01(\bR\vhasTaskList\x12\x19\n" +
@@ -247,7 +482,24 @@ const file_store_memo_proto_rawDesc = "" +
 	"\bLocation\x12 \n" +
 	"\vplaceholder\x18\x01 \x01(\tR\vplaceholder\x12\x1a\n" +
 	"\blatitude\x18\x02 \x01(\x01R\blatitude\x12\x1c\n" +
-	"\tlongitude\x18\x03 \x01(\x01R\tlongitudeB\x94\x01\n" +
+	"\tlongitude\x18\x03 \x01(\x01R\tlongitude\x1a\x87\x01\n" +
+	"\x13ImageTextExtraction\x12O\n" +
+	"\vattachments\x18\x01 \x03(\v2-.memos.store.MemoPayload.AttachmentExtractionR\vattachments\x12\x1f\n" +
+	"\vsearch_text\x18\x02 \x01(\tR\n" +
+	"searchText\x1a\xee\x01\n" +
+	"\x14AttachmentExtraction\x12%\n" +
+	"\x0eattachment_uid\x18\x01 \x01(\tR\rattachmentUid\x12!\n" +
+	"\fconfirmed_ts\x18\x02 \x01(\x03R\vconfirmedTs\x12/\n" +
+	"\x13content_fingerprint\x18\x03 \x01(\tR\x12contentFingerprint\x12:\n" +
+	"\x06blocks\x18\x04 \x03(\v2\".memos.store.MemoPayload.TextBlockR\x06blocks\x12\x1f\n" +
+	"\vsearch_text\x18\x05 \x01(\tR\n" +
+	"searchText\x1as\n" +
+	"\tTextBlock\x12\x12\n" +
+	"\x04text\x18\x01 \x01(\tR\x04text\x12\x13\n" +
+	"\x05min_x\x18\x02 \x01(\x01R\x04minX\x12\x13\n" +
+	"\x05min_y\x18\x03 \x01(\x01R\x04minY\x12\x13\n" +
+	"\x05max_x\x18\x04 \x01(\x01R\x04maxX\x12\x13\n" +
+	"\x05max_y\x18\x05 \x01(\x01R\x04maxYB\x94\x01\n" +
 	"\x0fcom.memos.storeB\tMemoProtoP\x01Z)github.com/usememos/memos/proto/gen/store\xa2\x02\x03MSX\xaa\x02\vMemos.Store\xca\x02\vMemos\\Store\xe2\x02\x17Memos\\Store\\GPBMetadata\xea\x02\fMemos::Storeb\x06proto3"
 
 var (
@@ -262,20 +514,26 @@ func file_store_memo_proto_rawDescGZIP() []byte {
 	return file_store_memo_proto_rawDescData
 }
 
-var file_store_memo_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_store_memo_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_store_memo_proto_goTypes = []any{
-	(*MemoPayload)(nil),          // 0: memos.store.MemoPayload
-	(*MemoPayload_Property)(nil), // 1: memos.store.MemoPayload.Property
-	(*MemoPayload_Location)(nil), // 2: memos.store.MemoPayload.Location
+	(*MemoPayload)(nil),                      // 0: memos.store.MemoPayload
+	(*MemoPayload_Property)(nil),             // 1: memos.store.MemoPayload.Property
+	(*MemoPayload_Location)(nil),             // 2: memos.store.MemoPayload.Location
+	(*MemoPayload_ImageTextExtraction)(nil),  // 3: memos.store.MemoPayload.ImageTextExtraction
+	(*MemoPayload_AttachmentExtraction)(nil), // 4: memos.store.MemoPayload.AttachmentExtraction
+	(*MemoPayload_TextBlock)(nil),            // 5: memos.store.MemoPayload.TextBlock
 }
 var file_store_memo_proto_depIdxs = []int32{
 	1, // 0: memos.store.MemoPayload.property:type_name -> memos.store.MemoPayload.Property
 	2, // 1: memos.store.MemoPayload.location:type_name -> memos.store.MemoPayload.Location
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	3, // 2: memos.store.MemoPayload.image_text_extraction:type_name -> memos.store.MemoPayload.ImageTextExtraction
+	4, // 3: memos.store.MemoPayload.ImageTextExtraction.attachments:type_name -> memos.store.MemoPayload.AttachmentExtraction
+	5, // 4: memos.store.MemoPayload.AttachmentExtraction.blocks:type_name -> memos.store.MemoPayload.TextBlock
+	5, // [5:5] is the sub-list for method output_type
+	5, // [5:5] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_store_memo_proto_init() }
@@ -289,7 +547,7 @@ func file_store_memo_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_store_memo_proto_rawDesc), len(file_store_memo_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

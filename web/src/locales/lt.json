@@ -375,7 +375,22 @@
     "remove-location": "Pašalinti vietą",
     "recording-unsupported": "Ši naršyklė nepalaiko garso įrašymo.",
     "microphone-denied": "Prieiga prie mikrofono atmesta.",
-    "recording-failed": "Nepavyko pradėti garso įrašymo."
+    "recording-failed": "Nepavyko pradėti garso įrašymo.",
+    "image-extraction": {
+      "extract": "Extract text with AI",
+      "extracting": "Extracting text...",
+      "title": "Extract text from image",
+      "description": "Preview the text recognized in {{name}}. The memo's content is not changed until you confirm.",
+      "loading": "Reading the image...",
+      "empty": "No readable text was found in this image.",
+      "blocks": "Recognized text blocks",
+      "position": "Position: ({{minX}}, {{minY}}) – ({{maxX}}, {{maxY}})",
+      "confirm": "Save to memo",
+      "confirming": "Saving...",
+      "confirm-success": "Extracted text saved to the memo",
+      "preview-error": "Failed to extract text from the image",
+      "confirm-error": "Failed to save the extracted text"
+    }
   },
   "inbox": {
     "failed-to-load": "Nepavyko įkelti gautųjų elemento",
@@ -646,6 +661,9 @@
       "text-generation-title": "Teksto generavimas",
       "text-generation-description": "Pasirinkite teikėją ir įveskite jo teksto modelio ID žymoms siūlyti.",
       "text-generation-disabled": "Nėra – teksto generavimas išjungtas",
+      "image-extraction-title": "Image text extraction",
+      "image-extraction-description": "Choose a vision provider and model that recognize text and positions in image attachments. A memo's own content is only changed when its writer confirms a preview.",
+      "image-extraction-disabled": "None — image text extraction disabled",
       "model-help": "Naudokite teikėjo modelio identifikatorių, pvz., {{example}}.",
       "model-required": "Reikalingas modelis.",
       "add-provider": "Pridėti teikėją",

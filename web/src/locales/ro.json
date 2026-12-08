@@ -375,7 +375,22 @@
     "remove-location": "Eliminați locația",
     "recording-unsupported": "Înregistrarea audio nu este acceptată în acest browser.",
     "microphone-denied": "Permisiunea pentru microfon a fost refuzată.",
-    "recording-failed": "Pornirea înregistrării audio a eșuat."
+    "recording-failed": "Pornirea înregistrării audio a eșuat.",
+    "image-extraction": {
+      "extract": "Extract text with AI",
+      "extracting": "Extracting text...",
+      "title": "Extract text from image",
+      "description": "Preview the text recognized in {{name}}. The memo's content is not changed until you confirm.",
+      "loading": "Reading the image...",
+      "empty": "No readable text was found in this image.",
+      "blocks": "Recognized text blocks",
+      "position": "Position: ({{minX}}, {{minY}}) – ({{maxX}}, {{maxY}})",
+      "confirm": "Save to memo",
+      "confirming": "Saving...",
+      "confirm-success": "Extracted text saved to the memo",
+      "preview-error": "Failed to extract text from the image",
+      "confirm-error": "Failed to save the extracted text"
+    }
   },
   "inbox": {
     "failed-to-load": "Nu s-a încărcat elementul din căsuța de e-mail",
@@ -645,6 +660,9 @@
       "text-generation-title": "Generare de text",
       "text-generation-description": "Alege un furnizor și introdu ID-ul modelului său de text pentru sugestii de etichete.",
       "text-generation-disabled": "Niciuna — generarea de text dezactivată",
+      "image-extraction-title": "Image text extraction",
+      "image-extraction-description": "Choose a vision provider and model that recognize text and positions in image attachments. A memo's own content is only changed when its writer confirms a preview.",
+      "image-extraction-disabled": "None — image text extraction disabled",
       "model-help": "Folosește identificatorul de model al furnizorului, de ex. {{example}}.",
       "model-required": "Este necesar modelul.",
       "add-provider": "Adăugați furnizorul",

@@ -76,7 +76,7 @@ describe("memo views", () => {
         visibilities: [Visibility.PUBLIC],
       }),
     ).toBe(
-      '(creator == "users/steven") && (has_task_list && has_incomplete_tasks) && (content.contains("plan")) && (tag in ["work"]) && (visibility in ["PUBLIC"])',
+      '(creator == "users/steven") && (has_task_list && has_incomplete_tasks) && ((content.contains("plan") || image_text.contains("plan"))) && (tag in ["work"]) && (visibility in ["PUBLIC"])',
     );
   });
 

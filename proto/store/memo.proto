@@ -11,6 +11,10 @@ message MemoPayload {
 
   repeated string tags = 3;
 
+  // The independent AI extraction layer. It stores text extracted from the
+  // memo's image attachments and never touches the memo's own content.
+  ImageTextExtraction image_text_extraction = 4;
+
   // The calculated properties from the memo content.
   message Property {
     bool has_link = 1;
@@ -27,5 +31,52 @@ message MemoPayload {
     string placeholder = 1;
     double latitude = 2;
     double longitude = 3;
+  }
+
+  // ImageTextExtraction is the memo's independent layer of AI-recognized text
+  // from image attachments. One entry per attachment that was confirmed. The
+  // layer is rewritten only through the extraction confirmation flow, never by
+  // content edits, so it cannot overwrite the memo's original content.
+  message ImageTextExtraction {
+    // One confirmed extraction per image attachment, keyed by attachment UID.
+    repeated AttachmentExtraction attachments = 1;
+
+    // Search text is the newline-joined search text of every attachment, kept
+    // at one JSON path so CEL filtering never scans the block list in SQL.
+    string search_text = 2;
+  }
+
+  // AttachmentExtraction is the confirmed extraction of one image attachment.
+  message AttachmentExtraction {
+    // The UID of the attachment the text was read from.
+    string attachment_uid = 1;
+
+    // When the attachment was confirmed, in Unix epoch seconds.
+    int64 confirmed_ts = 2;
+
+    // The normalized content fingerprint observed at confirmation. A later
+    // preview refuses to confirm against a replaced attachment whose
+    // fingerprint differs, so stale text cannot overwrite a newer image.
+    string content_fingerprint = 3;
+
+    // The recognized text blocks, in reading order.
+    repeated TextBlock blocks = 4;
+
+    // Search text is the concatenation of every block's text, kept for CEL
+    // filtering so searches never scan the block list in SQL.
+    string search_text = 5;
+  }
+
+  // TextBlock is one recognized text region with its normalized position.
+  message TextBlock {
+    // The recognized text.
+    string text = 1;
+
+    // The block's position as fractions of the image width and height, each in
+    // the closed interval [0, 1]. The minimum corner precedes the maximum.
+    double min_x = 2;
+    double min_y = 3;
+    double max_x = 4;
+    double max_y = 5;
   }
 }

@@ -337,7 +337,22 @@
     "remove-location": "Ukloni lokaciju",
     "recording-unsupported": "Ovaj preglednik ne podržava snimanje zvuka.",
     "microphone-denied": "Dopuštenje za mikrofon je odbijeno.",
-    "recording-failed": "Pokretanje snimanja zvuka nije uspjelo."
+    "recording-failed": "Pokretanje snimanja zvuka nije uspjelo.",
+    "image-extraction": {
+      "extract": "Extract text with AI",
+      "extracting": "Extracting text...",
+      "title": "Extract text from image",
+      "description": "Preview the text recognized in {{name}}. The memo's content is not changed until you confirm.",
+      "loading": "Reading the image...",
+      "empty": "No readable text was found in this image.",
+      "blocks": "Recognized text blocks",
+      "position": "Position: ({{minX}}, {{minY}}) – ({{maxX}}, {{maxY}})",
+      "confirm": "Save to memo",
+      "confirming": "Saving...",
+      "confirm-success": "Extracted text saved to the memo",
+      "preview-error": "Failed to extract text from the image",
+      "confirm-error": "Failed to save the extracted text"
+    }
   },
   "inbox": {
     "failed-to-load": "Neuspjelo učitavanje stavke pristigle pošte",
@@ -1017,6 +1032,9 @@
       "text-generation-title": "Generiranje teksta",
       "text-generation-description": "Odaberite pružatelja usluge i unesite ID njegova tekstualnog modela za prijedloge oznaka.",
       "text-generation-disabled": "Ništa — generiranje teksta onemogućeno",
+      "image-extraction-title": "Image text extraction",
+      "image-extraction-description": "Choose a vision provider and model that recognize text and positions in image attachments. A memo's own content is only changed when its writer confirms a preview.",
+      "image-extraction-disabled": "None — image text extraction disabled",
       "model-help": "Upotrijebite identifikator modela davatelja, npr. {{example}}.",
       "model-required": "Potreban je model.",
       "add-provider": "Dodajte davatelja usluga",

@@ -55,6 +55,65 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Status'
+    /api/ai:confirmImageTextExtraction:
+        post:
+            tags:
+                - AIService
+            description: |-
+                ConfirmImageTextExtraction writes a previewed extraction into the memo's
+                 independent extraction layer. The memo's original content is never
+                 modified, and a preview whose attachment changed or disappeared is refused.
+                 The caller must manage the memo.
+            operationId: AIService_ConfirmImageTextExtraction
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ConfirmImageTextExtractionRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ConfirmImageTextExtractionResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/ai:previewImageTextExtraction:
+        post:
+            tags:
+                - AIService
+            description: |-
+                PreviewImageTextExtraction reads a stored image attachment the caller may
+                 access and asks the configured vision model for structured text and
+                 positions. Nothing is written: the caller confirms the preview with
+                 ConfirmImageTextExtraction. The caller must be signed in, and requests are
+                 rate limited per user.
+            operationId: AIService_PreviewImageTextExtraction
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/PreviewImageTextExtractionRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PreviewImageTextExtractionResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
     /api/ai:suggestTags:
         post:
             tags:
@@ -3238,6 +3297,7 @@ components:
                         - AI_CAPABILITY_KIND_UNSPECIFIED
                         - TEXT_GENERATION
                         - TRANSCRIPTION
+                        - IMAGE_TEXT_EXTRACTION
                     type: string
                     description: The capability.
                     format: enum
@@ -3349,6 +3409,24 @@ components:
                     description: Output only. The creation time.
                     format: date-time
             description: Attachment is a file uploaded by a user, optionally linked to a memo.
+        AttachmentImageExtraction:
+            type: object
+            properties:
+                attachment:
+                    type: string
+                    description: |-
+                        The resource name of the attachment the text was read from.
+                         Format: attachments/{attachment}
+                confirmTime:
+                    type: string
+                    description: When the extraction was confirmed.
+                    format: date-time
+                blocks:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/TextBlock'
+                    description: The recognized text blocks, in reading order.
+            description: AttachmentImageExtraction is the confirmed extraction of one image attachment.
         BatchDeleteAttachmentsRequest:
             required:
                 - names
@@ -3629,6 +3707,38 @@ components:
                         type: string
                     description: The managed field paths the configuration does not write after creation, so the API accepts edits to them.
             description: ManagedResource is one resource the configuration manages.
+        ConfirmImageTextExtractionRequest:
+            required:
+                - memo
+                - attachment
+                - contentFingerprint
+                - extraction
+            type: object
+            properties:
+                memo:
+                    type: string
+                    description: |-
+                        Required. The memo that owns the attachment and receives the extraction layer.
+                         Format: memos/{memo}
+                attachment:
+                    type: string
+                    description: Required. The attachment the preview was read from. It must currently be bound to the memo.
+                contentFingerprint:
+                    type: string
+                    description: Required. The fingerprint returned by the preview, checked against the attachment's current bytes.
+                extraction:
+                    allOf:
+                        - $ref: '#/components/schemas/ImageTextExtraction'
+                    description: Required. The previewed extraction to persist. An extraction without blocks is rejected.
+            description: Request message for AIService.ConfirmImageTextExtraction.
+        ConfirmImageTextExtractionResponse:
+            type: object
+            properties:
+                memo:
+                    allOf:
+                        - $ref: '#/components/schemas/Memo'
+                    description: The memo as it stands after the extraction layer was written.
+            description: Response message for AIService.ConfirmImageTextExtraction.
         CreateLinkedIdentityRequest:
             required:
                 - parent
@@ -3793,6 +3903,18 @@ components:
                         - $ref: '#/components/schemas/OAuth2Config'
                     description: The configuration of an OAuth2 identity provider.
             description: IdentityProviderConfig is the type-specific configuration of an identity provider.
+        ImageTextExtraction:
+            type: object
+            properties:
+                blocks:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/TextBlock'
+                    description: The recognized text blocks, in reading order. At most 200.
+            description: |-
+                ImageTextExtraction is the structured text recognized in one image. The same
+                 shape is returned by the extraction preview and stored, independently of the
+                 memo content.
         ImportMemosIssue:
             type: object
             properties:
@@ -4016,6 +4138,9 @@ components:
                 tagSuggestions:
                     type: boolean
                     description: Whether AIService.SuggestTags is available.
+                imageTextExtraction:
+                    type: boolean
+                    description: Whether AIService.PreviewImageTextExtraction is available.
             description: AIFeatures says which AI features the instance can serve.
         InstanceProfile_Challenge:
             type: object
@@ -4131,6 +4256,10 @@ components:
                     allOf:
                         - $ref: '#/components/schemas/InstanceSetting_TextGenerationConfig'
                     description: The text generation capability, used by AIService.SuggestTags. Unset turns it off.
+                imageExtraction:
+                    allOf:
+                        - $ref: '#/components/schemas/InstanceSetting_ImageExtractionConfig'
+                    description: The image text extraction capability, used by AIService.PreviewImageTextExtraction. Unset turns it off.
             description: |-
                 AISetting is the instance's AI configuration: the provider connections, and the provider and model that
                  serve each capability. Admin only. The setting is read and replaced whole.
@@ -4179,6 +4308,19 @@ components:
                     type: string
                     description: Custom JavaScript injected into the web app.
             description: GeneralSetting is the general instance configuration.
+        InstanceSetting_ImageExtractionConfig:
+            required:
+                - providerId
+                - model
+            type: object
+            properties:
+                providerId:
+                    type: string
+                    description: Required. The ID of an entry in AISetting.providers.
+                model:
+                    type: string
+                    description: Required. The provider's vision model identifier.
+            description: ImageExtractionConfig selects the vision provider and model that recognize text in image attachments.
         InstanceSetting_NotificationSetting:
             type: object
             properties:
@@ -4785,7 +4927,26 @@ components:
                         Output only. The number of comments directly on this memo that the caller
                          can read.
                     format: int32
+                imageTextExtraction:
+                    readOnly: true
+                    allOf:
+                        - $ref: '#/components/schemas/MemoImageTextExtraction'
+                    description: |-
+                        Output only. The independent AI text-extraction layer of the memo's image
+                         attachments. It is written only through
+                         AIService.ConfirmImageTextExtraction and never changes the memo content.
             description: Memo is a Markdown note written by a user.
+        MemoImageTextExtraction:
+            type: object
+            properties:
+                attachments:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/AttachmentImageExtraction'
+                    description: The confirmed extractions, one per image attachment.
+            description: |-
+                MemoImageTextExtraction is the output view of the memo's independent AI
+                 extraction layer. One entry per image attachment that was confirmed.
         MemoRelation:
             required:
                 - memo
@@ -5078,6 +5239,33 @@ components:
                     description: The focal length in millimeters.
                     format: double
             description: PhotoMetadata is metadata recorded by the source of a photo.
+        PreviewImageTextExtractionRequest:
+            required:
+                - attachment
+            type: object
+            properties:
+                attachment:
+                    type: string
+                    description: |-
+                        Required. The resource name of the stored image attachment to read.
+                         Format: attachments/{attachment}
+            description: Request message for AIService.PreviewImageTextExtraction.
+        PreviewImageTextExtractionResponse:
+            type: object
+            properties:
+                attachment:
+                    type: string
+                    description: The attachment the preview was read from.
+                contentFingerprint:
+                    type: string
+                    description: |-
+                        The normalized content fingerprint of the bytes the model saw. ConfirmImageTextExtraction
+                         requires the same fingerprint, so replacing the attachment between preview and confirm is rejected.
+                extraction:
+                    allOf:
+                        - $ref: '#/components/schemas/ImageTextExtraction'
+                    description: The structured extraction. Empty when the model found no text.
+            description: Response message for AIService.PreviewImageTextExtraction.
         Reaction:
             required:
                 - reactionType
@@ -5486,6 +5674,29 @@ components:
                     type: string
                     description: Optional. The recipient email address. If omitted, the current user's email address is used.
             description: Request message for InstanceService.TestInstanceEmailSetting.
+        TextBlock:
+            type: object
+            properties:
+                text:
+                    type: string
+                    description: The recognized text. Never empty in a valid block.
+                minX:
+                    type: number
+                    description: |-
+                        The block's position as fractions of the image width and height, each in
+                         the closed interval [0, 1]. The minimum corner precedes the maximum. When
+                         the model cannot place a block, every coordinate is 0.
+                    format: double
+                minY:
+                    type: number
+                    format: double
+                maxX:
+                    type: number
+                    format: double
+                maxY:
+                    type: number
+                    format: double
+            description: TextBlock is one recognized text region with its normalized position.
         TranscribeRequest:
             required:
                 - audio

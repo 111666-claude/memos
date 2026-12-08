@@ -223,6 +223,8 @@ func (r *renderer) renderComparison(cond *ComparisonCondition) (renderResult, er
 			return r.renderJSONExistsComparison(field, cond.Operator, cond.Right)
 		case FieldKindExists:
 			return r.renderExistsComparison(field, cond.Operator, cond.Right)
+		case FieldKindJSONString:
+			return r.renderJSONStringComparison(field, cond.Operator, cond.Right)
 		case FieldKindScalar:
 			return r.renderScalarComparison(field, cond.Operator, cond.Right)
 		default:
@@ -343,6 +345,8 @@ func (r *renderer) renderFunctionComparison(fn *FunctionValue, op ComparisonOper
 		expr = jsonArrayLengthExpr(r.dialect, field)
 	case field.Kind == FieldKindScalar && field.Type == FieldTypeString:
 		expr = stringLengthExpr(r.dialect, field.columnExpr(r.dialect))
+	case field.Kind == FieldKindJSONString && field.Type == FieldTypeString:
+		expr = stringLengthExpr(r.dialect, jsonExtractExpr(r.dialect, field))
 	default:
 		return renderResult{}, errors.Errorf("size() does not support field %q", field.Name)
 	}
@@ -560,6 +564,9 @@ func (r *renderer) renderTextMatch(cond *TextMatchCondition) (renderResult, erro
 		return renderResult{}, errors.Errorf("unknown field %q", cond.Field)
 	}
 	column := field.columnExpr(r.dialect)
+	if field.Kind == FieldKindJSONString {
+		column = jsonExtractExpr(r.dialect, field)
+	}
 	pattern := likePattern(cond.Mode, cond.Value)
 	return renderResult{sql: r.foldedLike(column, pattern)}, nil
 }
@@ -786,6 +793,23 @@ func (r *renderer) renderJSONExistsComparison(field Field, op ComparisonOperator
 		return renderResult{}, errors.Wrap(err, "failed to render JSON existence comparison")
 	}
 	return renderPredicateComparison(field, op, value, existsSQL)
+}
+
+// renderJSONStringComparison compares a string held at a payload JSON path.
+// A missing path is SQL NULL, so equality against a literal never matches it.
+func (r *renderer) renderJSONStringComparison(field Field, op ComparisonOperator, right ValueExpr) (renderResult, error) {
+	lit, err := expectLiteral(right)
+	if err != nil {
+		return renderResult{}, err
+	}
+	value, ok := lit.(string)
+	if !ok {
+		return renderResult{}, errors.Errorf("field %q expects string value", field.Name)
+	}
+	column := jsonExtractExpr(r.dialect, field)
+	return renderResult{
+		sql: fmt.Sprintf("%s %s %s", column, sqlOperator(op), r.addArg(value)),
+	}, nil
 }
 
 // existsPredicate renders a FieldKindExists field: an EXISTS subquery over the

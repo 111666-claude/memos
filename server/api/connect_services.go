@@ -731,6 +731,22 @@ func (s *ConnectServiceHandler) SuggestTags(ctx context.Context, req *connect.Re
 	return connect.NewResponse(resp), nil
 }
 
+func (s *ConnectServiceHandler) PreviewImageTextExtraction(ctx context.Context, req *connect.Request[apipb.PreviewImageTextExtractionRequest]) (*connect.Response[apipb.PreviewImageTextExtractionResponse], error) {
+	resp, err := s.APIService.PreviewImageTextExtraction(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ConfirmImageTextExtraction(ctx context.Context, req *connect.Request[apipb.ConfirmImageTextExtractionRequest]) (*connect.Response[apipb.ConfirmImageTextExtractionResponse], error) {
+	resp, err := s.APIService.ConfirmImageTextExtraction(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
 func (s *ConnectServiceHandler) ListAIProviderTypes(ctx context.Context, req *connect.Request[apipb.ListAIProviderTypesRequest]) (*connect.Response[apipb.ListAIProviderTypesResponse], error) {
 	resp, err := s.APIService.ListAIProviderTypes(ctx, req.Msg)
 	if err != nil {

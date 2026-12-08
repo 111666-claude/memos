@@ -337,7 +337,22 @@
     "remove-location": "Standort entfernen",
     "recording-unsupported": "Audioaufnahme wird in diesem Browser nicht unterstützt.",
     "microphone-denied": "Der Zugriff auf das Mikrofon wurde verweigert.",
-    "recording-failed": "Audioaufnahme konnte nicht gestartet werden."
+    "recording-failed": "Audioaufnahme konnte nicht gestartet werden.",
+    "image-extraction": {
+      "extract": "Extract text with AI",
+      "extracting": "Extracting text...",
+      "title": "Extract text from image",
+      "description": "Preview the text recognized in {{name}}. The memo's content is not changed until you confirm.",
+      "loading": "Reading the image...",
+      "empty": "No readable text was found in this image.",
+      "blocks": "Recognized text blocks",
+      "position": "Position: ({{minX}}, {{minY}}) – ({{maxX}}, {{maxY}})",
+      "confirm": "Save to memo",
+      "confirming": "Saving...",
+      "confirm-success": "Extracted text saved to the memo",
+      "preview-error": "Failed to extract text from the image",
+      "confirm-error": "Failed to save the extracted text"
+    }
   },
   "inbox": {
     "failed-to-load": "Fehler beim Laden des Eintrags",
@@ -1015,6 +1030,9 @@
       "text-generation-title": "Textgenerierung",
       "text-generation-description": "Wähle einen Anbieter und gib die ID seines Textmodells für Tag-Vorschläge ein.",
       "text-generation-disabled": "Keine – Textgenerierung deaktiviert",
+      "image-extraction-title": "Image text extraction",
+      "image-extraction-description": "Choose a vision provider and model that recognize text and positions in image attachments. A memo's own content is only changed when its writer confirms a preview.",
+      "image-extraction-disabled": "None — image text extraction disabled",
       "model-help": "Modellkennung des Anbieters verwenden, z. B. {{example}}.",
       "model-required": "Das Modell ist erforderlich.",
       "add-provider": "Anbieter hinzufügen",

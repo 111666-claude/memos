@@ -34,7 +34,10 @@ const (
 	FieldKindBoolColumn FieldKind = "bool_column"
 	FieldKindJSONBool   FieldKind = "json_bool"
 	// FieldKindJSONExists represents a boolean derived from the presence of a non-null JSON value.
-	FieldKindJSONExists   FieldKind = "json_exists"
+	FieldKindJSONExists FieldKind = "json_exists"
+	// FieldKindJSONString is a scalar string value stored at a payload JSON
+	// path. It supports the same text matching as a column string.
+	FieldKindJSONString   FieldKind = "json_string"
 	FieldKindJSONList     FieldKind = "json_list"
 	FieldKindVirtualAlias FieldKind = "virtual_alias"
 	// FieldKindExists represents a boolean derived from the presence of related
@@ -347,6 +350,17 @@ func NewSchema() Schema {
 				CompareNeq: true,
 			},
 		},
+		// image_text searches the independent AI extraction layer. The layer
+		// lives entirely in the memo payload, separate from the memo content, so
+		// a search can match recognized whiteboard text without touching content.
+		"image_text": {
+			Name:             "image_text",
+			Kind:             FieldKindJSONString,
+			Type:             FieldTypeString,
+			Column:           Column{Table: "memo", Name: "payload"},
+			JSONPath:         []string{"imageTextExtraction", "searchText"},
+			SupportsContains: true,
+		},
 	}
 
 	envOptions := []cel.EnvOption{
@@ -371,6 +385,7 @@ func NewSchema() Schema {
 		cel.Variable("has_location", cel.BoolType),
 		cel.Variable("has_attachments", cel.BoolType),
 		cel.Variable("has_image", cel.BoolType),
+		cel.Variable("image_text", cel.StringType),
 		cel.Variable("now", cel.TimestampType),
 		ext.Sets(),
 		cel.ASTValidators(cel.ValidateRegexLiterals()),

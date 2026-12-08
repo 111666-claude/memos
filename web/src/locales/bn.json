@@ -440,7 +440,22 @@
     "remove-location": "লোকেশন সরান",
     "recording-unsupported": "এই ব্রাউজারে অডিও রেকর্ডিং সমর্থিত নয়।",
     "microphone-denied": "মাইক্রোফোনের অনুমতি দেওয়া হয়নি।",
-    "recording-failed": "অডিও রেকর্ডিং শুরু করা যায়নি।"
+    "recording-failed": "অডিও রেকর্ডিং শুরু করা যায়নি।",
+    "image-extraction": {
+      "extract": "Extract text with AI",
+      "extracting": "Extracting text...",
+      "title": "Extract text from image",
+      "description": "Preview the text recognized in {{name}}. The memo's content is not changed until you confirm.",
+      "loading": "Reading the image...",
+      "empty": "No readable text was found in this image.",
+      "blocks": "Recognized text blocks",
+      "position": "Position: ({{minX}}, {{minY}}) – ({{maxX}}, {{maxY}})",
+      "confirm": "Save to memo",
+      "confirming": "Saving...",
+      "confirm-success": "Extracted text saved to the memo",
+      "preview-error": "Failed to extract text from the image",
+      "confirm-error": "Failed to save the extracted text"
+    }
   },
   "inbox": {
     "failed-to-load": "ইনবক্সের আইটেম লোড করা যায়নি",
@@ -723,6 +738,9 @@
       "text-generation-title": "টেক্সট জেনারেশন",
       "text-generation-description": "ট্যাগ পরামর্শের জন্য একটি প্রোভাইডার বেছে নিন এবং এর টেক্সট মডেল ID লিখুন।",
       "text-generation-disabled": "কোনোটি নয় — টেক্সট জেনারেশন বন্ধ",
+      "image-extraction-title": "Image text extraction",
+      "image-extraction-description": "Choose a vision provider and model that recognize text and positions in image attachments. A memo's own content is only changed when its writer confirms a preview.",
+      "image-extraction-disabled": "None — image text extraction disabled",
       "model-help": "প্রোভাইডারের মডেল আইডেন্টিফায়ার ব্যবহার করুন, যেমন {{example}}।",
       "model-required": "মডেল দেওয়া আবশ্যক।",
       "add-provider": "প্রোভাইডার যোগ করুন",

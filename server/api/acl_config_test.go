@@ -63,6 +63,9 @@ func TestProtectedMethodsRequireAuth(t *testing.T) {
 		// AI Service - provider descriptions and listings are for administrators
 		"/memos.api.AIService/ListAIProviderTypes",
 		"/memos.api.AIService/ListAIProviderModels",
+		// AI Service - image text extraction reads stored attachments and writes the memo layer.
+		"/memos.api.AIService/PreviewImageTextExtraction",
+		"/memos.api.AIService/ConfirmImageTextExtraction",
 		// User Service - modification operations
 		"/memos.api.UserService/ListUsers",
 		"/memos.api.UserService/UpdateUser",

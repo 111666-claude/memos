@@ -82,6 +82,10 @@ func NormalizeSetting(setting *storepb.InstanceAISetting) {
 		cfg.ProviderId = strings.TrimSpace(cfg.ProviderId)
 		cfg.Model = strings.TrimSpace(cfg.Model)
 	}
+	if cfg := setting.ImageExtraction; cfg != nil {
+		cfg.ProviderId = strings.TrimSpace(cfg.ProviderId)
+		cfg.Model = strings.TrimSpace(cfg.Model)
+	}
 	if transcription := setting.Transcription; transcription != nil {
 		transcription.ProviderId = strings.TrimSpace(transcription.ProviderId)
 		transcription.Model = strings.TrimSpace(transcription.Model)
@@ -127,6 +131,11 @@ func ValidateSetting(setting *storepb.InstanceAISetting) error {
 
 	if cfg := setting.TextGeneration; cfg != nil {
 		if err := validateModelSelection("text_generation", CapabilityTextGeneration, cfg.ProviderId, cfg.Model, providerTypes); err != nil {
+			return err
+		}
+	}
+	if cfg := setting.ImageExtraction; cfg != nil {
+		if err := validateModelSelection("image_extraction", CapabilityImageExtraction, cfg.ProviderId, cfg.Model, providerTypes); err != nil {
 			return err
 		}
 	}

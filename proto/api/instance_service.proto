@@ -136,6 +136,9 @@ message InstanceProfile {
 
     // Whether AIService.SuggestTags is available.
     bool tag_suggestions = 2;
+
+    // Whether AIService.PreviewImageTextExtraction is available.
+    bool image_text_extraction = 3;
   }
 }
 
@@ -443,6 +446,9 @@ message InstanceSetting {
 
     // The text generation capability, used by AIService.SuggestTags. Unset turns it off.
     TextGenerationConfig text_generation = 3;
+
+    // The image text extraction capability, used by AIService.PreviewImageTextExtraction. Unset turns it off.
+    ImageExtractionConfig image_extraction = 4;
   }
 
   // AIProviderConfig is one connection to an AI provider.
@@ -497,6 +503,15 @@ message InstanceSetting {
     string provider_id = 1 [(google.api.field_behavior) = REQUIRED];
 
     // Required. The provider's model identifier.
+    string model = 2 [(google.api.field_behavior) = REQUIRED];
+  }
+
+  // ImageExtractionConfig selects the vision provider and model that recognize text in image attachments.
+  message ImageExtractionConfig {
+    // Required. The ID of an entry in AISetting.providers.
+    string provider_id = 1 [(google.api.field_behavior) = REQUIRED];
+
+    // Required. The provider's vision model identifier.
     string model = 2 [(google.api.field_behavior) = REQUIRED];
   }
 

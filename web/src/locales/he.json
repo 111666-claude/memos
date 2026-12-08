@@ -408,7 +408,22 @@
     "remove-location": "הסרת המיקום",
     "recording-unsupported": "הקלטת שמע אינה נתמכת בדפדפן זה.",
     "microphone-denied": "הגישה למיקרופון נדחתה.",
-    "recording-failed": "הפעלת הקלטת השמע נכשלה."
+    "recording-failed": "הפעלת הקלטת השמע נכשלה.",
+    "image-extraction": {
+      "extract": "Extract text with AI",
+      "extracting": "Extracting text...",
+      "title": "Extract text from image",
+      "description": "Preview the text recognized in {{name}}. The memo's content is not changed until you confirm.",
+      "loading": "Reading the image...",
+      "empty": "No readable text was found in this image.",
+      "blocks": "Recognized text blocks",
+      "position": "Position: ({{minX}}, {{minY}}) – ({{maxX}}, {{maxY}})",
+      "confirm": "Save to memo",
+      "confirming": "Saving...",
+      "confirm-success": "Extracted text saved to the memo",
+      "preview-error": "Failed to extract text from the image",
+      "confirm-error": "Failed to save the extracted text"
+    }
   },
   "inbox": {
     "failed-to-load": "טעינת פריט מתיבת הדואר הנכנס נכשלה",
@@ -678,6 +693,9 @@
       "text-generation-title": "יצירת טקסט",
       "text-generation-description": "כדי לקבל הצעות לתגיות, יש לבחור ספק ולהזין את מזהה מודל הטקסט שלו.",
       "text-generation-disabled": "ללא — יצירת הטקסט מושבתת",
+      "image-extraction-title": "Image text extraction",
+      "image-extraction-description": "Choose a vision provider and model that recognize text and positions in image attachments. A memo's own content is only changed when its writer confirms a preview.",
+      "image-extraction-disabled": "None — image text extraction disabled",
       "model-help": "יש להשתמש במזהה המודל של הספק, למשל {{example}}.",
       "model-required": "נדרש מודל.",
       "add-provider": "הוסף ספק",

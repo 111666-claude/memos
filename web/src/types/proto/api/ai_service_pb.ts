@@ -6,16 +6,19 @@ import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobu
 import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { InstanceSetting_AIProviderType } from "./instance_service_pb";
 import { file_api_instance_service } from "./instance_service_pb";
+import type { ImageTextExtraction, Memo } from "./memo_service_pb";
+import { file_api_memo_service } from "./memo_service_pb";
 import { file_google_api_annotations } from "../google/api/annotations_pb";
 import { file_google_api_client } from "../google/api/client_pb";
 import { file_google_api_field_behavior } from "../google/api/field_behavior_pb";
+import { file_google_api_resource } from "../google/api/resource_pb";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file api/ai_service.proto.
  */
 export const file_api_ai_service: GenFile = /*@__PURE__*/
-  fileDesc("ChRhcGkvYWlfc2VydmljZS5wcm90bxIJbWVtb3MuYXBpIhwKGkxpc3RBSVByb3ZpZGVyVHlwZXNSZXF1ZXN0IlQKG0xpc3RBSVByb3ZpZGVyVHlwZXNSZXNwb25zZRI1Cg5wcm92aWRlcl90eXBlcxgBIAMoCzIdLm1lbW9zLmFwaS5BSVByb3ZpZGVyVHlwZUluZm8i1AEKEkFJUHJvdmlkZXJUeXBlSW5mbxI3CgR0eXBlGAEgASgOMikubWVtb3MuYXBpLkluc3RhbmNlU2V0dGluZy5BSVByb3ZpZGVyVHlwZRIYChBkZWZhdWx0X2VuZHBvaW50GAIgASgJEhgKEGFwaV9rZXlfcmVxdWlyZWQYAyABKAgSEwoLYXBpX2tleV91cmwYBCABKAkSDQoFbG9jYWwYBSABKAgSLQoMY2FwYWJpbGl0aWVzGAYgAygLMhcubWVtb3MuYXBpLkFJQ2FwYWJpbGl0eSJSCgxBSUNhcGFiaWxpdHkSKQoEa2luZBgBIAEoDjIbLm1lbW9zLmFwaS5BSUNhcGFiaWxpdHlLaW5kEhcKD3N1Z2dlc3RlZF9tb2RlbBgCIAEoCSI3ChtMaXN0QUlQcm92aWRlck1vZGVsc1JlcXVlc3QSGAoLcHJvdmlkZXJfaWQYASABKAlCA+BBAiIuChxMaXN0QUlQcm92aWRlck1vZGVsc1Jlc3BvbnNlEg4KBm1vZGVscxgBIAMoCSJHChJTdWdnZXN0VGFnc1JlcXVlc3QSFAoHY29udGVudBgBIAEoCUID4EECEhsKDmNhbmRpZGF0ZV90YWdzGAIgAygJQgPgQQEiIwoTU3VnZ2VzdFRhZ3NSZXNwb25zZRIMCgR0YWdzGAEgAygJIkYKEVRyYW5zY3JpYmVSZXF1ZXN0EjEKBWF1ZGlvGAEgASgLMh0ubWVtb3MuYXBpLlRyYW5zY3JpcHRpb25BdWRpb0ID4EECIiIKElRyYW5zY3JpYmVSZXNwb25zZRIMCgR0ZXh0GAEgASgJIncKElRyYW5zY3JpcHRpb25BdWRpbxIWCgdjb250ZW50GAEgASgMQgPgQQRIABINCgN1cmkYAiABKAlIABIVCghmaWxlbmFtZRgDIAEoCUID4EEBEhkKDGNvbnRlbnRfdHlwZRgEIAEoCUID4EEBQggKBnNvdXJjZSpeChBBSUNhcGFiaWxpdHlLaW5kEiIKHkFJX0NBUEFCSUxJVFlfS0lORF9VTlNQRUNJRklFRBAAEhMKD1RFWFRfR0VORVJBVElPThABEhEKDVRSQU5TQ1JJUFRJT04QAjK9BAoJQUlTZXJ2aWNlEnAKClRyYW5zY3JpYmUSHC5tZW1vcy5hcGkuVHJhbnNjcmliZVJlcXVlc3QaHS5tZW1vcy5hcGkuVHJhbnNjcmliZVJlc3BvbnNlIiXaQQVhdWRpb4LT5JMCFzoBKiISL2FwaS9haTp0cmFuc2NyaWJlEo8BCgtTdWdnZXN0VGFncxIdLm1lbW9zLmFwaS5TdWdnZXN0VGFnc1JlcXVlc3QaHi5tZW1vcy5hcGkuU3VnZ2VzdFRhZ3NSZXNwb25zZSJB2kEWY29udGVudCxjYW5kaWRhdGVfdGFnc9pBB2NvbnRlbnSC0+STAhg6ASoiEy9hcGkvYWk6c3VnZ2VzdFRhZ3MSgwEKE0xpc3RBSVByb3ZpZGVyVHlwZXMSJS5tZW1vcy5hcGkuTGlzdEFJUHJvdmlkZXJUeXBlc1JlcXVlc3QaJi5tZW1vcy5hcGkuTGlzdEFJUHJvdmlkZXJUeXBlc1Jlc3BvbnNlIh2C0+STAhcSFS9hcGkvYWkvcHJvdmlkZXJUeXBlcxKlAQoUTGlzdEFJUHJvdmlkZXJNb2RlbHMSJi5tZW1vcy5hcGkuTGlzdEFJUHJvdmlkZXJNb2RlbHNSZXF1ZXN0GicubWVtb3MuYXBpLkxpc3RBSVByb3ZpZGVyTW9kZWxzUmVzcG9uc2UiPNpBC3Byb3ZpZGVyX2lkgtPkkwIoEiYvYXBpL2FpL3Byb3ZpZGVycy97cHJvdmlkZXJfaWR9L21vZGVsc0KNAQoNY29tLm1lbW9zLmFwaUIOQWlTZXJ2aWNlUHJvdG9QAVonZ2l0aHViLmNvbS91c2VtZW1vcy9tZW1vcy9wcm90by9nZW4vYXBpogIDTUFYqgIJTWVtb3MuQXBpygIJTWVtb3NcQXBp4gIVTWVtb3NcQXBpXEdQQk1ldGFkYXRh6gIKTWVtb3M6OkFwaWIGcHJvdG8z", [file_api_instance_service, file_google_api_annotations, file_google_api_client, file_google_api_field_behavior]);
+  fileDesc("ChRhcGkvYWlfc2VydmljZS5wcm90bxIJbWVtb3MuYXBpIhwKGkxpc3RBSVByb3ZpZGVyVHlwZXNSZXF1ZXN0IlQKG0xpc3RBSVByb3ZpZGVyVHlwZXNSZXNwb25zZRI1Cg5wcm92aWRlcl90eXBlcxgBIAMoCzIdLm1lbW9zLmFwaS5BSVByb3ZpZGVyVHlwZUluZm8i1AEKEkFJUHJvdmlkZXJUeXBlSW5mbxI3CgR0eXBlGAEgASgOMikubWVtb3MuYXBpLkluc3RhbmNlU2V0dGluZy5BSVByb3ZpZGVyVHlwZRIYChBkZWZhdWx0X2VuZHBvaW50GAIgASgJEhgKEGFwaV9rZXlfcmVxdWlyZWQYAyABKAgSEwoLYXBpX2tleV91cmwYBCABKAkSDQoFbG9jYWwYBSABKAgSLQoMY2FwYWJpbGl0aWVzGAYgAygLMhcubWVtb3MuYXBpLkFJQ2FwYWJpbGl0eSJSCgxBSUNhcGFiaWxpdHkSKQoEa2luZBgBIAEoDjIbLm1lbW9zLmFwaS5BSUNhcGFiaWxpdHlLaW5kEhcKD3N1Z2dlc3RlZF9tb2RlbBgCIAEoCSI3ChtMaXN0QUlQcm92aWRlck1vZGVsc1JlcXVlc3QSGAoLcHJvdmlkZXJfaWQYASABKAlCA+BBAiIuChxMaXN0QUlQcm92aWRlck1vZGVsc1Jlc3BvbnNlEg4KBm1vZGVscxgBIAMoCSJHChJTdWdnZXN0VGFnc1JlcXVlc3QSFAoHY29udGVudBgBIAEoCUID4EECEhsKDmNhbmRpZGF0ZV90YWdzGAIgAygJQgPgQQEiIwoTU3VnZ2VzdFRhZ3NSZXNwb25zZRIMCgR0YWdzGAEgAygJIkYKEVRyYW5zY3JpYmVSZXF1ZXN0EjEKBWF1ZGlvGAEgASgLMh0ubWVtb3MuYXBpLlRyYW5zY3JpcHRpb25BdWRpb0ID4EECIiIKElRyYW5zY3JpYmVSZXNwb25zZRIMCgR0ZXh0GAEgASgJIncKElRyYW5zY3JpcHRpb25BdWRpbxIWCgdjb250ZW50GAEgASgMQgPgQQRIABINCgN1cmkYAiABKAlIABIVCghmaWxlbmFtZRgDIAEoCUID4EEBEhkKDGNvbnRlbnRfdHlwZRgEIAEoCUID4EEBQggKBnNvdXJjZSJVCiFQcmV2aWV3SW1hZ2VUZXh0RXh0cmFjdGlvblJlcXVlc3QSMAoKYXR0YWNobWVudBgBIAEoCUIc4EEC+kEWChRtZW1vcy5hcGkvQXR0YWNobWVudCKJAQoiUHJldmlld0ltYWdlVGV4dEV4dHJhY3Rpb25SZXNwb25zZRISCgphdHRhY2htZW50GAEgASgJEhsKE2NvbnRlbnRfZmluZ2VycHJpbnQYAiABKAkSMgoKZXh0cmFjdGlvbhgDIAEoCzIeLm1lbW9zLmFwaS5JbWFnZVRleHRFeHRyYWN0aW9uItYBCiFDb25maXJtSW1hZ2VUZXh0RXh0cmFjdGlvblJlcXVlc3QSJAoEbWVtbxgBIAEoCUIW4EEC+kEQCg5tZW1vcy5hcGkvTWVtbxIwCgphdHRhY2htZW50GAIgASgJQhzgQQL6QRYKFG1lbW9zLmFwaS9BdHRhY2htZW50EiAKE2NvbnRlbnRfZmluZ2VycHJpbnQYAyABKAlCA+BBAhI3CgpleHRyYWN0aW9uGAQgASgLMh4ubWVtb3MuYXBpLkltYWdlVGV4dEV4dHJhY3Rpb25CA+BBAiJDCiJDb25maXJtSW1hZ2VUZXh0RXh0cmFjdGlvblJlc3BvbnNlEh0KBG1lbW8YASABKAsyDy5tZW1vcy5hcGkuTWVtbyp5ChBBSUNhcGFiaWxpdHlLaW5kEiIKHkFJX0NBUEFCSUxJVFlfS0lORF9VTlNQRUNJRklFRBAAEhMKD1RFWFRfR0VORVJBVElPThABEhEKDVRSQU5TQ1JJUFRJT04QAhIZChVJTUFHRV9URVhUX0VYVFJBQ1RJT04QAzK9BwoJQUlTZXJ2aWNlEnAKClRyYW5zY3JpYmUSHC5tZW1vcy5hcGkuVHJhbnNjcmliZVJlcXVlc3QaHS5tZW1vcy5hcGkuVHJhbnNjcmliZVJlc3BvbnNlIiXaQQVhdWRpb4LT5JMCFzoBKiISL2FwaS9haTp0cmFuc2NyaWJlEo8BCgtTdWdnZXN0VGFncxIdLm1lbW9zLmFwaS5TdWdnZXN0VGFnc1JlcXVlc3QaHi5tZW1vcy5hcGkuU3VnZ2VzdFRhZ3NSZXNwb25zZSJB2kEWY29udGVudCxjYW5kaWRhdGVfdGFnc9pBB2NvbnRlbnSC0+STAhg6ASoiEy9hcGkvYWk6c3VnZ2VzdFRhZ3MStQEKGlByZXZpZXdJbWFnZVRleHRFeHRyYWN0aW9uEiwubWVtb3MuYXBpLlByZXZpZXdJbWFnZVRleHRFeHRyYWN0aW9uUmVxdWVzdBotLm1lbW9zLmFwaS5QcmV2aWV3SW1hZ2VUZXh0RXh0cmFjdGlvblJlc3BvbnNlIjraQQphdHRhY2htZW50gtPkkwInOgEqIiIvYXBpL2FpOnByZXZpZXdJbWFnZVRleHRFeHRyYWN0aW9uEsUBChpDb25maXJtSW1hZ2VUZXh0RXh0cmFjdGlvbhIsLm1lbW9zLmFwaS5Db25maXJtSW1hZ2VUZXh0RXh0cmFjdGlvblJlcXVlc3QaLS5tZW1vcy5hcGkuQ29uZmlybUltYWdlVGV4dEV4dHJhY3Rpb25SZXNwb25zZSJK2kEabWVtbyxhdHRhY2htZW50LGV4dHJhY3Rpb26C0+STAic6ASoiIi9hcGkvYWk6Y29uZmlybUltYWdlVGV4dEV4dHJhY3Rpb24SgwEKE0xpc3RBSVByb3ZpZGVyVHlwZXMSJS5tZW1vcy5hcGkuTGlzdEFJUHJvdmlkZXJUeXBlc1JlcXVlc3QaJi5tZW1vcy5hcGkuTGlzdEFJUHJvdmlkZXJUeXBlc1Jlc3BvbnNlIh2C0+STAhcSFS9hcGkvYWkvcHJvdmlkZXJUeXBlcxKlAQoUTGlzdEFJUHJvdmlkZXJNb2RlbHMSJi5tZW1vcy5hcGkuTGlzdEFJUHJvdmlkZXJNb2RlbHNSZXF1ZXN0GicubWVtb3MuYXBpLkxpc3RBSVByb3ZpZGVyTW9kZWxzUmVzcG9uc2UiPNpBC3Byb3ZpZGVyX2lkgtPkkwIoEiYvYXBpL2FpL3Byb3ZpZGVycy97cHJvdmlkZXJfaWR9L21vZGVsc0KNAQoNY29tLm1lbW9zLmFwaUIOQWlTZXJ2aWNlUHJvdG9QAVonZ2l0aHViLmNvbS91c2VtZW1vcy9tZW1vcy9wcm90by9nZW4vYXBpogIDTUFYqgIJTWVtb3MuQXBpygIJTWVtb3NcQXBp4gIVTWVtb3NcQXBpXEdQQk1ldGFkYXRh6gIKTWVtb3M6OkFwaWIGcHJvdG8z", [file_api_instance_service, file_api_memo_service, file_google_api_annotations, file_google_api_client, file_google_api_field_behavior, file_google_api_resource]);
 
 /**
  * Request message for AIService.ListAIProviderTypes.
@@ -324,6 +327,128 @@ export const TranscriptionAudioSchema: GenMessage<TranscriptionAudio> = /*@__PUR
   messageDesc(file_api_ai_service, 10);
 
 /**
+ * Request message for AIService.PreviewImageTextExtraction.
+ *
+ * @generated from message memos.api.PreviewImageTextExtractionRequest
+ */
+export type PreviewImageTextExtractionRequest = Message<"memos.api.PreviewImageTextExtractionRequest"> & {
+  /**
+   * Required. The resource name of the stored image attachment to read.
+   * Format: attachments/{attachment}
+   *
+   * @generated from field: string attachment = 1;
+   */
+  attachment: string;
+};
+
+/**
+ * Describes the message memos.api.PreviewImageTextExtractionRequest.
+ * Use `create(PreviewImageTextExtractionRequestSchema)` to create a new message.
+ */
+export const PreviewImageTextExtractionRequestSchema: GenMessage<PreviewImageTextExtractionRequest> = /*@__PURE__*/
+  messageDesc(file_api_ai_service, 11);
+
+/**
+ * Response message for AIService.PreviewImageTextExtraction.
+ *
+ * @generated from message memos.api.PreviewImageTextExtractionResponse
+ */
+export type PreviewImageTextExtractionResponse = Message<"memos.api.PreviewImageTextExtractionResponse"> & {
+  /**
+   * The attachment the preview was read from.
+   *
+   * @generated from field: string attachment = 1;
+   */
+  attachment: string;
+
+  /**
+   * The normalized content fingerprint of the bytes the model saw. ConfirmImageTextExtraction
+   * requires the same fingerprint, so replacing the attachment between preview and confirm is rejected.
+   *
+   * @generated from field: string content_fingerprint = 2;
+   */
+  contentFingerprint: string;
+
+  /**
+   * The structured extraction. Empty when the model found no text.
+   *
+   * @generated from field: memos.api.ImageTextExtraction extraction = 3;
+   */
+  extraction?: ImageTextExtraction | undefined;
+};
+
+/**
+ * Describes the message memos.api.PreviewImageTextExtractionResponse.
+ * Use `create(PreviewImageTextExtractionResponseSchema)` to create a new message.
+ */
+export const PreviewImageTextExtractionResponseSchema: GenMessage<PreviewImageTextExtractionResponse> = /*@__PURE__*/
+  messageDesc(file_api_ai_service, 12);
+
+/**
+ * Request message for AIService.ConfirmImageTextExtraction.
+ *
+ * @generated from message memos.api.ConfirmImageTextExtractionRequest
+ */
+export type ConfirmImageTextExtractionRequest = Message<"memos.api.ConfirmImageTextExtractionRequest"> & {
+  /**
+   * Required. The memo that owns the attachment and receives the extraction layer.
+   * Format: memos/{memo}
+   *
+   * @generated from field: string memo = 1;
+   */
+  memo: string;
+
+  /**
+   * Required. The attachment the preview was read from. It must currently be bound to the memo.
+   *
+   * @generated from field: string attachment = 2;
+   */
+  attachment: string;
+
+  /**
+   * Required. The fingerprint returned by the preview, checked against the attachment's current bytes.
+   *
+   * @generated from field: string content_fingerprint = 3;
+   */
+  contentFingerprint: string;
+
+  /**
+   * Required. The previewed extraction to persist. An extraction without blocks is rejected.
+   *
+   * @generated from field: memos.api.ImageTextExtraction extraction = 4;
+   */
+  extraction?: ImageTextExtraction | undefined;
+};
+
+/**
+ * Describes the message memos.api.ConfirmImageTextExtractionRequest.
+ * Use `create(ConfirmImageTextExtractionRequestSchema)` to create a new message.
+ */
+export const ConfirmImageTextExtractionRequestSchema: GenMessage<ConfirmImageTextExtractionRequest> = /*@__PURE__*/
+  messageDesc(file_api_ai_service, 13);
+
+/**
+ * Response message for AIService.ConfirmImageTextExtraction.
+ *
+ * @generated from message memos.api.ConfirmImageTextExtractionResponse
+ */
+export type ConfirmImageTextExtractionResponse = Message<"memos.api.ConfirmImageTextExtractionResponse"> & {
+  /**
+   * The memo as it stands after the extraction layer was written.
+   *
+   * @generated from field: memos.api.Memo memo = 1;
+   */
+  memo?: Memo | undefined;
+};
+
+/**
+ * Describes the message memos.api.ConfirmImageTextExtractionResponse.
+ * Use `create(ConfirmImageTextExtractionResponseSchema)` to create a new message.
+ */
+export const ConfirmImageTextExtractionResponseSchema: GenMessage<ConfirmImageTextExtractionResponse> = /*@__PURE__*/
+  messageDesc(file_api_ai_service, 14);
+
+/**
  * AICapabilityKind is a task the instance can hand to an AI provider.
  *
  * @generated from enum memos.api.AICapabilityKind
@@ -347,6 +472,13 @@ export enum AICapabilityKind {
    * @generated from enum value: TRANSCRIPTION = 2;
    */
   TRANSCRIPTION = 2,
+
+  /**
+   * Vision text extraction, used by AIService.PreviewImageTextExtraction.
+   *
+   * @generated from enum value: IMAGE_TEXT_EXTRACTION = 3;
+   */
+  IMAGE_TEXT_EXTRACTION = 3,
 }
 
 /**
@@ -381,6 +513,33 @@ export const AIService: GenService<{
     methodKind: "unary";
     input: typeof SuggestTagsRequestSchema;
     output: typeof SuggestTagsResponseSchema;
+  },
+  /**
+   * PreviewImageTextExtraction reads a stored image attachment the caller may
+   * access and asks the configured vision model for structured text and
+   * positions. Nothing is written: the caller confirms the preview with
+   * ConfirmImageTextExtraction. The caller must be signed in, and requests are
+   * rate limited per user.
+   *
+   * @generated from rpc memos.api.AIService.PreviewImageTextExtraction
+   */
+  previewImageTextExtraction: {
+    methodKind: "unary";
+    input: typeof PreviewImageTextExtractionRequestSchema;
+    output: typeof PreviewImageTextExtractionResponseSchema;
+  },
+  /**
+   * ConfirmImageTextExtraction writes a previewed extraction into the memo's
+   * independent extraction layer. The memo's original content is never
+   * modified, and a preview whose attachment changed or disappeared is refused.
+   * The caller must manage the memo.
+   *
+   * @generated from rpc memos.api.AIService.ConfirmImageTextExtraction
+   */
+  confirmImageTextExtraction: {
+    methodKind: "unary";
+    input: typeof ConfirmImageTextExtractionRequestSchema;
+    output: typeof ConfirmImageTextExtractionResponseSchema;
   },
   /**
    * ListAIProviderTypes describes the AI provider types this server supports: each type's default endpoint,

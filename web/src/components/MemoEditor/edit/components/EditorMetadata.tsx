@@ -13,6 +13,9 @@ export const EditorMetadata: FC<EditorMetadataProps> = ({
   onTranscribeAttachment,
   transcribingAttachment,
   transcriptionDisabled,
+  onExtractImageText,
+  extractingAttachment,
+  extractionDisabled,
   onEditDrawing,
   openingDrawing,
 }) => {
@@ -63,6 +66,9 @@ export const EditorMetadata: FC<EditorMetadataProps> = ({
         onTranscribeAttachment={onTranscribeAttachment}
         transcribingAttachment={transcribingAttachment}
         transcriptionDisabled={transcriptionDisabled}
+        onExtractImageText={onExtractImageText}
+        extractingAttachment={extractingAttachment}
+        extractionDisabled={extractionDisabled}
         onEditDrawing={onEditDrawing}
         openingDrawing={openingDrawing}
       >

@@ -337,7 +337,22 @@
     "remove-location": "Ta bort plats",
     "recording-unsupported": "Ljudinspelning stöds inte i den här webbläsaren.",
     "microphone-denied": "Åtkomst till mikrofonen nekades.",
-    "recording-failed": "Det gick inte att starta ljudinspelningen."
+    "recording-failed": "Det gick inte att starta ljudinspelningen.",
+    "image-extraction": {
+      "extract": "Extract text with AI",
+      "extracting": "Extracting text...",
+      "title": "Extract text from image",
+      "description": "Preview the text recognized in {{name}}. The memo's content is not changed until you confirm.",
+      "loading": "Reading the image...",
+      "empty": "No readable text was found in this image.",
+      "blocks": "Recognized text blocks",
+      "position": "Position: ({{minX}}, {{minY}}) – ({{maxX}}, {{maxY}})",
+      "confirm": "Save to memo",
+      "confirming": "Saving...",
+      "confirm-success": "Extracted text saved to the memo",
+      "preview-error": "Failed to extract text from the image",
+      "confirm-error": "Failed to save the extracted text"
+    }
   },
   "inbox": {
     "failed-to-load": "Misslyckades att ladda inkorgsobjekt",
@@ -1015,6 +1030,9 @@
       "text-generation-title": "Textgenerering",
       "text-generation-description": "Välj en leverantör och ange ID:t för textmodellen som ska föreslå taggar.",
       "text-generation-disabled": "Ingen — textgenerering inaktiverad",
+      "image-extraction-title": "Image text extraction",
+      "image-extraction-description": "Choose a vision provider and model that recognize text and positions in image attachments. A memo's own content is only changed when its writer confirms a preview.",
+      "image-extraction-disabled": "None — image text extraction disabled",
       "model-help": "Använd leverantörens modellidentifierare, t.ex. {{example}}.",
       "model-required": "Modell krävs.",
       "add-provider": "Lägg till leverantör",

@@ -19,10 +19,12 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	AIService_Transcribe_FullMethodName           = "/memos.api.AIService/Transcribe"
-	AIService_SuggestTags_FullMethodName          = "/memos.api.AIService/SuggestTags"
-	AIService_ListAIProviderTypes_FullMethodName  = "/memos.api.AIService/ListAIProviderTypes"
-	AIService_ListAIProviderModels_FullMethodName = "/memos.api.AIService/ListAIProviderModels"
+	AIService_Transcribe_FullMethodName                 = "/memos.api.AIService/Transcribe"
+	AIService_SuggestTags_FullMethodName                = "/memos.api.AIService/SuggestTags"
+	AIService_PreviewImageTextExtraction_FullMethodName = "/memos.api.AIService/PreviewImageTextExtraction"
+	AIService_ConfirmImageTextExtraction_FullMethodName = "/memos.api.AIService/ConfirmImageTextExtraction"
+	AIService_ListAIProviderTypes_FullMethodName        = "/memos.api.AIService/ListAIProviderTypes"
+	AIService_ListAIProviderModels_FullMethodName       = "/memos.api.AIService/ListAIProviderModels"
 )
 
 // AIServiceClient is the client API for AIService service.
@@ -36,6 +38,17 @@ type AIServiceClient interface {
 	Transcribe(ctx context.Context, in *TranscribeRequest, opts ...grpc.CallOption) (*TranscribeResponse, error)
 	// SuggestTags recommends tags for a Markdown draft, preferring the caller's existing vocabulary.
 	SuggestTags(ctx context.Context, in *SuggestTagsRequest, opts ...grpc.CallOption) (*SuggestTagsResponse, error)
+	// PreviewImageTextExtraction reads a stored image attachment the caller may
+	// access and asks the configured vision model for structured text and
+	// positions. Nothing is written: the caller confirms the preview with
+	// ConfirmImageTextExtraction. The caller must be signed in, and requests are
+	// rate limited per user.
+	PreviewImageTextExtraction(ctx context.Context, in *PreviewImageTextExtractionRequest, opts ...grpc.CallOption) (*PreviewImageTextExtractionResponse, error)
+	// ConfirmImageTextExtraction writes a previewed extraction into the memo's
+	// independent extraction layer. The memo's original content is never
+	// modified, and a preview whose attachment changed or disappeared is refused.
+	// The caller must manage the memo.
+	ConfirmImageTextExtraction(ctx context.Context, in *ConfirmImageTextExtractionRequest, opts ...grpc.CallOption) (*ConfirmImageTextExtractionResponse, error)
 	// ListAIProviderTypes describes the AI provider types this server supports: each type's default endpoint,
 	// key rules and capabilities. The caller must be an administrator.
 	ListAIProviderTypes(ctx context.Context, in *ListAIProviderTypesRequest, opts ...grpc.CallOption) (*ListAIProviderTypesResponse, error)
@@ -66,6 +79,26 @@ func (c *aIServiceClient) SuggestTags(ctx context.Context, in *SuggestTagsReques
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SuggestTagsResponse)
 	err := c.cc.Invoke(ctx, AIService_SuggestTags_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *aIServiceClient) PreviewImageTextExtraction(ctx context.Context, in *PreviewImageTextExtractionRequest, opts ...grpc.CallOption) (*PreviewImageTextExtractionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PreviewImageTextExtractionResponse)
+	err := c.cc.Invoke(ctx, AIService_PreviewImageTextExtraction_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *aIServiceClient) ConfirmImageTextExtraction(ctx context.Context, in *ConfirmImageTextExtractionRequest, opts ...grpc.CallOption) (*ConfirmImageTextExtractionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ConfirmImageTextExtractionResponse)
+	err := c.cc.Invoke(ctx, AIService_ConfirmImageTextExtraction_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -103,6 +136,17 @@ type AIServiceServer interface {
 	Transcribe(context.Context, *TranscribeRequest) (*TranscribeResponse, error)
 	// SuggestTags recommends tags for a Markdown draft, preferring the caller's existing vocabulary.
 	SuggestTags(context.Context, *SuggestTagsRequest) (*SuggestTagsResponse, error)
+	// PreviewImageTextExtraction reads a stored image attachment the caller may
+	// access and asks the configured vision model for structured text and
+	// positions. Nothing is written: the caller confirms the preview with
+	// ConfirmImageTextExtraction. The caller must be signed in, and requests are
+	// rate limited per user.
+	PreviewImageTextExtraction(context.Context, *PreviewImageTextExtractionRequest) (*PreviewImageTextExtractionResponse, error)
+	// ConfirmImageTextExtraction writes a previewed extraction into the memo's
+	// independent extraction layer. The memo's original content is never
+	// modified, and a preview whose attachment changed or disappeared is refused.
+	// The caller must manage the memo.
+	ConfirmImageTextExtraction(context.Context, *ConfirmImageTextExtractionRequest) (*ConfirmImageTextExtractionResponse, error)
 	// ListAIProviderTypes describes the AI provider types this server supports: each type's default endpoint,
 	// key rules and capabilities. The caller must be an administrator.
 	ListAIProviderTypes(context.Context, *ListAIProviderTypesRequest) (*ListAIProviderTypesResponse, error)
@@ -124,6 +168,12 @@ func (UnimplementedAIServiceServer) Transcribe(context.Context, *TranscribeReque
 }
 func (UnimplementedAIServiceServer) SuggestTags(context.Context, *SuggestTagsRequest) (*SuggestTagsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SuggestTags not implemented")
+}
+func (UnimplementedAIServiceServer) PreviewImageTextExtraction(context.Context, *PreviewImageTextExtractionRequest) (*PreviewImageTextExtractionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PreviewImageTextExtraction not implemented")
+}
+func (UnimplementedAIServiceServer) ConfirmImageTextExtraction(context.Context, *ConfirmImageTextExtractionRequest) (*ConfirmImageTextExtractionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ConfirmImageTextExtraction not implemented")
 }
 func (UnimplementedAIServiceServer) ListAIProviderTypes(context.Context, *ListAIProviderTypesRequest) (*ListAIProviderTypesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListAIProviderTypes not implemented")
@@ -188,6 +238,42 @@ func _AIService_SuggestTags_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AIService_PreviewImageTextExtraction_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PreviewImageTextExtractionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AIServiceServer).PreviewImageTextExtraction(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AIService_PreviewImageTextExtraction_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AIServiceServer).PreviewImageTextExtraction(ctx, req.(*PreviewImageTextExtractionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AIService_ConfirmImageTextExtraction_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ConfirmImageTextExtractionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AIServiceServer).ConfirmImageTextExtraction(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AIService_ConfirmImageTextExtraction_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AIServiceServer).ConfirmImageTextExtraction(ctx, req.(*ConfirmImageTextExtractionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _AIService_ListAIProviderTypes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListAIProviderTypesRequest)
 	if err := dec(in); err != nil {
@@ -238,6 +324,14 @@ var AIService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SuggestTags",
 			Handler:    _AIService_SuggestTags_Handler,
+		},
+		{
+			MethodName: "PreviewImageTextExtraction",
+			Handler:    _AIService_PreviewImageTextExtraction_Handler,
+		},
+		{
+			MethodName: "ConfirmImageTextExtraction",
+			Handler:    _AIService_ConfirmImageTextExtraction_Handler,
 		},
 		{
 			MethodName: "ListAIProviderTypes",
